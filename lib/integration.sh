@@ -16,8 +16,10 @@ install_shadow_fix() {
   fi
   if [[ ${DRY_RUN:-0} == 1 ]]; then info "Would install LINE shadow service"; return 0; fi
   local unitdir="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user" binary="$APP_HOME/line-shadow-fix"
+  local -a xcb_flags=()
+  mapfile -t xcb_flags < <(pkg-config --cflags --libs xcb)
   mkdir -p "$unitdir"
-  if ! cc -std=c11 -O2 -Wall -Wextra -Werror "$ROOT_DIR/src/line-shadow-fix.c" $(pkg-config --cflags --libs xcb) -o "$binary.new"; then
+  if ! cc -std=c11 -O2 -Wall -Wextra -Werror "$ROOT_DIR/src/line-shadow-fix.c" "${xcb_flags[@]}" -o "$binary.new"; then
     warn "Could not compile shadow fix; skipping."
     rm -f "$binary.new"
     return 0
