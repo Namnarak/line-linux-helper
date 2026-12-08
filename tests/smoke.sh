@@ -17,7 +17,7 @@ else
   echo 'INFO: shellcheck not installed; syntax/no-binary checks still passed.'
 fi
 
-grep -q 'HELPER_VERSION="0.3.2"' config/manifest.sh || { echo "Missing helper version" >&2; exit 1; }
+grep -q 'HELPER_VERSION="0.4.0"' config/manifest.sh || { echo "Missing helper version" >&2; exit 1; }
 [[ -f assets/fonts/NotoEmoji-Regular.ttf ]] || { echo "Missing Noto Emoji font asset" >&2; exit 1; }
 [[ -f src/line-shadow-fix.c ]] || { echo "Missing shadow-fix source" >&2; exit 1; }
 [[ "$(head -n 1 src/line-shadow-fix.c)" == "#define _GNU_SOURCE" ]] || { echo "Shadow-fix source is not plain C" >&2; exit 1; }
@@ -29,5 +29,19 @@ grep -Fq 'Native Wayland surfaces are not accessible through XCB' src/line-shado
 grep -Fq -- '--no-launch' bin/line-linux || { echo "Missing --no-launch option" >&2; exit 1; }
 grep -Fq 'Running post-install health check' bin/line-linux || { echo "Missing post-install health check" >&2; exit 1; }
 grep -Fq 'release_operation_lock' bin/line-linux || { echo "Install launch path must release operation lock" >&2; exit 1; }
+
+grep -Fq 'RUNTIME_FAMILY="wine-staging"' config/manifest.sh || { echo "Missing Wine Staging runtime" >&2; exit 1; }
+grep -Fq 'RUNNER_VERSION="11.23"' config/manifest.sh || { echo "Missing pinned Wine version" >&2; exit 1; }
+grep -Fq 'prefix-backup-' lib/runner.sh || { echo "Missing prefix migration backup" >&2; exit 1; }
+grep -Fq 'df -Pk "$CACHE_HOME"' lib/runner.sh || { echo "Backup free-space check must target CACHE_HOME" >&2; exit 1; }
+grep -Fq 'prefix_line_is_running' lib/runner.sh || { echo "Missing running-LINE migration guard" >&2; exit 1; }
+grep -Fq 'Close LINE before migrating the Wine runtime' lib/runner.sh || { echo "Missing running-LINE guidance" >&2; exit 1; }
+grep -Fq '"$STATE_HOME"' bin/line-linux || { echo "Uninstall must remove helper state" >&2; exit 1; }
+grep -Fq '"$APP_HOME/state.env"' bin/line-linux || { echo "Uninstall must remove state compatibility link" >&2; exit 1; }
+grep -Fq 'original LINE prefix was restored' lib/runner.sh || { echo "Missing prefix rollback" >&2; exit 1; }
+grep -Fq 'zlib-ng-compat' lib/distro.sh || { echo "CachyOS zlib-ng-compat handling was lost" >&2; exit 1; }
+grep -Fq 'install_shadow_fix' bin/line-linux || { echo "Shadow integration was lost" >&2; exit 1; }
+grep -Fq 'kwin_rule' bin/line-linux || { echo "KWin integration was lost" >&2; exit 1; }
+grep -Fq 'graphics_doctor' lib/graphics.sh || { echo "Missing graphics diagnostics" >&2; exit 1; }
 
 echo 'Smoke tests passed.'

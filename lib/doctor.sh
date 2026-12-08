@@ -10,12 +10,21 @@ doctor_line() {
   printf '%-24s %s\n' 'Session:' "${XDG_SESSION_TYPE:-unknown}"
   printf '%-24s %s\n' 'DISPLAY:' "${DISPLAY:-none}"
   printf '%-24s %s\n' 'Helper version:' "$HELPER_VERSION"
-  printf '%-24s %s\n' 'Compatibility profile:' "sign=$SIGNING_PROFILE_VERSION font=$FONT_PROFILE_VERSION cjk=$CJK_PROFILE_VERSION"
+  printf '%-24s %s\n' 'Runtime family:' "$RUNTIME_FAMILY"
+  printf '%-24s %s\n' 'Managed display:' "$DISPLAY_BACKEND"
+  printf '%-24s %s\n' 'Managed graphics:' "$GRAPHICS_BACKEND/$WINED3D_RENDERER"
+  printf '%-24s %s\n' 'Compatibility profile:' "sign=$SIGNING_PROFILE_VERSION font=$FONT_PROFILE_VERSION graphics=$GRAPHICS_PROFILE_VERSION"
   printf '%-24s %s\n' 'Prefix:' "$PREFIX"
 
   RUNNER_BIN="$RUNNERS_HOME/$RUNNER_NAME/bin"
   if [[ -x "$RUNNER_BIN/wine" ]]; then
     printf '%-24s %s\n' 'Runner:' "$("$RUNNER_BIN/wine" --version 2>/dev/null || echo present)"
+    if check_runner_dependencies; then
+      printf '%-24s %s\n' 'Wine host libraries:' 'OK'
+    else
+      printf '%-24s %s\n' 'Wine host libraries:' 'MISSING'
+      failures=$((failures + 1))
+    fi
   else
     printf '%-24s %s\n' 'Runner:' 'MISSING'
     failures=$((failures + 1))
@@ -23,6 +32,25 @@ doctor_line() {
 
   if [[ -f "$PREFIX/system.reg" ]]; then
     printf '%-24s %s\n' 'Wine prefix:' 'OK'
+    if [[ -f "$(runner_marker_path)" ]]; then
+      printf '%-24s %s\n' 'Prefix/runtime match:' 'OK'
+    else
+      printf '%-24s %s\n' 'Prefix/runtime match:' 'MISMATCH / RUN REPAIR'
+      failures=$((failures + 1))
+    fi
+    if graphics_profile_status; then
+      printf '%-24s %s\n' 'Graphics profile:' 'WineD3D / OpenGL'
+    else
+      printf '%-24s %s\n' 'Graphics profile:' 'MISSING / REPAIR NEEDED'
+      failures=$((failures + 1))
+    fi
+    local renderer=''
+    renderer=$(host_gl_renderer 2>/dev/null || true)
+    if [[ -n "$renderer" ]]; then
+      printf '%-24s %s\n' 'Host OpenGL renderer:' "$renderer"
+    else
+      printf '%-24s %s\n' 'Host OpenGL renderer:' 'UNKNOWN (glxinfo unavailable)'
+    fi
   else
     printf '%-24s %s\n' 'Wine prefix:' 'MISSING'
     failures=$((failures + 1))

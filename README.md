@@ -36,7 +36,7 @@ Reason: NO_SIGNATURE
 `line-linux-helper` automates a community compatibility workaround in an **isolated Wine prefix**:
 
 1. Detects the Linux distribution/package manager.
-2. Downloads a pinned Kron4ek Wine Proton runner from its upstream GitHub release.
+2. Downloads a pinned Kron4ek Wine Staging runner from its upstream GitHub release.
 3. Verifies the runner SHA-256 before using it.
 4. Creates a dedicated 64-bit Wine prefix only for LINE.
 5. Installs Noto/Thai host fallbacks plus CJK fallback and applies an RGB font-rendering profile (96 DPI, gamma 1400).
@@ -82,7 +82,7 @@ line-linux repair --fonts
 line-linux update
 ```
 
-To remove the isolated prefix and helper:
+To remove the helper runtime and integrations while preserving the LINE Wine prefix and its data:
 
 ```bash
 line-linux uninstall
@@ -113,8 +113,10 @@ NixOS, Alpine/musl and non-x86_64 systems are not currently claimed as supported
 The project intentionally pins the Wine runner instead of blindly tracking latest:
 
 ```text
-Runner: Kron4ek Wine Proton 11.0-1 (amd64)
-SHA256: 270dcbc3fdea9a19f1b60caed99fd8040639fb4626c69d424d0efdb12eb67b9f
+Runtime: Wine Staging 11.23 (Kron4ek amd64-wow64 build)
+Display: X11 / XWayland
+Graphics: WineD3D / OpenGL
+SHA256: fc14d129e6c8944b2f0bfe92740ca114ddfd4c6c4b513703fb7eff6b050fcfc8
 LINE source: https://desktop.line-scdn.net/win/new/LineInst.exe
 ```
 
@@ -126,8 +128,9 @@ LINE itself is **not pinned or hosted by this repository**. `LineInst.exe` is a 
 line-linux install [--dry-run] [--no-packages] [--no-desktop] [--no-launch] [--prefix PATH]
 line-linux launch [--prefix PATH]
 line-linux update [--prefix PATH]
-line-linux repair [--fonts] [--no-packages] [--prefix PATH]
+line-linux repair [--fonts|--graphics|--signatures] [--no-packages] [--prefix PATH]
 line-linux doctor [--prefix PATH]
+line-linux graphics [--prefix PATH]
 line-linux uninstall [--yes]
 line-linux disclaimer
 line-linux version
@@ -162,6 +165,12 @@ The default is:
 - It does **not** install Wine DLL modifications globally.
 - It does **not** claim the local compatibility certificate was issued by Microsoft.
 - It does **not** guarantee calling/video/notification features unsupported by Wine will work forever.
+
+### Wine Staging migration
+
+Close LINE before running an operation that migrates an existing prefix. The helper refuses to migrate while a LINE process is detected. It then creates a compressed and verified backup under `~/.cache/line-linux-helper/prefix-backup-*.tar.gz`. The backup is retained after migration. If `wineboot -u` fails, the helper attempts to restore the original prefix and stops the operation. Keep the backup until LINE has been tested successfully.
+
+The stable graphics profile uses XWayland + WineD3D/OpenGL. It does not enable native Wine Wayland or DXVK.
 
 ### Shadow fix on Wayland
 

@@ -34,7 +34,7 @@ install_dependencies() {
 
   case "$DISTRO_FAMILY" in
     arch)
-      local -a arch_packages=(curl ca-certificates tar xz openssl winetricks git cmake make gcc pkgconf fontconfig)
+      local -a arch_packages=(curl ca-certificates tar xz openssl winetricks cabextract unzip git cmake make gcc pkgconf fontconfig)
       # zlib-ng-compat provides the zlib ABI on CachyOS and conflicts with
       # the separate zlib package. Preserve the installed provider.
       if pacman -Q zlib >/dev/null 2>&1; then
@@ -51,19 +51,19 @@ install_dependencies() {
       ;;
     debian)
       run as_root apt-get update
-      run as_root apt-get install -y curl ca-certificates tar xz-utils openssl winetricks git cmake build-essential pkg-config libssl-dev zlib1g-dev fontconfig
+      run as_root apt-get install -y curl ca-certificates tar xz-utils openssl winetricks cabextract unzip git cmake build-essential pkg-config libssl-dev zlib1g-dev fontconfig
       if ! run as_root apt-get install -y fonts-noto-core fonts-liberation2; then
         warn "Could not install fonts-noto-core automatically; Thai/UI fallback may look worse."
       fi
       ;;
     fedora)
-      run as_root dnf install -y curl ca-certificates tar xz openssl winetricks git cmake gcc make pkgconf-pkg-config openssl-devel zlib-devel fontconfig
+      run as_root dnf install -y curl ca-certificates tar xz openssl winetricks cabextract unzip git cmake gcc make pkgconf-pkg-config openssl-devel zlib-devel fontconfig
       if ! run as_root dnf install -y google-noto-sans-fonts google-noto-sans-thai-fonts liberation-sans-fonts; then
         warn "Could not install Noto Sans/Thai automatically; Thai/UI fallback may look worse."
       fi
       ;;
     opensuse)
-      run as_root zypper --non-interactive install curl ca-certificates tar xz openssl winetricks git cmake gcc make pkg-config libopenssl-devel zlib-devel fontconfig
+      run as_root zypper --non-interactive install curl ca-certificates tar xz openssl winetricks cabextract unzip git cmake gcc make pkg-config libopenssl-devel zlib-devel fontconfig
       if ! run as_root zypper --non-interactive install google-noto-fonts liberation-fonts; then
         warn "Could not install google-noto-fonts automatically; install a Noto Sans + Thai package manually if available."
       fi
@@ -72,4 +72,14 @@ install_dependencies() {
       warn "Unsupported package manager. Install these manually: curl tar xz openssl winetricks git cmake C compiler pkg-config fontconfig Noto/Liberation fonts OpenSSL+zlib development headers"
       ;;
   esac
+
+  # Best-effort renderer diagnostics; package failure must not block LINE setup.
+  if [[ ${DRY_RUN:-0} != 1 ]] && { (( EUID == 0 )) || command -v sudo >/dev/null 2>&1; }; then
+    case "$DISTRO_FAMILY" in
+      arch) as_root pacman -S --needed --noconfirm mesa-utils >/dev/null 2>&1 || true ;;
+      debian) as_root apt-get install -y mesa-utils >/dev/null 2>&1 || true ;;
+      fedora) as_root dnf install -y glx-utils >/dev/null 2>&1 || true ;;
+      opensuse) as_root zypper --non-interactive install Mesa-demo-x >/dev/null 2>&1 || true ;;
+    esac
+  fi
 }

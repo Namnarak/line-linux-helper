@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 
 prepare_graphics_env() {
-  if [[ -n ${DISPLAY:-} ]]; then
-    # The tested compatibility profile uses XWayland rather than Wine's native Wayland path.
-    export XDG_SESSION_TYPE=x11
-    unset WAYLAND_DISPLAY || true
-  fi
+  validate_runtime_config
+  [[ -n ${DISPLAY:-} ]] || die "No X11/XWayland DISPLAY is available. Run LINE from a graphical desktop session."
+  # This stable profile uses XWayland; it does not enable native Wine Wayland.
+  export XDG_SESSION_TYPE=x11
+  unset WAYLAND_DISPLAY || true
+  export WINE_D3D_CONFIG="renderer=$WINED3D_RENDERER"
 }
 
 download_line_installer() {
@@ -57,7 +58,7 @@ install_line() {
 
   log "Starting the official LINE installer"
   info "LINE itself is installed/downloaded by LINE's own bootstrapper; this project does not bundle it."
-  run env WINEPREFIX="$PREFIX" WINEARCH=win64 WINEDEBUG=-all "$RUNNER_BIN/wine" 'C:\LineInst.exe'
+  run env WINEPREFIX="$PREFIX" WINEARCH=win64 WINEDEBUG=-all WINE_D3D_CONFIG="$WINE_D3D_CONFIG" "$RUNNER_BIN/wine" 'C:\LineInst.exe'
 
   if [[ ${DRY_RUN:-0} == 1 ]]; then return 0; fi
 
