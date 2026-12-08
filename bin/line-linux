@@ -36,6 +36,7 @@ line-linux-helper — unofficial LINE-on-Linux setup helper
 Usage:
   line-linux install [--dry-run] [--no-packages] [--no-desktop] [--no-launch] [--prefix PATH]
   line-linux launch [--prefix PATH]
+  line-linux quit [--prefix PATH]
   line-linux update [--prefix PATH]
   line-linux repair [--fonts|--graphics|--signatures] [--no-packages] [--prefix PATH]
   line-linux doctor [--prefix PATH]
@@ -279,6 +280,29 @@ cmd_update() {
   log "LINE update/reinstall complete"
 }
 
+cmd_quit() {
+  local wineboot="$RUNNERS_HOME/$RUNNER_NAME/bin/wineboot"
+  local wineserver="$RUNNERS_HOME/$RUNNER_NAME/bin/wineserver"
+  [[ -f "$PREFIX/system.reg" ]] || die "LINE prefix not found: $PREFIX"
+  [[ -x "$wineboot" && -x "$wineserver" ]] || die "Wine runtime is missing; cannot stop LINE safely"
+
+  acquire_operation_lock
+  log "Requesting LINE to close in its dedicated Wine prefix"
+  if env WINEPREFIX="$PREFIX" WINEARCH=win64 WINEDEBUG=-all "$wineboot" -e >/dev/null 2>&1; then
+    if timeout 15s env WINEPREFIX="$PREFIX" "$wineserver" -w >/dev/null 2>&1; then
+      log "LINE Wine session closed cleanly"
+      return 0
+    fi
+    warn "LINE did not exit cleanly within 15 seconds; stopping processes in this prefix"
+  else
+    warn "Wine session shutdown request failed; stopping processes in this prefix"
+  fi
+
+  env WINEPREFIX="$PREFIX" "$wineserver" -k >/dev/null 2>&1 || true
+  timeout 10s env WINEPREFIX="$PREFIX" "$wineserver" -w >/dev/null 2>&1 || true
+  log "LINE processes stopped for prefix: $PREFIX"
+}
+
 cmd_uninstall() {
   acquire_operation_lock
   local yes=${ASSUME_YES:-0}
@@ -325,6 +349,7 @@ parse_common_flags "$@"
 case "$COMMAND" in
   install) cmd_install ;;
   launch) validate_runtime_config; launch_line ;;
+  quit) cmd_quit ;;
   update) cmd_update ;;
   repair) cmd_repair ;;
   doctor) validate_runtime_config; doctor_line ;;

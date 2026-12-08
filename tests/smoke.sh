@@ -10,6 +10,7 @@ done
 
 tests/no-bundled-binaries.sh
 tests/logic.sh
+tests/quit.sh
 
 if command -v shellcheck >/dev/null 2>&1; then
   shellcheck -x install.sh uninstall.sh bootstrap.sh bin/line-linux lib/*.sh tests/*.sh
@@ -27,6 +28,10 @@ grep -Fq 'Wayland session detected; using XWayland XCB backend' src/line-shadow-
 grep -Fq 'Native Wayland surfaces are not accessible through XCB' src/line-shadow-fix.c || { echo "Shadow fix lacks native Wayland limitation notice" >&2; exit 1; }
 
 grep -Fq -- '--no-launch' bin/line-linux || { echo "Missing --no-launch option" >&2; exit 1; }
+grep -Fq 'line-linux quit' bin/line-linux || { echo "Missing scoped LINE quit command" >&2; exit 1; }
+grep -Fq 'wineserver' bin/line-linux || { echo "Missing Wine shutdown fallback" >&2; exit 1; }
+grep -Fq 'Actions=Quit;' lib/desktop.sh || { echo "Missing desktop Quit action" >&2; exit 1; }
+grep -Fq "Exec=\$BIN_HOME/line-linux quit" lib/desktop.sh || { echo "Desktop Quit action does not use helper" >&2; exit 1; }
 grep -Fq 'Running post-install health check' bin/line-linux || { echo "Missing post-install health check" >&2; exit 1; }
 grep -Fq 'release_operation_lock' bin/line-linux || { echo "Install launch path must release operation lock" >&2; exit 1; }
 

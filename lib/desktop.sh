@@ -30,6 +30,11 @@ Categories=Network;InstantMessaging;Chat;
 StartupNotify=true
 StartupWMClass=LINE
 X-GNOME-UsesNotifications=true
+Actions=Quit;
+
+[Desktop Action Quit]
+Name=Quit LINE
+Exec=$BIN_HOME/line-linux quit
 DESKTOP
   if [[ -z "$icon_source" ]]; then
     sed -i 's|^Icon=$|Icon=internet-chat|' "$desktop"
