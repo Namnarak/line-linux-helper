@@ -1,65 +1,68 @@
-IyEvdXNyL2Jpbi9lbnYgYmFzaAojIENvbmZpZ3VyZSBXaW5lIERQSSBmb3Ig
-dGhlIGlzb2xhdGVkIGxpbmUtbGludXgtaGVscGVyIHByZWZpeC4Kc2V0IC1l
-dW8gcGlwZWZhaWwKCkRBVEFfRElSPSIke0xJTkVfSEVMUEVSX0RBVEFfRElS
-Oi0ke1hER19EQVRBX0hPTUU6LSRIT01FLy5sb2NhbC9zaGFyZX0vbGluZS1s
-aW51eC1oZWxwZXJ9IgpQUkVGSVg9IiR7TElORV9XSU5FUFJFRklYOi0kREFU
-QV9ESVIvcHJlZml4fSIKS0VZPSdIS0NVXENvbnRyb2wgUGFuZWxcRGVza3Rv
-cCcKCnVzYWdlKCkgewogICAgY2F0IDw8J0hFTFAnClVzYWdlOiBmaXgtc2Nh
-bGUuc2ggW0ZBQ1RPUnxQRVJDRU5UfC0tc3RhdHVzfC0tcmVzZXRdCiAgZml4
-LXNjYWxlLnNoICAgICAgICAgIFNldCAxMjUlIChkZWZhdWx0KQogIGZpeC1z
-Y2FsZS5zaCAxLjI1ICAgICBTZXQgMTI1JSAoMTIwIERQSSkKICBmaXgtc2Nh
-bGUuc2ggMTUwJSAgICAgU2V0IDE1MCUgKDE0NCBEUEkpCiAgZml4LXNjYWxl
-LnNoIC0tc3RhdHVzIFNob3cgY3VycmVudCBEUEkgYW5kIHNjYWxlCiAgZml4
-LXNjYWxlLnNoIC0tcmVzZXQgIFJlc3RvcmUgMTAwJSAoOTYgRFBJKQoKQ2xv
-c2UgTElORSBjb21wbGV0ZWx5LCBpbmNsdWRpbmcgdGhlIHN5c3RlbSB0cmF5
-LCBiZWZvcmUgY2hhbmdpbmcgRFBJLgpPcHRpb25hbCBlbnZpcm9ubWVudCBv
-dmVycmlkZXM6IExJTkVfSEVMUEVSX0RBVEFfRElSLCBMSU5FX1dJTkVQUkVG
-SVgsCkxJTkVfV0lORV9CSU4gKHBhdGggdG8gdGhlIGhlbHBlcidzIFdpbmUg
-ZXhlY3V0YWJsZSkuCkhFTFAKfQpkaWUoKSB7IHByaW50ZiAnRXJyb3I6ICVz
-XG4nICIkKiIgPiYyOyBleGl0IDE7IH0KW1sgJCMgLWxlIDEgXV0gfHwgeyB1
-c2FnZSA+JjI7IGV4aXQgMjsgfQphcmc9JHsxOi0xLjI1fQpjYXNlICIkYXJn
-IiBpbgogICAgLWh8LS1oZWxwKSB1c2FnZTsgZXhpdCAwIDs7CiAgICAtLXN0
-YXR1cykgOzsKICAgIC0tcmVzZXQpIGRwaT05NiA7OwogICAgKikKICAgICAg
-ICBbWyAiJGFyZyIgPX4gXlswLTldKyhbLl1bMC05XSspPyU/JCBdXSB8fCB7
-IHVzYWdlID4mMjsgZXhpdCAyOyB9CiAgICAgICAgZHBpPSQoTENfQUxMPUMg
-YXdrIC12IHg9IiRhcmciICdCRUdJTiB7CiAgICAgICAgICAgIGlmICh4IH4g
-LyUkLykgeyBzdWIoLyUkLywgIiIsIHgpOyB4IC89IDEwMCB9CiAgICAgICAg
-ICAgIGlmICh4IDwgMC43NSB8fCB4ID4gMykgZXhpdCAxOwogICAgICAgICAg
-ICBwcmludGYgIiVkIiwgaW50KDk2KngrMC41KQogICAgICAgIH0nKSB8fCBk
-aWUgJ1NjYWxlIG11c3QgYmUgYmV0d2VlbiAwLjc1IGFuZCAzICg3NSUgdG8g
-MzAwJSkuJwogICAgICAgIDs7CmVzYWMKW1sgJEVVSUQgLW5lIDAgXV0gfHwg
-ZGllICdSdW4gYXMgeW91ciBkZXNrdG9wIHVzZXIsIG5vdCByb290LicKW1sg
-LWYgIiRQUkVGSVgvc3lzdGVtLnJlZyIgJiYgLWYgIiRQUkVGSVgvdXNlci5y
-ZWciIF1dIHx8IGRpZSAiV2luZSBwcmVmaXggbm90IGZvdW5kOiAkUFJFRklY
-IgpXSU5FPSR7TElORV9XSU5FX0JJTjotfQppZiBbWyAteiAiJFdJTkUiIF1d
-OyB0aGVuCiAgICBjYW5kaWRhdGVzPSgpCiAgICB3aGlsZSBJRlM9IHJlYWQg
-LXIgLWQgJycgY2FuZGlkYXRlOyBkbwogICAgICAgIFtbIC1mICIkY2FuZGlk
-YXRlIiAmJiAteCAiJGNhbmRpZGF0ZSIgXV0gJiYgY2FuZGlkYXRlcys9KCIk
-Y2FuZGlkYXRlIikKICAgIGRvbmUgPCA8KGZpbmQgIiREQVRBX0RJUiIgLXBh
-dGggIiRQUkVGSVgiIC1wcnVuZSAtbyAtcGF0aCAnKi9iaW4vd2luZScgLXBy
-aW50MCkKICAgIGNhc2UgJHsjY2FuZGlkYXRlc1tAXX0gaW4KICAgICAgICAw
-KSBkaWUgJ0hlbHBlciBXaW5lIGV4ZWN1dGFibGUgbm90IGZvdW5kLiBTZXQg
-TElORV9XSU5FX0JJTiBleHBsaWNpdGx5LicgOzsKICAgICAgICAxKSBXSU5F
-PSR7Y2FuZGlkYXRlc1swXX0gOzsKICAgICAgICAqKSBwcmludGYgJ011bHRp
-cGxlIFdpbmUgcnVubmVycyBmb3VuZDpcbicgPiYyOyBwcmludGYgJyAgJXNc
-bicgIiR7Y2FuZGlkYXRlc1tAXX0iID4mMjsgZGllICdTZXQgTElORV9XSU5F
-X0JJTiB0byB0aGUgYWN0aXZlIGhlbHBlciBydW5uZXIuJyA7OwogICAgZXNh
-YwpmaQpbWyAtZiAiJFdJTkUiICYmIC14ICIkV0lORSIgXV0gfHwgZGllICJJ
-bnZhbGlkIFdpbmUgZXhlY3V0YWJsZTogJFdJTkUiCndpbmVfcmVnKCkgeyBX
-SU5FUFJFRklYPSIkUFJFRklYIiBXSU5FREVCVUc9LWFsbCAiJFdJTkUiIHJl
-ZyAiJEAiOyB9CnNob3dfc2NhbGUoKSB7CiAgICBMQ19BTEw9QyBhd2sgLXYg
-ZHBpPSIkMSIgJ0JFR0lOIHtwcmludGYgIkRQSTogJWQgfCBTY2FsZTogJS4y
-ZiUlICglLjRneClcbiIsIGRwaSwgZHBpLzk2KjEwMCwgZHBpLzk2fScKfQpp
-ZiBbWyAiJGFyZyIgPT0gLS1zdGF0dXMgXV07IHRoZW4KICAgIHJlc3VsdD0k
-KHdpbmVfcmVnIHF1ZXJ5ICIkS0VZIiAvdiBMb2dQaXhlbHMpIHx8IGRpZSAn
-Q2Fubm90IHF1ZXJ5IExvZ1BpeGVscyAobWlzc2luZyB2YWx1ZSBvciByZWdp
-c3RyeSBlcnJvcikuJwogICAgcmF3PSQocHJpbnRmICclc1xuJyAiJHJlc3Vs
-dCIgfCB0ciAtZCAnXHInIHwgYXdrICckMT09IkxvZ1BpeGVscyIgJiYgJDI9
-PSJSRUdfRFdPUkQiIHtwcmludCAkMzsgZXhpdH0nKQogICAgW1sgIiRyYXci
-ID1+IF4wW3hYXVswLTlhLWZBLUZdKyQgXV0gfHwgZGllICdVbmV4cGVjdGVk
-IExvZ1BpeGVscyByZWdpc3RyeSBvdXRwdXQuJwogICAgc2hvd19zY2FsZSAi
-JCgocmF3KSkiCiAgICBleGl0IDAKZmkKcHJpbnRmICdQcmVmaXg6ICVzXG4n
-ICIkUFJFRklYIgp3aW5lX3JlZyBhZGQgIiRLRVkiIC92IExvZ1BpeGVscyAv
-dCBSRUdfRFdPUkQgL2QgIiRkcGkiIC9mCnNob3dfc2NhbGUgIiRkcGkiCnBy
-aW50ZiAnRG9uZS4gUmVzdGFydCBMSU5FIGNvbXBsZXRlbHkgdG8gYXBwbHkg
-dGhlIGNoYW5nZS5cbicK
+#!/usr/bin/env bash
+# Configure Wine DPI for the isolated line-linux-helper prefix.
+set -euo pipefail
+
+DATA_DIR="${LINE_HELPER_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/line-linux-helper}"
+PREFIX="${LINE_WINEPREFIX:-$DATA_DIR/prefix}"
+KEY='HKCU\Control Panel\Desktop'
+
+usage() {
+    cat <<'HELP'
+Usage: fix-scale.sh [FACTOR|PERCENT|--status|--reset]
+  fix-scale.sh          Set 125% (default)
+  fix-scale.sh 1.25     Set 125% (120 DPI)
+  fix-scale.sh 150%     Set 150% (144 DPI)
+  fix-scale.sh --status Show current DPI and scale
+  fix-scale.sh --reset  Restore 100% (96 DPI)
+
+Close LINE completely, including the system tray, before changing DPI.
+Optional environment overrides: LINE_HELPER_DATA_DIR, LINE_WINEPREFIX,
+LINE_WINE_BIN (path to the helper's Wine executable).
+HELP
+}
+die() { printf 'Error: %s\n' "$*" >&2; exit 1; }
+[[ $# -le 1 ]] || { usage >&2; exit 2; }
+arg=${1:-1.25}
+case "$arg" in
+    -h|--help) usage; exit 0 ;;
+    --status) ;;
+    --reset) dpi=96 ;;
+    *)
+        [[ "$arg" =~ ^[0-9]+([.][0-9]+)?%?$ ]] || { usage >&2; exit 2; }
+        dpi=$(LC_ALL=C awk -v x="$arg" 'BEGIN {
+            if (x ~ /%$/) { sub(/%$/, "", x); x /= 100 }
+            if (x < 0.75 || x > 3) exit 1;
+            printf "%d", int(96*x+0.5)
+        }') || die 'Scale must be between 0.75 and 3 (75% to 300%).'
+        ;;
+esac
+[[ $EUID -ne 0 ]] || die 'Run as your desktop user, not root.'
+[[ -f "$PREFIX/system.reg" && -f "$PREFIX/user.reg" ]] || die "Wine prefix not found: $PREFIX"
+WINE=${LINE_WINE_BIN:-}
+if [[ -z "$WINE" ]]; then
+    candidates=()
+    while IFS= read -r -d '' candidate; do
+        [[ -f "$candidate" && -x "$candidate" ]] && candidates+=("$candidate")
+    done < <(find "$DATA_DIR" -path "$PREFIX" -prune -o -path '*/bin/wine' -print0)
+    case ${#candidates[@]} in
+        0) die 'Helper Wine executable not found. Set LINE_WINE_BIN explicitly.' ;;
+        1) WINE=${candidates[0]} ;;
+        *) printf 'Multiple Wine runners found:\n' >&2; printf '  %s\n' "${candidates[@]}" >&2; die 'Set LINE_WINE_BIN to the active helper runner.' ;;
+    esac
+fi
+[[ -f "$WINE" && -x "$WINE" ]] || die "Invalid Wine executable: $WINE"
+wine_reg() { WINEPREFIX="$PREFIX" WINEDEBUG=-all "$WINE" reg "$@"; }
+show_scale() {
+    LC_ALL=C awk -v dpi="$1" 'BEGIN {printf "DPI: %d | Scale: %.2f%% (%.4gx)\n", dpi, dpi/96*100, dpi/96}'
+}
+if [[ "$arg" == --status ]]; then
+    result=$(wine_reg query "$KEY" /v LogPixels) || die 'Cannot query LogPixels (missing value or registry error).'
+    raw=$(printf '%s\n' "$result" | tr -d '\r' | awk '$1=="LogPixels" && $2=="REG_DWORD" {print $3; exit}')
+    [[ "$raw" =~ ^0[xX][0-9a-fA-F]+$ ]] || die 'Unexpected LogPixels registry output.'
+    show_scale "$((raw))"
+    exit 0
+fi
+printf 'Prefix: %s\n' "$PREFIX"
+wine_reg add "$KEY" /v LogPixels /t REG_DWORD /d "$dpi" /f
+show_scale "$dpi"
+printf 'Done. Restart LINE completely to apply the change.\n'
