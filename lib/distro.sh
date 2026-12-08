@@ -35,11 +35,12 @@ install_dependencies() {
   case "$DISTRO_FAMILY" in
     arch)
       local -a arch_packages=(curl ca-certificates tar xz openssl winetricks git cmake make gcc pkgconf fontconfig)
-      # CachyOS may ship zlib-ng-compat, which provides the zlib ABI and conflicts
-      # with the separate zlib package. Keep the existing provider instead of
-      # asking pacman to remove or replace a system library.
-      if pacman -Q zlib >/dev/null 2>&1 || pacman -Q zlib-ng-compat >/dev/null 2>&1; then
-        info "Found an installed zlib-compatible provider; keeping it"
+      # zlib-ng-compat provides the zlib ABI on CachyOS and conflicts with
+      # the separate zlib package. Preserve the installed provider.
+      if pacman -Q zlib >/dev/null 2>&1; then
+        info "Found zlib; keeping it"
+      elif pacman -Q zlib-ng-compat >/dev/null 2>&1; then
+        info "Found zlib-ng-compat; keeping it"
       else
         arch_packages+=(zlib)
       fi
