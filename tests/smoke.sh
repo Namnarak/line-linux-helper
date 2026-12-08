@@ -11,6 +11,7 @@ done
 tests/no-bundled-binaries.sh
 tests/logic.sh
 tests/quit.sh
+tests/signing.sh
 
 if command -v shellcheck >/dev/null 2>&1; then
   shellcheck -x install.sh uninstall.sh bootstrap.sh bin/line-linux lib/*.sh tests/*.sh
