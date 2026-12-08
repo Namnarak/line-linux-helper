@@ -10,6 +10,8 @@ mkdir -p "$APP_HOME" "$BIN_HOME"
 rm -rf "$RUNTIME.new"
 mkdir -p "$RUNTIME.new"
 cp -a "$ROOT/bin" "$ROOT/lib" "$ROOT/config" "$RUNTIME.new/"
+# Git checkouts or archives may not preserve the executable bit on the entrypoint.
+chmod 755 "$RUNTIME.new/bin/line-linux"
 rm -rf "$RUNTIME"
 mv "$RUNTIME.new" "$RUNTIME"
 ln -sfn "$RUNTIME/bin/line-linux" "$BIN_HOME/line-linux"
