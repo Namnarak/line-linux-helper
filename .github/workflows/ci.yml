@@ -13,8 +13,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install ShellCheck
-        run: sudo apt-get update && sudo apt-get install -y shellcheck
+        run: sudo apt-get update && sudo apt-get install -y shellcheck libxcb1-dev pkg-config
       - name: Run smoke tests
         run: tests/smoke.sh
+      - name: Compile XCB shadow-fix helper
+        run: cc -std=c11 -O2 -Wall -Wextra -Werror src/line-shadow-fix.c $(pkg-config --cflags --libs xcb) -o /tmp/line-shadow-fix
       - name: Verify repository contains no bundled Windows/LINE binaries
         run: tests/no-bundled-binaries.sh
