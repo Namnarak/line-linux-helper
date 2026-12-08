@@ -42,7 +42,7 @@ install_shadow_fix() {
   mv "$binary.new" "$binary"
   cat > "$unitdir/line-linux-shadow.service" <<UNIT
 [Unit]
-Description=LINE X11 shadow and desktop integration
+Description=LINE X11/XWayland shadow and desktop integration
 PartOf=graphical-session.target
 After=graphical-session-pre.target
 ConditionEnvironment=DISPLAY
