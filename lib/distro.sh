@@ -34,7 +34,16 @@ install_dependencies() {
 
   case "$DISTRO_FAMILY" in
     arch)
-      run as_root pacman -S --needed --noconfirm curl ca-certificates tar xz openssl winetricks git cmake make gcc pkgconf fontconfig zlib
+      local -a arch_packages=(curl ca-certificates tar xz openssl winetricks git cmake make gcc pkgconf fontconfig)
+      # CachyOS may ship zlib-ng-compat, which provides the zlib ABI and conflicts
+      # with the separate zlib package. Keep the existing provider instead of
+      # asking pacman to remove or replace a system library.
+      if pacman -Q zlib >/dev/null 2>&1 || pacman -Q zlib-ng-compat >/dev/null 2>&1; then
+        info "Found an installed zlib-compatible provider; keeping it"
+      else
+        arch_packages+=(zlib)
+      fi
+      run as_root pacman -S --needed --noconfirm "${arch_packages[@]}"
       if ! run as_root pacman -S --needed --noconfirm noto-fonts ttf-liberation; then
         warn "Could not install noto-fonts automatically; Thai/UI fallback may look worse."
       fi
