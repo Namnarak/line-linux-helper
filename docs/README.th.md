@@ -103,3 +103,14 @@ line-linux repair --fonts
 ```
 
 คำสั่งนี้ตั้งค่า RGB font smoothing, gamma 1400, DPI 96 และใช้ Noto Sans / Noto Sans Thai เป็น fallback โดยไม่เก็บหรือแจกไฟล์ฟอนต์ไว้ใน repository
+
+## Shadow Fix บน Wayland
+
+ใน KDE Plasma Wayland helper จะใช้ **XWayland XCB backend** เมื่อมีตัวแปร `DISPLAY` ให้ใช้งาน โดยจัดการได้เฉพาะหน้าต่าง LINE ที่ทำงานผ่าน XWayland/X11 และสร้าง Shadow เป็นหน้าต่าง X11 แยกเท่านั้น ไม่สามารถควบคุม native Wayland surface หรือเงาที่ Compositor วาดภายในได้ เพราะ Wayland ไม่มี API มาตรฐานกลางสำหรับแก้เงาของแอปอื่น
+
+ตรวจสอบ service และ log ได้ด้วย:
+
+```bash
+systemctl --user status line-linux-shadow.service
+journalctl --user -u line-linux-shadow.service -b
+```
