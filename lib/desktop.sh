@@ -28,7 +28,7 @@ Icon=${icon_source:+$icon}
 Terminal=false
 Categories=Network;InstantMessaging;Chat;
 StartupNotify=true
-StartupWMClass=LINE
+StartupWMClass=line.exe
 X-GNOME-UsesNotifications=true
 Actions=Quit;
 
