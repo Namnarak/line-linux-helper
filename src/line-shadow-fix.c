@@ -1,226 +1,61 @@
-I2RlZmluZSBfR05VX1NPVVJDRQojaW5jbHVkZSA8eGNiL3hjYi5oPgojaW5j
-bHVkZSA8c3RkaW8uaD4KI2luY2x1ZGUgPHN0ZGxpYi5oPgojaW5jbHVkZSA8
-c3RkaW50Lmg+CiNpbmNsdWRlIDxzdGRib29sLmg+CiNpbmNsdWRlIDxzdHJp
-bmcuaD4KI2luY2x1ZGUgPHNpZ25hbC5oPgojaW5jbHVkZSA8c3lzL3NpZ25h
-bGZkLmg+CiNpbmNsdWRlIDxwb2xsLmg+CiNpbmNsdWRlIDx1bmlzdGQuaD4K
-I2luY2x1ZGUgPGVycm5vLmg+CiNpbmNsdWRlIDxzdHJpbmdzLmg+Cgp0eXBl
-ZGVmIHN0cnVjdCB7IGludCB4LHksdyxoOyB9IFJlY3Q7CnR5cGVkZWYgc3Ry
-dWN0IHsgeGNiX3dpbmRvd190IGlkOyBSZWN0IHI7IH0gTWFpbjsKdHlwZWRl
-ZiBzdHJ1Y3QgeyB4Y2Jfd2luZG93X3QgaWQ7IGJvb2wgZXhpc3RlZDsgdWlu
-dDMyX3Qgb3JpZ2luYWw7IH0gV2F0Y2g7CnN0YXRpYyB4Y2JfY29ubmVjdGlv
-bl90ICpjOyBzdGF0aWMgeGNiX3dpbmRvd190IHJvb3Q7IHN0YXRpYyB1aW50
-MzJfdCBtYXNrOwpzdGF0aWMgeGNiX2F0b21fdCBvcGFjaXR5LCBjbGllbnRz
-LCBuZXRuYW1lLCBkZXNrdG9wX2ZpbGUsIHV0Zjg7IHN0YXRpYyBXYXRjaCAq
-d2F0Y2g7IHN0YXRpYyBzaXplX3Qgbnc7CnR5cGVkZWYgc3RydWN0IHsgeGNi
-X3dpbmRvd190IGlkOyB4Y2JfYXRvbV90IHR5cGU7IHVpbnQ4X3QgZm9ybWF0
-OyB1aW50MzJfdCBsZW47IHZvaWQgKmRhdGE7IH0gSWNvbldhdGNoOwpzdGF0
-aWMgSWNvbldhdGNoICppY29uczsgc3RhdGljIHNpemVfdCBuaTsgc3RhdGlj
-IGJvb2wgZml4X2Rlc2t0b3A7CnN0YXRpYyBjb25zdCBjaGFyIGRlc2t0b3Bf
-aWRbXSA9ICJsaW5lLWxpbnV4LWhlbHBlciI7CnN0YXRpYyB4Y2JfYXRvbV90
-IGF0b20oY29uc3QgY2hhciAqcyl7eGNiX2ludGVybl9hdG9tX3JlcGx5X3Qg
-KnI9eGNiX2ludGVybl9hdG9tX3JlcGx5KGMseGNiX2ludGVybl9hdG9tKGMs
-MCxzdHJsZW4ocykscyksTlVMTCk7IGlmKCFyKXtmcHJpbnRmKHN0ZGVyciwi
-Q2Fubm90IGludGVybiAlc1xuIixzKTtleGl0KDEpO30geGNiX2F0b21fdCBh
-PXItPmF0b207ZnJlZShyKTtyZXR1cm4gYTt9CnN0YXRpYyB4Y2JfZ2V0X3By
-b3BlcnR5X3JlcGx5X3QgKnByb3AoeGNiX3dpbmRvd190IHcseGNiX2F0b21f
-dCBhKXtyZXR1cm4geGNiX2dldF9wcm9wZXJ0eV9yZXBseShjLHhjYl9nZXRf
-cHJvcGVydHkoYywwLHcsYSxYQ0JfR0VUX1BST1BFUlRZX1RZUEVfQU5ZLDAs
-NDA5NiksTlVMTCk7fQpzdGF0aWMgaW50IGljb25fZmluZCh4Y2Jfd2luZG93
-X3Qgdyl7Zm9yKHNpemVfdCBpPTA7aTxuaTtpKyspaWYoaWNvbnNbaV0uaWQ9
-PXcpcmV0dXJuIChpbnQpaTtyZXR1cm4gLTE7fQpzdGF0aWMgYm9vbCBpY29u
-X2lzX291cnMoeGNiX2dldF9wcm9wZXJ0eV9yZXBseV90ICpwKXtyZXR1cm4g
-cCYmcC0+dHlwZT09dXRmOCYmcC0+Zm9ybWF0PT04JiZ4Y2JfZ2V0X3Byb3Bl
-cnR5X3ZhbHVlX2xlbmd0aChwKT09KGludClzdHJsZW4oZGVza3RvcF9pZCkm
-JiFtZW1jbXAoeGNiX2dldF9wcm9wZXJ0eV92YWx1ZShwKSxkZXNrdG9wX2lk
-LHN0cmxlbihkZXNrdG9wX2lkKSk7fQpzdGF0aWMgdm9pZCBpY29uX2FwcGx5
-KHhjYl93aW5kb3dfdCB3KXsKICB4Y2JfZ2V0X3Byb3BlcnR5X3JlcGx5X3Qg
-KnA9cHJvcCh3LGRlc2t0b3BfZmlsZSk7aWYoIXApcmV0dXJuOwogIGludCBp
-PWljb25fZmluZCh3KTsKICBpZihpPDApewogICAgaWYocC0+Ynl0ZXNfYWZ0
-ZXIgfHwgKHAtPnR5cGUhPVhDQl9BVE9NX05PTkUgJiYgcC0+Zm9ybWF0IT04
-ICYmIHAtPmZvcm1hdCE9MTYgJiYgcC0+Zm9ybWF0IT0zMikpe2ZyZWUocCk7
-cmV0dXJuO30KICAgIEljb25XYXRjaCBhPXsuaWQ9dywudHlwZT1wLT50eXBl
-LC5mb3JtYXQ9cC0+Zm9ybWF0LC5sZW49KHVpbnQzMl90KXhjYl9nZXRfcHJv
-cGVydHlfdmFsdWVfbGVuZ3RoKHApfTsKICAgIGlmKGEubGVuKXthLmRhdGE9
-bWFsbG9jKGEubGVuKTtpZighYS5kYXRhKXtmcmVlKHApO3JldHVybjt9bWVt
-Y3B5KGEuZGF0YSx4Y2JfZ2V0X3Byb3BlcnR5X3ZhbHVlKHApLGEubGVuKTt9
-CiAgICBJY29uV2F0Y2ggKnY9cmVhbGxvYyhpY29ucywobmkrMSkqc2l6ZW9m
-ICp2KTtpZighdil7ZnJlZShhLmRhdGEpO2ZyZWUocCk7cmV0dXJuO31pY29u
-cz12O2ljb25zW25pKytdPWE7CiAgfQogIGJvb2wgb3Vycz1pY29uX2lzX291
-cnMocCk7ZnJlZShwKTsKICBpZighb3Vycyl7eGNiX2NoYW5nZV9wcm9wZXJ0
-eShjLFhDQl9QUk9QX01PREVfUkVQTEFDRSx3LGRlc2t0b3BfZmlsZSx1dGY4
-LDgsc3RybGVuKGRlc2t0b3BfaWQpLGRlc2t0b3BfaWQpO3hjYl9mbHVzaChj
-KTt9Cn0Kc3RhdGljIHZvaWQgaWNvbl9mb3JnZXQoeGNiX3dpbmRvd190IHcp
-e2ludCBpPWljb25fZmluZCh3KTtpZihpPj0wKXtmcmVlKGljb25zW2ldLmRh
-dGEpO2ljb25zW2ldPWljb25zWy0tbmldO319CnN0YXRpYyB2b2lkIGljb25f
-cmVzdG9yZSh2b2lkKXtmb3Ioc2l6ZV90IGk9MDtpPG5pO2krKyl7SWNvbldh
-dGNoICphPSZpY29uc1tpXTt4Y2JfZ2V0X3Byb3BlcnR5X3JlcGx5X3QgKnA9
-cHJvcChhLT5pZCxkZXNrdG9wX2ZpbGUpO2Jvb2wgb3Vycz1pY29uX2lzX291
-cnMocCk7ZnJlZShwKTtpZihvdXJzKXtpZihhLT50eXBlPT1YQ0JfQVRPTV9O
-T05FKXhjYl9kZWxldGVfcHJvcGVydHkoYyxhLT5pZCxkZXNrdG9wX2ZpbGUp
-O2Vsc2UgeGNiX2NoYW5nZV9wcm9wZXJ0eShjLFhDQl9QUk9QX01PREVfUkVQ
-TEFDRSxhLT5pZCxkZXNrdG9wX2ZpbGUsYS0+dHlwZSxhLT5mb3JtYXQsYS0+
-bGVuLyhhLT5mb3JtYXQvOCksYS0+ZGF0YSk7fWZyZWUoYS0+ZGF0YSk7fWZy
-ZWUoaWNvbnMpO30Kc3RhdGljIGJvb2wgdW5uYW1lZCh4Y2Jfd2luZG93X3Qg
-dyl7eGNiX2dldF9wcm9wZXJ0eV9yZXBseV90ICphPXByb3AodyxYQ0JfQVRP
-TV9XTV9OQU1FKSwqYj1wcm9wKHcsbmV0bmFtZSk7Ym9vbCBvaz1hJiZiJiYh
-eGNiX2dldF9wcm9wZXJ0eV92YWx1ZV9sZW5ndGgoYSkmJiF4Y2JfZ2V0X3By
-b3BlcnR5X3ZhbHVlX2xlbmd0aChiKTtmcmVlKGEpO2ZyZWUoYik7cmV0dXJu
-IG9rO30Kc3RhdGljIGJvb2wgbGluZV9jbGFzcyh4Y2Jfd2luZG93X3Qgdyl7
-eGNiX2dldF9wcm9wZXJ0eV9yZXBseV90ICpwPXByb3AodyxYQ0JfQVRPTV9X
-TV9DTEFTUyk7Ym9vbCBvaz1mYWxzZTtpZihwJiZwLT5mb3JtYXQ9PTgpe2Nv
-bnN0IGNoYXIgKnM9eGNiX2dldF9wcm9wZXJ0eV92YWx1ZShwKTtzaXplX3Qg
-bj14Y2JfZ2V0X3Byb3BlcnR5X3ZhbHVlX2xlbmd0aChwKTt3aGlsZShuKXtz
-aXplX3Qgaz1zdHJubGVuKHMsbik7aWYoaz09c2l6ZW9mKCJzdGVhbV9hcHBf
-bGluZV9saW51eCIpLTEmJiFtZW1jbXAocywic3RlYW1fYXBwX2xpbmVfbGlu
-dXgiLGspKXtvaz10cnVlO2JyZWFrO31pZihrPT1uKWJyZWFrO3MrPWsrMTtu
-LT1rKzE7fX1mcmVlKHApO3JldHVybiBvazt9CnN0YXRpYyBib29sIGdlb21l
-dHJ5KHhjYl93aW5kb3dfdCB3LFJlY3QgKnIsaW50ICpkZXB0aCl7eGNiX2dl
-dF9nZW9tZXRyeV9yZXBseV90ICpnPXhjYl9nZXRfZ2VvbWV0cnlfcmVwbHko
-Yyx4Y2JfZ2V0X2dlb21ldHJ5KGMsdyksTlVMTCk7aWYoIWcpcmV0dXJuIGZh
-bHNlO3hjYl90cmFuc2xhdGVfY29vcmRpbmF0ZXNfcmVwbHlfdCAqdD14Y2Jf
-dHJhbnNsYXRlX2Nvb3JkaW5hdGVzX3JlcGx5KGMseGNiX3RyYW5zbGF0ZV9j
-b29yZGluYXRlcyhjLHcscm9vdCwwLDApLE5VTEwpO2lmKCF0KXtmcmVlKGcp
-O3JldHVybiBmYWxzZTt9KnI9KFJlY3Qpe3QtPmRzdF94LHQtPmRzdF95LGct
-PndpZHRoLGctPmhlaWdodH07KmRlcHRoPWctPmRlcHRoO2ZyZWUoZyk7ZnJl
-ZSh0KTtyZXR1cm4gdHJ1ZTt9CnN0YXRpYyBpbnQgZmluZCh4Y2Jfd2luZG93
-X3Qgdyl7Zm9yKHNpemVfdCBpPTA7aTxudztpKyspaWYod2F0Y2hbaV0uaWQ9
-PXcpcmV0dXJuIChpbnQpaTtyZXR1cm4gLTE7fQpzdGF0aWMgdm9pZCBmb3Jn
-ZXQoeGNiX3dpbmRvd190IHcpe2ludCBpPWZpbmQodyk7aWYoaT49MCl3YXRj
-aFtpXT13YXRjaFstLW53XTt9CnN0YXRpYyB2b2lkIGhpZGUoeGNiX3dpbmRv
-d190IHcpe3hjYl9nZXRfcHJvcGVydHlfcmVwbHlfdCAqcD1wcm9wKHcsb3Bh
-Y2l0eSk7aWYoIXApcmV0dXJuO2Jvb2wgemVybz1wLT50eXBlPT1YQ0JfQVRP
-TV9DQVJESU5BTCYmcC0+Zm9ybWF0PT0zMiYmeGNiX2dldF9wcm9wZXJ0eV92
-YWx1ZV9sZW5ndGgocCk9PTQmJioodWludDMyX3QqKXhjYl9nZXRfcHJvcGVy
-dHlfdmFsdWUocCk9PTA7ZnJlZShwKTtpZighemVybyl7dWludDMyX3Qgdj0w
-O3hjYl9jaGFuZ2VfcHJvcGVydHkoYyxYQ0JfUFJPUF9NT0RFX1JFUExBQ0Us
-dyxvcGFjaXR5LFhDQl9BVE9NX0NBUkRJTkFMLDMyLDEsJnYpO3hjYl9mbHVz
-aChjKTt9fQpzdGF0aWMgdm9pZCBhZGRfd2F0Y2goeGNiX3dpbmRvd190IHcp
-e2lmKGZpbmQodyk8MCl7eGNiX2dldF9wcm9wZXJ0eV9yZXBseV90ICpwPXBy
-b3AodyxvcGFjaXR5KTtpZighcClyZXR1cm47Ym9vbCBleGlzdHM9cC0+dHlw
-ZSE9WENCX0FUT01fTk9ORTtpZihleGlzdHMmJihwLT50eXBlIT1YQ0JfQVRP
-TV9DQVJESU5BTHx8cC0+Zm9ybWF0IT0zMnx8eGNiX2dldF9wcm9wZXJ0eV92
-YWx1ZV9sZW5ndGgocCkhPTQpKXtmcmVlKHApO3JldHVybjt9V2F0Y2ggYT17
-dyxleGlzdHMsZXhpc3RzPyoodWludDMyX3QqKXhjYl9nZXRfcHJvcGVydHlf
-dmFsdWUocCk6MH07ZnJlZShwKTt1aW50MzJfdCBlbT1YQ0JfRVZFTlRfTUFT
-S19QUk9QRVJUWV9DSEFOR0V8WENCX0VWRU5UX01BU0tfU1RSVUNUVVJFX05P
-VElGWTt4Y2JfZ2VuZXJpY19lcnJvcl90ICplPXhjYl9yZXF1ZXN0X2NoZWNr
-KGMseGNiX2NoYW5nZV93aW5kb3dfYXR0cmlidXRlc19jaGVja2VkKGMsdyxY
-Q0JfQ1dfRVZFTlRfTUFTSywmZW0pKTtpZihlKXtmcmVlKGUpO3JldHVybjt9
-V2F0Y2ggKnY9cmVhbGxvYyh3YXRjaCwobncrMSkqc2l6ZW9mICp2KTtpZigh
-dil7ZnByaW50ZihzdGRlcnIsIk91dCBvZiBtZW1vcnlcbiIpO2V4aXQoMSk7
-fXdhdGNoPXY7d2F0Y2hbbncrK109YTtmcHJpbnRmKHN0ZGVyciwiVHJhY2tp
-bmcgMHgleFxuIix3KTt9aGlkZSh3KTt9CnN0YXRpYyBib29sIGVkZ2UoUmVj
-dCBtLFJlY3Qgcyl7aW50IHg9bS54LHk9bS55LHc9bS53LGg9bS5oO2Zvcihp
-bnQgdD0xO3Q8PTY0O3QrKyl7UmVjdCBhW109e3t4LHktdCx3LHR9LHt4LHkr
-aCx3LHR9LHt4LXQseSx0LGh9LHt4K3cseSx0LGh9LHt4LXQseS10LHQsdH0s
-e3grdyx5LXQsdCx0fSx7eC10LHkraCx0LHR9LHt4K3cseStoLHQsdH19O2Zv
-cihzaXplX3QgaT0wO2k8ODtpKyspaWYocy54PT1hW2ldLngmJnMueT09YVtp
-XS55JiZzLnc9PWFbaV0udyYmcy5oPT1hW2ldLmgpcmV0dXJuIHRydWU7fXJl
-dHVybiBmYWxzZTt9CnN0YXRpYyB2b2lkIG1haW5fY2FuZGlkYXRlKHhjYl93
-aW5kb3dfdCB3LE1haW4gKm0sc2l6ZV90ICpuKXtmb3Ioc2l6ZV90IGk9MDtp
-PCpuO2krKylpZihtW2ldLmlkPT13KXJldHVybjt4Y2JfZ2V0X3dpbmRvd19h
-dHRyaWJ1dGVzX3JlcGx5X3QgKmE9eGNiX2dldF93aW5kb3dfYXR0cmlidXRl
-c19yZXBseShjLHhjYl9nZXRfd2luZG93X2F0dHJpYnV0ZXMoYyx3KSxOVUxM
-KTtpZighYSlyZXR1cm47Ym9vbCBtYW5hZ2VkPSFhLT5vdmVycmlkZV9yZWRp
-cmVjdCYmYS0+X2NsYXNzPT1YQ0JfV0lORE9XX0NMQVNTX0lOUFVUX09VVFBV
-VDtib29sIHZpc2libGU9YS0+bWFwX3N0YXRlPT1YQ0JfTUFQX1NUQVRFX1ZJ
-RVdBQkxFO2ZyZWUoYSk7aWYoIW1hbmFnZWQpcmV0dXJuOwovKiBXYXRjaCBj
-bGFzcyBjaGFuZ2VzIGV2ZW4gaWYgdGhlIHdpbmRvdyBpcyBub3QgeWV0IG1h
-cHBlZC4gKi8KdWludDMyX3QgZW09WENCX0VWRU5UX01BU0tfUFJPUEVSVFlf
-Q0hBTkdFfFhDQl9FVkVOVF9NQVNLX1NUUlVDVFVSRV9OT1RJRlk7CnhjYl9j
-aGFuZ2Vfd2luZG93X2F0dHJpYnV0ZXMoYyx3LFhDQl9DV19FVkVOVF9NQVNL
-LCZlbSk7CmlmKCF2aXNpYmxlfHwhbGluZV9jbGFzcyh3KSlyZXR1cm47Cmlm
-KGZpeF9kZXNrdG9wKWljb25fYXBwbHkodyk7ClJlY3QgcjtpbnQgZGVwdGg7
-aWYoIWdlb21ldHJ5KHcsJnIsJmRlcHRoKXx8KGRlcHRoIT0yNCYmZGVwdGgh
-PTMyKSlyZXR1cm47bVsoKm4pKytdPShNYWluKXt3LHJ9O30Kc3RhdGljIHZv
-aWQgc2Nhbih2b2lkKXt4Y2JfcXVlcnlfdHJlZV9yZXBseV90ICpxPXhjYl9x
-dWVyeV90cmVlX3JlcGx5KGMseGNiX3F1ZXJ5X3RyZWUoYyxyb290KSxOVUxM
-KTtpZighcSlyZXR1cm47eGNiX3dpbmRvd190ICpraWRzPXhjYl9xdWVyeV90
-cmVlX2NoaWxkcmVuKHEpO3NpemVfdCBuPXhjYl9xdWVyeV90cmVlX2NoaWxk
-cmVuX2xlbmd0aChxKTt4Y2JfZ2V0X3Byb3BlcnR5X3JlcGx5X3QgKnA9cHJv
-cChyb290LGNsaWVudHMpO3NpemVfdCBuYz1wJiZwLT50eXBlPT1YQ0JfQVRP
-TV9XSU5ET1cmJnAtPmZvcm1hdD09MzI/KHNpemVfdCl4Y2JfZ2V0X3Byb3Bl
-cnR5X3ZhbHVlX2xlbmd0aChwKS80OjA7TWFpbiAqbT1jYWxsb2MobituYysx
-LHNpemVvZiAqbSk7aWYoIW0pe2ZyZWUocCk7ZnJlZShxKTtyZXR1cm47fXNp
-emVfdCBubT0wO2ZvcihzaXplX3QgaT0wO2k8bmM7aSsrKW1haW5fY2FuZGlk
-YXRlKCgoeGNiX3dpbmRvd190Kil4Y2JfZ2V0X3Byb3BlcnR5X3ZhbHVlKHAp
-KVtpXSxtLCZubSk7Zm9yKHNpemVfdCBpPTA7aTxuO2krKyltYWluX2NhbmRp
-ZGF0ZShraWRzW2ldLG0sJm5tKTtpZihubSlmb3Ioc2l6ZV90IGk9MDtpPG47
-aSsrKXt4Y2Jfd2luZG93X3Qgdz1raWRzW2ldO2Jvb2wgc2FtZT1mYWxzZTtm
-b3Ioc2l6ZV90IGo9MDtqPG5tO2orKylpZigodyZ+bWFzayk9PShtW2pdLmlk
-Jn5tYXNrKSl7c2FtZT10cnVlO2JyZWFrO31pZighc2FtZSljb250aW51ZTt4
-Y2JfZ2V0X3dpbmRvd19hdHRyaWJ1dGVzX3JlcGx5X3QgKmE9eGNiX2dldF93
-aW5kb3dfYXR0cmlidXRlc19yZXBseShjLHhjYl9nZXRfd2luZG93X2F0dHJp
-YnV0ZXMoYyx3KSxOVUxMKTtpZighYSljb250aW51ZTtib29sIG9rPWEtPm92
-ZXJyaWRlX3JlZGlyZWN0JiZhLT5tYXBfc3RhdGU9PVhDQl9NQVBfU1RBVEVf
-VklFV0FCTEU7ZnJlZShhKTtpZighb2spY29udGludWU7UmVjdCByO2ludCBk
-ZXB0aDtpZighZ2VvbWV0cnkodywmciwmZGVwdGgpfHxkZXB0aCE9MzJ8fCF1
-bm5hbWVkKHcpKWNvbnRpbnVlO2ZvcihzaXplX3Qgaj0wO2o8bm07aisrKWlm
-KCh3Jn5tYXNrKT09KG1bal0uaWQmfm1hc2spJiZlZGdlKG1bal0ucixyKSl7
-YWRkX3dhdGNoKHcpO2JyZWFrO319ZnJlZShtKTtmcmVlKHApO2ZyZWUocSk7
-eGNiX2ZsdXNoKGMpO30Kc3RhdGljIHZvaWQgcmVzdG9yZSh2b2lkKXtmb3Io
-c2l6ZV90IGk9MDtpPG53O2krKyl7V2F0Y2ggYT13YXRjaFtpXTt4Y2JfZ2V0
-X3Byb3BlcnR5X3JlcGx5X3QgKnA9cHJvcChhLmlkLG9wYWNpdHkpO2Jvb2wg
-emVybz1wJiZwLT50eXBlPT1YQ0JfQVRPTV9DQVJESU5BTCYmcC0+Zm9ybWF0
-PT0zMiYmeGNiX2dldF9wcm9wZXJ0eV92YWx1ZV9sZW5ndGgocCk9PTQmJioo
-dWludDMyX3QqKXhjYl9nZXRfcHJvcGVydHlfdmFsdWUocCk9PTA7ZnJlZShw
-KTtpZighemVybyljb250aW51ZTtpZihhLmV4aXN0ZWQpeGNiX2NoYW5nZV9w
-cm9wZXJ0eShjLFhDQl9QUk9QX01PREVfUkVQTEFDRSxhLmlkLG9wYWNpdHks
-WENCX0FUT01fQ0FSRElOQUwsMzIsMSwmYS5vcmlnaW5hbCk7ZWxzZSB4Y2Jf
-ZGVsZXRlX3Byb3BlcnR5KGMsYS5pZCxvcGFjaXR5KTt9eGNiX2ZsdXNoKGMp
-O3hjYl9nZXRfaW5wdXRfZm9jdXNfcmVwbHlfdCAqcj14Y2JfZ2V0X2lucHV0
-X2ZvY3VzX3JlcGx5KGMseGNiX2dldF9pbnB1dF9mb2N1cyhjKSxOVUxMKTtm
-cmVlKHIpO30KaW50IG1haW4odm9pZCl7c2lnc2V0X3Qgc3M7c2lnZW1wdHlz
-ZXQoJnNzKTtzaWdhZGRzZXQoJnNzLFNJR1RFUk0pO3NpZ2FkZHNldCgmc3Ms
-U0lHSU5UKTtpZihzaWdwcm9jbWFzayhTSUdfQkxPQ0ssJnNzLE5VTEwpPDAp
-cmV0dXJuIDE7aW50IHNmPXNpZ25hbGZkKC0xLCZzcyxTRkRfQ0xPRVhFQyk7
-aWYoc2Y8MClyZXR1cm4gMTtpbnQgc249MDtjPXhjYl9jb25uZWN0KE5VTEws
-JnNuKTtpZih4Y2JfY29ubmVjdGlvbl9oYXNfZXJyb3IoYykpe2ZwcmludGYo
-c3RkZXJyLCJDYW5ub3QgY29ubmVjdCB0byBYMTEgRElTUExBWVxuIik7cmV0
-dXJuIDE7fWNvbnN0IHhjYl9zZXR1cF90ICpzZXR1cD14Y2JfZ2V0X3NldHVw
-KGMpO21hc2s9c2V0dXAtPnJlc291cmNlX2lkX21hc2s7eGNiX3NjcmVlbl9p
-dGVyYXRvcl90IGl0PXhjYl9zZXR1cF9yb290c19pdGVyYXRvcihzZXR1cCk7
-d2hpbGUoc24tLSYmaXQucmVtKXhjYl9zY3JlZW5fbmV4dCgmaXQpO2lmKCFp
-dC5yZW0pcmV0dXJuIDE7cm9vdD1pdC5kYXRhLT5yb290O29wYWNpdHk9YXRv
-bSgiX05FVF9XTV9XSU5ET1dfT1BBQ0lUWSIpO2NsaWVudHM9YXRvbSgiX05F
-VF9DTElFTlRfTElTVCIpO25ldG5hbWU9YXRvbSgiX05FVF9XTV9OQU1FIik7
-ZGVza3RvcF9maWxlPWF0b20oIl9LREVfTkVUX1dNX0RFU0tUT1BfRklMRSIp
-O3V0Zjg9YXRvbSgiVVRGOF9TVFJJTkciKTsKY29uc3QgY2hhciAqc2Vzc2lv
-bj1nZXRlbnYoIlhER19TRVNTSU9OX1RZUEUiKSwgKmRlc2t0b3A9Z2V0ZW52
-KCJYREdfQ1VSUkVOVF9ERVNLVE9QIik7CmZpeF9kZXNrdG9wPXNlc3Npb24m
-JiFzdHJjYXNlY21wKHNlc3Npb24sIngxMSIpJiZkZXNrdG9wJiZzdHJjYXNl
-c3RyKGRlc2t0b3AsIktERSIpOwp1aW50MzJfdCBlbT1YQ0JfRVZFTlRfTUFT
-S19TVUJTVFJVQ1RVUkVfTk9USUZZfFhDQl9FVkVOVF9NQVNLX1BST1BFUlRZ
-X0NIQU5HRTt4Y2JfZ2VuZXJpY19lcnJvcl90ICplcnI9eGNiX3JlcXVlc3Rf
-Y2hlY2soYyx4Y2JfY2hhbmdlX3dpbmRvd19hdHRyaWJ1dGVzX2NoZWNrZWQo
-Yyxyb290LFhDQl9DV19FVkVOVF9NQVNLLCZlbSkpO2lmKGVycil7ZnJlZShl
-cnIpO3JldHVybiAxO31mcHJpbnRmKHN0ZGVyciwiTElORSBzaGFkb3cgZml4
-IHYyIHJlYWR5IChzdGVhbV9hcHBfbGluZV9saW51eDsgYWxsIHRpdGxlcylc
-biIpO3NjYW4oKTtzdHJ1Y3QgcG9sbGZkIGZkc1tdPXt7eGNiX2dldF9maWxl
-X2Rlc2NyaXB0b3IoYyksUE9MTElOLDB9LHtzZixQT0xMSU4sMH19O2Jvb2wg
-cnVuPXRydWU7d2hpbGUocnVuJiYheGNiX2Nvbm5lY3Rpb25faGFzX2Vycm9y
-KGMpKXtib29sIHJlc2Nhbj1mYWxzZTt4Y2JfZ2VuZXJpY19ldmVudF90ICpl
-djt3aGlsZSgoZXY9eGNiX3BvbGxfZm9yX2V2ZW50KGMpKSl7c3dpdGNoKGV2
-LT5yZXNwb25zZV90eXBlJjEyNyl7Y2FzZSBYQ0JfUFJPUEVSVFlfTk9USUZZ
-Ont4Y2JfcHJvcGVydHlfbm90aWZ5X2V2ZW50X3QgKmU9KHZvaWQqKWV2O2lm
-KGUtPmF0b209PW9wYWNpdHkmJmZpbmQoZS0+d2luZG93KT49MCloaWRlKGUt
-PndpbmRvdyk7ZWxzZSBpZihmaXhfZGVza3RvcCYmZS0+YXRvbT09ZGVza3Rv
-cF9maWxlJiZpY29uX2ZpbmQoZS0+d2luZG93KT49MCl7aWYobGluZV9jbGFz
-cyhlLT53aW5kb3cpKWljb25fYXBwbHkoZS0+d2luZG93KTt9ZWxzZSBpZigo
-ZS0+d2luZG93PT1yb290JiZlLT5hdG9tPT1jbGllbnRzKXx8ZS0+YXRvbT09
-WENCX0FUT01fV01fQ0xBU1MpcmVzY2FuPXRydWU7YnJlYWs7fWNhc2UgWENC
-X0RFU1RST1lfTk9USUZZOmZvcmdldCgoKHhjYl9kZXN0cm95X25vdGlmeV9l
-dmVudF90KilldiktPndpbmRvdyk7aWNvbl9mb3JnZXQoKCh4Y2JfZGVzdHJv
-eV9ub3RpZnlfZXZlbnRfdCopZXYpLT53aW5kb3cpO3Jlc2Nhbj10cnVlO2Jy
-ZWFrO2Nhc2UgWENCX0NSRUFURV9OT1RJRlk6Y2FzZSBYQ0JfTUFQX05PVElG
-WTpjYXNlIFhDQl9VTk1BUF9OT1RJRlk6Y2FzZSBYQ0JfQ09ORklHVVJFX05P
-VElGWTpjYXNlIFhDQl9SRVBBUkVOVF9OT1RJRlk6cmVzY2FuPXRydWU7YnJl
-YWs7fWZyZWUoZXYpO31pZihyZXNjYW4pe3NjYW4oKTtjb250aW51ZTt9aW50
-IHI9cG9sbChmZHMsMiwtMSk7aWYocjwwKXtpZihlcnJubz09RUlOVFIpY29u
-dGludWU7YnJlYWs7fWlmKGZkc1sxXS5yZXZlbnRzJlBPTExJTilydW49ZmFs
-c2U7aWYoZmRzWzBdLnJldmVudHMmKFBPTExFUlJ8UE9MTEhVUHxQT0xMTlZB
-TCkpYnJlYWs7fWludCBmYWlsZWQ9eGNiX2Nvbm5lY3Rpb25faGFzX2Vycm9y
-KGMpO2lmKCFmYWlsZWQpe3Jlc3RvcmUoKTtpY29uX3Jlc3RvcmUoKTt9ZWxz
-ZXtmb3Ioc2l6ZV90IGk9MDtpPG5pO2krKylmcmVlKGljb25zW2ldLmRhdGEp
-O2ZyZWUoaWNvbnMpO31mcmVlKHdhdGNoKTt4Y2JfZGlzY29ubmVjdChjKTtj
-bG9zZShzZik7cmV0dXJuIGZhaWxlZD8xOjA7fQo=
+#define _GNU_SOURCE
+#include <xcb/xcb.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <stdint.h>
+#include <stdbool.h>
+#include <string.h>
+#include <signal.h>
+#include <sys/signalfd.h>
+#include <poll.h>
+#include <unistd.h>
+#include <errno.h>
+#include <strings.h>
+
+typedef struct { int x,y,w,h; } Rect;
+typedef struct { xcb_window_t id; Rect r; } Main;
+typedef struct { xcb_window_t id; bool existed; uint32_t original; } Watch;
+static xcb_connection_t *c; static xcb_window_t root; static uint32_t mask;
+static xcb_atom_t opacity, clients, netname, desktop_file, utf8; static Watch *watch; static size_t nw;
+typedef struct { xcb_window_t id; xcb_atom_t type; uint8_t format; uint32_t len; void *data; } IconWatch;
+static IconWatch *icons; static size_t ni; static bool fix_desktop;
+static const char desktop_id[] = "line-linux-helper";
+static xcb_atom_t atom(const char *s){xcb_intern_atom_reply_t *r=xcb_intern_atom_reply(c,xcb_intern_atom(c,0,strlen(s),s),NULL); if(!r){fprintf(stderr,"Cannot intern %s\n",s);exit(1);} xcb_atom_t a=r->atom;free(r);return a;}
+static xcb_get_property_reply_t *prop(xcb_window_t w,xcb_atom_t a){return xcb_get_property_reply(c,xcb_get_property(c,0,w,a,XCB_GET_PROPERTY_TYPE_ANY,0,4096),NULL);}
+static int icon_find(xcb_window_t w){for(size_t i=0;i<ni;i++)if(icons[i].id==w)return (int)i;return -1;}
+static bool icon_is_ours(xcb_get_property_reply_t *p){return p&&p->type==utf8&&p->format==8&&xcb_get_property_value_length(p)==(int)strlen(desktop_id)&&!memcmp(xcb_get_property_value(p),desktop_id,strlen(desktop_id));}
+static void icon_apply(xcb_window_t w){
+  xcb_get_property_reply_t *p=prop(w,desktop_file);if(!p)return;
+  int i=icon_find(w);
+  if(i<0){
+    if(p->bytes_after || (p->type!=XCB_ATOM_NONE && p->format!=8 && p->format!=16 && p->format!=32)){free(p);return;}
+    IconWatch a={.id=w,.type=p->type,.format=p->format,.len=(uint32_t)xcb_get_property_value_length(p)};
+    if(a.len){a.data=malloc(a.len);if(!a.data){free(p);return;}memcpy(a.data,xcb_get_property_value(p),a.len);}
+    IconWatch *v=realloc(icons,(ni+1)*sizeof *v);if(!v){free(a.data);free(p);return;}icons=v;icons[ni++]=a;
+  }
+  bool ours=icon_is_ours(p);free(p);
+  if(!ours){xcb_change_property(c,XCB_PROP_MODE_REPLACE,w,desktop_file,utf8,8,strlen(desktop_id),desktop_id);xcb_flush(c);}
+}
+static void icon_forget(xcb_window_t w){int i=icon_find(w);if(i>=0){free(icons[i].data);icons[i]=icons[--ni];}}
+static void icon_restore(void){for(size_t i=0;i<ni;i++){IconWatch *a=&icons[i];xcb_get_property_reply_t *p=prop(a->id,desktop_file);bool ours=icon_is_ours(p);free(p);if(ours){if(a->type==XCB_ATOM_NONE)xcb_delete_property(c,a->id,desktop_file);else xcb_change_property(c,XCB_PROP_MODE_REPLACE,a->id,desktop_file,a->type,a->format,a->len/(a->format/8),a->data);}free(a->data);}free(icons);}
+static bool unnamed(xcb_window_t w){xcb_get_property_reply_t *a=prop(w,XCB_ATOM_WM_NAME),*b=prop(w,netname);bool ok=a&&b&&!xcb_get_property_value_length(a)&&!xcb_get_property_value_length(b);free(a);free(b);return ok;}
+static bool line_class(xcb_window_t w){xcb_get_property_reply_t *p=prop(w,XCB_ATOM_WM_CLASS);bool ok=false;if(p&&p->format==8){const char *s=xcb_get_property_value(p);size_t n=xcb_get_property_value_length(p);while(n){size_t k=strnlen(s,n);if(k==sizeof("steam_app_line_linux")-1&&!memcmp(s,"steam_app_line_linux",k)){ok=true;break;}if(k==n)break;s+=k+1;n-=k+1;}}free(p);return ok;}
+static bool geometry(xcb_window_t w,Rect *r,int *depth){xcb_get_geometry_reply_t *g=xcb_get_geometry_reply(c,xcb_get_geometry(c,w),NULL);if(!g)return false;xcb_translate_coordinates_reply_t *t=xcb_translate_coordinates_reply(c,xcb_translate_coordinates(c,w,root,0,0),NULL);if(!t){free(g);return false;}*r=(Rect){t->dst_x,t->dst_y,g->width,g->height};*depth=g->depth;free(g);free(t);return true;}
+static int find(xcb_window_t w){for(size_t i=0;i<nw;i++)if(watch[i].id==w)return (int)i;return -1;}
+static void forget(xcb_window_t w){int i=find(w);if(i>=0)watch[i]=watch[--nw];}
+static void hide(xcb_window_t w){xcb_get_property_reply_t *p=prop(w,opacity);if(!p)return;bool zero=p->type==XCB_ATOM_CARDINAL&&p->format==32&&xcb_get_property_value_length(p)==4&&*(uint32_t*)xcb_get_property_value(p)==0;free(p);if(!zero){uint32_t v=0;xcb_change_property(c,XCB_PROP_MODE_REPLACE,w,opacity,XCB_ATOM_CARDINAL,32,1,&v);xcb_flush(c);}}
+static void add_watch(xcb_window_t w){if(find(w)<0){xcb_get_property_reply_t *p=prop(w,opacity);if(!p)return;bool exists=p->type!=XCB_ATOM_NONE;if(exists&&(p->type!=XCB_ATOM_CARDINAL||p->format!=32||xcb_get_property_value_length(p)!=4)){free(p);return;}Watch a={w,exists,exists?*(uint32_t*)xcb_get_property_value(p):0};free(p);uint32_t em=XCB_EVENT_MASK_PROPERTY_CHANGE|XCB_EVENT_MASK_STRUCTURE_NOTIFY;xcb_generic_error_t *e=xcb_request_check(c,xcb_change_window_attributes_checked(c,w,XCB_CW_EVENT_MASK,&em));if(e){free(e);return;}Watch *v=realloc(watch,(nw+1)*sizeof *v);if(!v){fprintf(stderr,"Out of memory\n");exit(1);}watch=v;watch[nw++]=a;fprintf(stderr,"Tracking 0x%x\n",w);}hide(w);}
+static bool edge(Rect m,Rect s){int x=m.x,y=m.y,w=m.w,h=m.h;for(int t=1;t<=64;t++){Rect a[]={{x,y-t,w,t},{x,y+h,w,t},{x-t,y,t,h},{x+w,y,t,h},{x-t,y-t,t,t},{x+w,y-t,t,t},{x-t,y+h,t,t},{x+w,y+h,t,t}};for(size_t i=0;i<8;i++)if(s.x==a[i].x&&s.y==a[i].y&&s.w==a[i].w&&s.h==a[i].h)return true;}return false;}
+static void main_candidate(xcb_window_t w,Main *m,size_t *n){for(size_t i=0;i<*n;i++)if(m[i].id==w)return;xcb_get_window_attributes_reply_t *a=xcb_get_window_attributes_reply(c,xcb_get_window_attributes(c,w),NULL);if(!a)return;bool managed=!a->override_redirect&&a->_class==XCB_WINDOW_CLASS_INPUT_OUTPUT;bool visible=a->map_state==XCB_MAP_STATE_VIEWABLE;free(a);if(!managed)return;
+/* Watch class changes even if the window is not yet mapped. */
+uint32_t em=XCB_EVENT_MASK_PROPERTY_CHANGE|XCB_EVENT_MASK_STRUCTURE_NOTIFY;
+xcb_change_window_attributes(c,w,XCB_CW_EVENT_MASK,&em);
+if(!visible||!line_class(w))return;
+if(fix_desktop)icon_apply(w);
+Rect r;int depth;if(!geometry(w,&r,&depth)||(depth!=24&&depth!=32))return;m[(*n)++]=(Main){w,r};}
+static void scan(void){xcb_query_tree_reply_t *q=xcb_query_tree_reply(c,xcb_query_tree(c,root),NULL);if(!q)return;xcb_window_t *kids=xcb_query_tree_children(q);size_t n=xcb_query_tree_children_length(q);xcb_get_property_reply_t *p=prop(root,clients);size_t nc=p&&p->type==XCB_ATOM_WINDOW&&p->format==32?(size_t)xcb_get_property_value_length(p)/4:0;Main *m=calloc(n+nc+1,sizeof *m);if(!m){free(p);free(q);return;}size_t nm=0;for(size_t i=0;i<nc;i++)main_candidate(((xcb_window_t*)xcb_get_property_value(p))[i],m,&nm);for(size_t i=0;i<n;i++)main_candidate(kids[i],m,&nm);if(nm)for(size_t i=0;i<n;i++){xcb_window_t w=kids[i];bool same=false;for(size_t j=0;j<nm;j++)if((w&~mask)==(m[j].id&~mask)){same=true;break;}if(!same)continue;xcb_get_window_attributes_reply_t *a=xcb_get_window_attributes_reply(c,xcb_get_window_attributes(c,w),NULL);if(!a)continue;bool ok=a->override_redirect&&a->map_state==XCB_MAP_STATE_VIEWABLE;free(a);if(!ok)continue;Rect r;int depth;if(!geometry(w,&r,&depth)||depth!=32||!unnamed(w))continue;for(size_t j=0;j<nm;j++)if((w&~mask)==(m[j].id&~mask)&&edge(m[j].r,r)){add_watch(w);break;}}free(m);free(p);free(q);xcb_flush(c);}
+static void restore(void){for(size_t i=0;i<nw;i++){Watch a=watch[i];xcb_get_property_reply_t *p=prop(a.id,opacity);bool zero=p&&p->type==XCB_ATOM_CARDINAL&&p->format==32&&xcb_get_property_value_length(p)==4&&*(uint32_t*)xcb_get_property_value(p)==0;free(p);if(!zero)continue;if(a.existed)xcb_change_property(c,XCB_PROP_MODE_REPLACE,a.id,opacity,XCB_ATOM_CARDINAL,32,1,&a.original);else xcb_delete_property(c,a.id,opacity);}xcb_flush(c);xcb_get_input_focus_reply_t *r=xcb_get_input_focus_reply(c,xcb_get_input_focus(c),NULL);free(r);}
+int main(void){sigset_t ss;sigemptyset(&ss);sigaddset(&ss,SIGTERM);sigaddset(&ss,SIGINT);if(sigprocmask(SIG_BLOCK,&ss,NULL)<0)return 1;int sf=signalfd(-1,&ss,SFD_CLOEXEC);if(sf<0)return 1;int sn=0;c=xcb_connect(NULL,&sn);if(xcb_connection_has_error(c)){fprintf(stderr,"Cannot connect to X11 DISPLAY\n");return 1;}const xcb_setup_t *setup=xcb_get_setup(c);mask=setup->resource_id_mask;xcb_screen_iterator_t it=xcb_setup_roots_iterator(setup);while(sn--&&it.rem)xcb_screen_next(&it);if(!it.rem)return 1;root=it.data->root;opacity=atom("_NET_WM_WINDOW_OPACITY");clients=atom("_NET_CLIENT_LIST");netname=atom("_NET_WM_NAME");desktop_file=atom("_KDE_NET_WM_DESKTOP_FILE");utf8=atom("UTF8_STRING");
+const char *session=getenv("XDG_SESSION_TYPE"), *desktop=getenv("XDG_CURRENT_DESKTOP");
+fix_desktop=session&&!strcasecmp(session,"x11")&&desktop&&strcasestr(desktop,"KDE");
+uint32_t em=XCB_EVENT_MASK_SUBSTRUCTURE_NOTIFY|XCB_EVENT_MASK_PROPERTY_CHANGE;xcb_generic_error_t *err=xcb_request_check(c,xcb_change_window_attributes_checked(c,root,XCB_CW_EVENT_MASK,&em));if(err){free(err);return 1;}fprintf(stderr,"LINE shadow fix v2 ready (steam_app_line_linux; all titles)\n");scan();struct pollfd fds[]={{xcb_get_file_descriptor(c),POLLIN,0},{sf,POLLIN,0}};bool run=true;while(run&&!xcb_connection_has_error(c)){bool rescan=false;xcb_generic_event_t *ev;while((ev=xcb_poll_for_event(c))){switch(ev->response_type&127){case XCB_PROPERTY_NOTIFY:{xcb_property_notify_event_t *e=(void*)ev;if(e->atom==opacity&&find(e->window)>=0)hide(e->window);else if(fix_desktop&&e->atom==desktop_file&&icon_find(e->window)>=0){if(line_class(e->window))icon_apply(e->window);}else if((e->window==root&&e->atom==clients)||e->atom==XCB_ATOM_WM_CLASS)rescan=true;break;}case XCB_DESTROY_NOTIFY:forget(((xcb_destroy_notify_event_t*)ev)->window);icon_forget(((xcb_destroy_notify_event_t*)ev)->window);rescan=true;break;case XCB_CREATE_NOTIFY:case XCB_MAP_NOTIFY:case XCB_UNMAP_NOTIFY:case XCB_CONFIGURE_NOTIFY:case XCB_REPARENT_NOTIFY:rescan=true;break;}free(ev);}if(rescan){scan();continue;}int r=poll(fds,2,-1);if(r<0){if(errno==EINTR)continue;break;}if(fds[1].revents&POLLIN)run=false;if(fds[0].revents&(POLLERR|POLLHUP|POLLNVAL))break;}int failed=xcb_connection_has_error(c);if(!failed){restore();icon_restore();}else{for(size_t i=0;i<ni;i++)free(icons[i].data);free(icons);}free(watch);xcb_disconnect(c);close(sf);return failed?1:0;}
