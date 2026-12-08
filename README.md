@@ -156,6 +156,17 @@ The default is:
 - It does **not** claim the local compatibility certificate was issued by Microsoft.
 - It does **not** guarantee calling/video/notification features unsupported by Wine will work forever.
 
+### Shadow fix on Wayland
+
+In a KDE Plasma Wayland session, the helper uses the **XWayland XCB backend** when `DISPLAY` is available. This can manage LINE shadow windows only when LINE is running as an XWayland/X11 client and its shadow is represented by a separate X11 window. Native Wayland surfaces and shadows drawn internally by the compositor are not controllable through XCB; Wayland has no standard cross-desktop API for changing another application's shadow.
+
+Check the backend and service log with:
+
+```bash
+systemctl --user status line-linux-shadow.service
+journalctl --user -u line-linux-shadow.service -b
+```
+
 ### Font rendering
 
 The helper also fixes common Wine font-rendering problems seen in LINE:
