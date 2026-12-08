@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Make the one-command bootstrap the primary installation path.
+- Run a post-install health check and launch LINE automatically after a successful interactive installation.
+- Add `--no-launch` for setup-only and scripted workflows.
+- Preserve the existing Wine profile, UI scaling, emoji, XWayland shadow-fix and KDE integration from the current main branch.
+
 ## 0.2.1 — 2026-08-23
 
 - Fix CI ShellCheck annotations in the new logic test.

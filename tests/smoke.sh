@@ -26,4 +26,8 @@ grep -Fq 'ROOT/src' install.sh || { echo "Installer does not copy shadow-fix sou
 grep -Fq 'Wayland session detected; using XWayland XCB backend' src/line-shadow-fix.c || { echo "Shadow fix lacks Wayland/XWayland detection" >&2; exit 1; }
 grep -Fq 'Native Wayland surfaces are not accessible through XCB' src/line-shadow-fix.c || { echo "Shadow fix lacks native Wayland limitation notice" >&2; exit 1; }
 
+grep -Fq -- '--no-launch' bin/line-linux || { echo "Missing --no-launch option" >&2; exit 1; }
+grep -Fq 'Running post-install health check' bin/line-linux || { echo "Missing post-install health check" >&2; exit 1; }
+grep -Fq 'release_operation_lock' bin/line-linux || { echo "Install launch path must release operation lock" >&2; exit 1; }
+
 echo 'Smoke tests passed.'
