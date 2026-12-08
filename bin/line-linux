@@ -293,8 +293,9 @@ cmd_uninstall() {
   fi
   remove_integration
   rm -f "$DESKTOP_HOME/line-linux-helper.desktop" "$ICON_HOME/line-linux-helper.png"
-  rm -rf "$RUNTIME_HOME" "$RUNNERS_HOME" "$TOOLS_HOME" "$SIGNING_HOME" "$STATE_HOME"
-  rm -f "$APP_HOME/state.env" "$APP_HOME/line-shadow-fix"
+  rm -rf "$RUNTIME_HOME" "$RUNNERS_HOME" "$TOOLS_HOME" "$SIGNING_HOME"
+  rm -f "$STATE_HOME/state.env" "$APP_HOME/state.env" "$APP_HOME/line-shadow-fix"
+  rmdir "$STATE_HOME" 2>/dev/null || true
   rm -f "$BIN_HOME/line-linux"
   if command -v update-desktop-database >/dev/null 2>&1; then
     update-desktop-database "$DESKTOP_HOME" >/dev/null 2>&1 || true

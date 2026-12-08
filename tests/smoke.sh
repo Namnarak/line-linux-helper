@@ -36,7 +36,8 @@ grep -Fq 'prefix-backup-' lib/runner.sh || { echo "Missing prefix migration back
 grep -Fq "df -Pk \"\$CACHE_HOME\"" lib/runner.sh || { echo "Backup free-space check must target CACHE_HOME" >&2; exit 1; }
 grep -Fq 'prefix_line_is_running' lib/runner.sh || { echo "Missing running-LINE migration guard" >&2; exit 1; }
 grep -Fq 'Close LINE before migrating the Wine runtime' lib/runner.sh || { echo "Missing running-LINE guidance" >&2; exit 1; }
-grep -Fq "\"\$STATE_HOME\"" bin/line-linux || { echo "Uninstall must remove helper state" >&2; exit 1; }
+grep -Fq \"\$STATE_HOME/state.env\" bin/line-linux || { echo "Uninstall must remove helper state" >&2; exit 1; }
+grep -Fq \"rmdir \\\"\$STATE_HOME\\\" 2>/dev/null || true\" bin/line-linux || { echo "Uninstall must not recursively remove XDG_STATE_HOME" >&2; exit 1; }
 grep -Fq "\"\$APP_HOME/state.env\"" bin/line-linux || { echo "Uninstall must remove state compatibility link" >&2; exit 1; }
 grep -Fq 'original LINE prefix was restored' lib/runner.sh || { echo "Missing prefix rollback" >&2; exit 1; }
 grep -Fq 'zlib-ng-compat' lib/distro.sh || { echo "CachyOS zlib-ng-compat handling was lost" >&2; exit 1; }

@@ -146,5 +146,7 @@ font_profile=$FONT_PROFILE_VERSION
 line_version=${version:-unknown}
 updated_at=$(date -Is)
 STATE
-  ln -sfn "$state_file" "$APP_HOME/state.env"
+  if [[ "$state_file" != "$APP_HOME/state.env" ]]; then
+    ln -sfn "$state_file" "$APP_HOME/state.env"
+  fi
 }
