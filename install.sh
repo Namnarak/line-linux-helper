@@ -9,7 +9,7 @@ BIN_HOME="$HOME/.local/bin"
 mkdir -p "$APP_HOME" "$BIN_HOME"
 rm -rf "$RUNTIME.new"
 mkdir -p "$RUNTIME.new"
-cp -a "$ROOT/bin" "$ROOT/lib" "$ROOT/config" "$RUNTIME.new/"
+cp -a "$ROOT/bin" "$ROOT/lib" "$ROOT/config" "$ROOT/assets" "$ROOT/src" "$RUNTIME.new/"
 # Git checkouts or archives may not preserve the executable bit on the entrypoint.
 chmod 755 "$RUNTIME.new/bin/line-linux"
 rm -rf "$RUNTIME"
