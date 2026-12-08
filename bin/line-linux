@@ -1,201 +1,281 @@
-IyEvdXNyL2Jpbi9lbnYgYmFzaAojIHNoZWxsY2hlY2sgZGlzYWJsZT1TQzIw
-MzQsU0MxMDkxCnNldCAtZXVvIHBpcGVmYWlsCgpTRUxGPSQocmVhZGxpbmsg
-LWYgIiR7QkFTSF9TT1VSQ0VbMF19IikKQklOX0RJUj0kKGRpcm5hbWUgIiRT
-RUxGIikKUk9PVF9ESVI9JChjZCAiJEJJTl9ESVIvLi4iICYmIHB3ZCkKU0lH
-TklOR19DT05GSUc9IiRST09UX0RJUi9jb25maWcvc2lnbmluZy5jbmYiCgoj
-IHNoZWxsY2hlY2sgc291cmNlPS4uL2NvbmZpZy9tYW5pZmVzdC5zaApzb3Vy
-Y2UgIiRST09UX0RJUi9jb25maWcvbWFuaWZlc3Quc2giCiMgc2hlbGxjaGVj
-ayBzb3VyY2U9Li4vbGliL2NvbW1vbi5zaApzb3VyY2UgIiRST09UX0RJUi9s
-aWIvY29tbW9uLnNoIgojIHNoZWxsY2hlY2sgc291cmNlPS4uL2xpYi9kaXN0
-cm8uc2gKc291cmNlICIkUk9PVF9ESVIvbGliL2Rpc3Ryby5zaCIKIyBzaGVs
-bGNoZWNrIHNvdXJjZT0uLi9saWIvcnVubmVyLnNoCnNvdXJjZSAiJFJPT1Rf
-RElSL2xpYi9ydW5uZXIuc2giCiMgc2hlbGxjaGVjayBzb3VyY2U9Li4vbGli
-L3NpZ25pbmcuc2gKc291cmNlICIkUk9PVF9ESVIvbGliL3NpZ25pbmcuc2gi
-CiMgc2hlbGxjaGVjayBzb3VyY2U9Li4vbGliL2ZvbnRzLnNoCnNvdXJjZSAi
-JFJPT1RfRElSL2xpYi9mb250cy5zaCIKIyBzaGVsbGNoZWNrIHNvdXJjZT0u
-Li9saWIvbGluZV9hcHAuc2gKc291cmNlICIkUk9PVF9ESVIvbGliL2xpbmVf
-YXBwLnNoIgojIHNoZWxsY2hlY2sgc291cmNlPS4uL2xpYi9kZXNrdG9wLnNo
-CnNvdXJjZSAiJFJPT1RfRElSL2xpYi9kZXNrdG9wLnNoIgpzb3VyY2UgIiRS
-T09UX0RJUi9saWIvaW50ZWdyYXRpb24uc2giCiMgc2hlbGxjaGVjayBzb3Vy
-Y2U9Li4vbGliL2RvY3Rvci5zaApzb3VyY2UgIiRST09UX0RJUi9saWIvZG9j
-dG9yLnNoIgoKdXNhZ2UoKSB7CiAgY2F0IDw8J1VTQUdFJwpsaW5lLWxpbnV4
-LWhlbHBlciDigJQgdW5vZmZpY2lhbCBMSU5FLW9uLUxpbnV4IHNldHVwIGhl
-bHBlcgoKVXNhZ2U6CiAgbGluZS1saW51eCBpbnN0YWxsIFstLWRyeS1ydW5d
-IFstLW5vLXBhY2thZ2VzXSBbLS1uby1kZXNrdG9wXSBbLS1wcmVmaXggUEFU
-SF0KICBsaW5lLWxpbnV4IGxhdW5jaCBbLS1wcmVmaXggUEFUSF0KICBsaW5l
-LWxpbnV4IHVwZGF0ZSBbLS1wcmVmaXggUEFUSF0KICBsaW5lLWxpbnV4IHJl
-cGFpciBbLS1mb250c10gWy0tbm8tcGFja2FnZXNdIFstLXByZWZpeCBQQVRI
-XQogIGxpbmUtbGludXggZG9jdG9yIFstLXByZWZpeCBQQVRIXQogIGxpbmUt
-bGludXggc3RhdHVzIFstLXByZWZpeCBQQVRIXQogIGxpbmUtbGludXggc2Nh
-bGUgW0ZBQ1RPUnxQRVJDRU5UfC0tc3RhdHVzfC0tcmVzZXRdCiAgbGluZS1s
-aW51eCB1bmluc3RhbGwgWy0teWVzXQogIGxpbmUtbGludXggZGlzY2xhaW1l
-cgogIGxpbmUtbGludXggdmVyc2lvbgoKVGhpcyBwcm9qZWN0IGlzIE5PVCBh
-biBvZmZpY2lhbCBMSU5FIGluc3RhbGxlciBhbmQgaXMgbm90IGFmZmlsaWF0
-ZWQgd2l0aApMWSBDb3Jwb3JhdGlvbiBvciBMSU5FLiBJdCBkb2VzIG5vdCBi
-dW5kbGUsIHJlZGlzdHJpYnV0ZSwgZGVjb2RlLCBkZWNvbXBpbGUsCnBhdGNo
-LCBvciBtb2RpZnkgTElORSBiaW5hcmllcy4gTElORSBpcyBkb3dubG9hZGVk
-IGF0IHJ1bnRpbWUgZnJvbSBMSU5FJ3MKb3duIG9mZmljaWFsIENETi4gVGhl
-IGhlbHBlciBvbmx5IHByZXBhcmVzIGFuIGlzb2xhdGVkIFdpbmUgZW52aXJv
-bm1lbnQuClVTQUdFCn0KCnNob3dfZGlzY2xhaW1lcigpIHsKICBjYXQgPDwn
-RU9GMicKRElTQ0xBSU1FUgo9PT09PT09PT09ClRoaXMgaXMgYW4gdW5vZmZp
-Y2lhbCBjb21tdW5pdHkgY29tcGF0aWJpbGl0eS9zZXR1cCBoZWxwZXIgZm9y
-IHJ1bm5pbmcgdGhlCldpbmRvd3MgZWRpdGlvbiBvZiBMSU5FIG9uIExpbnV4
-IHRocm91Z2ggV2luZS4KCkl0IGlzIE5PVCBhbiBvZmZpY2lhbCBMSU5FIGlu
-c3RhbGxlciBhbmQgaXMgbm90IGFmZmlsaWF0ZWQgd2l0aCwgZW5kb3JzZWQg
-YnksCm9yIHN1cHBvcnRlZCBieSBMWSBDb3Jwb3JhdGlvbiwgTElORSwgTWlj
-cm9zb2Z0LCBXaW5lSFEsIG9yIEtyb240ZWsuCgpUaGlzIHByb2plY3QgRE9F
-UyBOT1QgYnVuZGxlLCBtaXJyb3IsIHJlZGlzdHJpYnV0ZSwgZGVjb2RlLCBk
-ZWNvbXBpbGUsCnJldmVyc2UtZW5naW5lZXIsIHBhdGNoLCBvciBtb2RpZnkg
-TElORSBiaW5hcmllcy4gVGhlIG9mZmljaWFsIExJTkUgYm9vdHN0cmFwCmlu
-c3RhbGxlciBpcyBkb3dubG9hZGVkIGRpcmVjdGx5IGZyb20gTElORSdzIENE
-TiBhdCBpbnN0YWxsYXRpb24gdGltZS4KClRoZSBjb21wYXRpYmlsaXR5IHdv
-cmthcm91bmQgbW9kaWZpZXMgb25seSBXaW5lIERMTCBmaWxlcyBpbnNpZGUg
-YSBkZWRpY2F0ZWQKTElORSBXaW5lIHByZWZpeCBieSBhZGRpbmcgYSBsb2Nh
-bGx5IGdlbmVyYXRlZCBzZWxmLXNpZ25lZCBBdXRoZW50aWNvZGUKc2lnbmF0
-dXJlLiBUaGUgY2VydGlmaWNhdGUgaXMgZ2VuZXJhdGVkIG9uIHRoZSB1c2Vy
-J3Mgb3duIG1hY2hpbmUuIEl0IGlzIE5PVAppc3N1ZWQgYnkgTWljcm9zb2Z0
-IGV2ZW4gdGhvdWdoIGNvbXBhdGliaWxpdHkgbWV0YWRhdGEgcmVzZW1ibGVz
-IFdpbmRvd3MKc3lzdGVtIHNpZ25pbmcgbWV0YWRhdGEgcmVxdWlyZWQgYnkg
-Y3VycmVudCBMSU5FIHZhbGlkYXRpb24gYmVoYXZpb3IuCgpVc2UgYXQgeW91
-ciBvd24gcmlzay4gTElORSBvciBXaW5lIHVwZGF0ZXMgbWF5IGJyZWFrIHRo
-aXMgd29ya2Fyb3VuZC4KRU9GMgp9CgpwYXJzZV9jb21tb25fZmxhZ3MoKSB7
-CiAgd2hpbGUgKCgkIykpOyBkbwogICAgY2FzZSAiJDEiIGluCiAgICAgIC0t
-ZHJ5LXJ1bikgRFJZX1JVTj0xIDs7CiAgICAgIC0tbm8tcGFja2FnZXMpIE5P
-X1BBQ0tBR0VTPTEgOzsKICAgICAgLS1uby1kZXNrdG9wKSBOT19ERVNLVE9Q
-PTEgOzsKICAgICAgLS1wcmVmaXgpCiAgICAgICAgc2hpZnQKICAgICAgICAo
-KCQjKSkgfHwgZGllICItLXByZWZpeCByZXF1aXJlcyBhIHBhdGgiCiAgICAg
-ICAgUFJFRklYPSQocmVhZGxpbmsgLW0gIiQxIikKICAgICAgICA7OwogICAg
-ICAtLXByZWZpeD0qKSBQUkVGSVg9JChyZWFkbGluayAtbSAiJHsxIyo9fSIp
-IDs7CiAgICAgIC0tZm9udHMpIEZPTlRTX09OTFk9MSA7OwogICAgICAtLXll
-c3wteSkgQVNTVU1FX1lFUz0xIDs7CiAgICAgIC1ofC0taGVscCkgdXNhZ2U7
-IGV4aXQgMCA7OwogICAgICAqKSBkaWUgIlVua25vd24gb3B0aW9uOiAkMSIg
-OzsKICAgIGVzYWMKICAgIHNoaWZ0CiAgZG9uZQp9CgpjaGVja19iYXNlX2Nv
-bW1hbmRzKCkgewogIGxvY2FsIGMKICBmb3IgYyBpbiBjdXJsIHNoYTI1NnN1
-bSB0YXIgb3BlbnNzbCBnaXQgY21ha2Ugd2luZXRyaWNrczsgZG8KICAgIG5l
-ZWRfY21kICIkYyIKICBkb25lCn0KCmNob29zZV9zY2FsZSgpIHsKICBsb2Nh
-bCAtYSBsYWJlbHM9KCcxMDAlJyAnMTI1JSAocmVjb21tZW5kZWQpJyAnMTUw
-JScgJzE3NSUnICcyMDAlJyAnQ3VzdG9tJykKICBsb2NhbCAtYSB2YWx1ZXM9
-KCcxMDAlJyAnMTI1JScgJzE1MCUnICcxNzUlJyAnMjAwJScpCiAgbG9jYWwg
-c2VsZWN0ZWQ9MSBrZXkgc2VxIGkgY2hvaWNlIGFycm93PSc+JyBoaWdobGln
-aHQ9JycgcmVzZXQ9JycKCiAgaWYgW1sgLXQgMSAmJiAke1RFUk06LWR1bWJ9
-ICE9IGR1bWIgXV07IHRoZW4KICAgIGlmIFtbICR7TENfQUxMOi0ke0xDX0NU
-WVBFOi0ke0xBTkc6LX19fSA9fiBbVXVdW1R0XVtGZl0tPzggXV07IHRoZW4g
-YXJyb3c9J+KenCc7IGZpCiAgICBpZiBbWyAteiAke05PX0NPTE9SOi19IF1d
-OyB0aGVuIGhpZ2hsaWdodD0kQ19HUkVFTjsgcmVzZXQ9JENfUkVTRVQ7IGZp
-CiAgICBwcmludGYgJ1VJIHNjYWxlICh1c2UgYXJyb3cga2V5cyBhbmQgRW50
-ZXIpOlxuJwogICAgd2hpbGUgOjsgZG8KICAgICAgZm9yIGkgaW4gIiR7IWxh
-YmVsc1tAXX0iOyBkbwogICAgICAgIGlmICgoIGkgPT0gc2VsZWN0ZWQgKSk7
-IHRoZW4KICAgICAgICAgIHByaW50ZiAnICAlcyVzICVzJXNcMDMzW0tcbicg
-IiRoaWdobGlnaHQiICIkYXJyb3ciICIke2xhYmVsc1tpXX0iICIkcmVzZXQi
-CiAgICAgICAgZWxzZQogICAgICAgICAgcHJpbnRmICcgICAgJXNcMDMzW0tc
-bicgIiR7bGFiZWxzW2ldfSIKICAgICAgICBmaQogICAgICBkb25lCiAgICAg
-IGlmICEgSUZTPSByZWFkIC1yc24xIGtleTsgdGhlbiByZXR1cm4gMTsgZmkK
-ICAgICAgaWYgW1sgLXogIiRrZXkiIF1dOyB0aGVuIGJyZWFrOyBmaQogICAg
-ICBpZiBbWyAiJGtleSIgPT0gJCdcZScgXV07IHRoZW4KICAgICAgICBzZXE9
-JycKICAgICAgICBJRlM9IHJlYWQgLXJzbjEgLXQgMC4xIHNlcSB8fCB0cnVl
-CiAgICAgICAgaWYgW1sgIiRzZXEiID09ICdbJyB8fCAiJHNlcSIgPT0gTyBd
-XTsgdGhlbgogICAgICAgICAgSUZTPSByZWFkIC1yc24xIC10IDAuMSBzZXEg
-fHwgdHJ1ZQogICAgICAgICAgY2FzZSAiJHNlcSIgaW4KICAgICAgICAgICAg
-QSkgKCggc2VsZWN0ZWQgPSAoc2VsZWN0ZWQgKyA1KSAlIDYgKSkgfHwgdHJ1
-ZSA7OwogICAgICAgICAgICBCKSAoKCBzZWxlY3RlZCA9IChzZWxlY3RlZCAr
-IDEpICUgNiApKSB8fCB0cnVlIDs7CiAgICAgICAgICBlc2FjCiAgICAgICAg
-ZmkKICAgICAgZmkKICAgICAgcHJpbnRmICdcMDMzWzZBJwogICAgZG9uZQog
-IGVsc2UKICAgIHByaW50ZiAnVUkgc2NhbGU6IDEpIDEwMCUlICAyKSAxMjUl
-JSAocmVjb21tZW5kZWQpICAzKSAxNTAlJSAgNCkgMTc1JSUgIDUpIDIwMCUl
-ICA2KSBDdXN0b206ICcKICAgIElGUz0gcmVhZCAtciBjaG9pY2UgfHwgcmV0
-dXJuIDEKICAgIGNhc2UgIiRjaG9pY2UiIGluCiAgICAgIDF8MnwzfDR8NXw2
-KSBzZWxlY3RlZD0kKChjaG9pY2UgLSAxKSkgOzsKICAgICAgJycpIHNlbGVj
-dGVkPTEgOzsKICAgICAgKikgZGllICdJbnZhbGlkIHNjYWxlIHNlbGVjdGlv
-bicgOzsKICAgIGVzYWMKICBmaQoKICBpZiAoKCBzZWxlY3RlZCA9PSA1ICkp
-OyB0aGVuCiAgICBwcmludGYgJ0VudGVyIHNjYWxlIChlLmcuIDEuMjUgb3Ig
-MTI1JSUpOiAnCiAgICBJRlM9IHJlYWQgLXIgc2NhbGVfdmFsdWUgfHwgcmV0
-dXJuIDEKICBlbHNlCiAgICBzY2FsZV92YWx1ZT0ke3ZhbHVlc1tzZWxlY3Rl
-ZF19CiAgZmkKfQoKY21kX2luc3RhbGwoKSB7CiAgaXNfeDg2XzY0IHx8IGRp
-ZSAiT25seSB4ODZfNjQgTGludXggaXMgY3VycmVudGx5IHN1cHBvcnRlZCBi
-eSB0aGlzIGNvbXBhdGliaWxpdHkgcHJvZmlsZSIKICBzaG93X2Rpc2NsYWlt
-ZXIKICBwcmludGYgJ1xuJwogIGVuc3VyZV9kaXJzCiAgYWNxdWlyZV9vcGVy
-YXRpb25fbG9jawogIGluc3RhbGxfZGVwZW5kZW5jaWVzCiAgW1sgJHtEUllf
-UlVOOi0wfSA9PSAxIF1dIHx8IGNoZWNrX2Jhc2VfY29tbWFuZHMKICBlbnN1
-cmVfcnVubmVyCiAgbG9jYWwgbmV3X3ByZWZpeD0wCiAgW1sgLWYgIiRQUkVG
-SVgvc3lzdGVtLnJlZyIgXV0gfHwgbmV3X3ByZWZpeD0xCiAgZW5zdXJlX3By
-ZWZpeAogIGFwcGx5X2ZvbnRfcHJvZmlsZQogIGlmIFtbICR7RFJZX1JVTjot
-MH0gIT0gMSAmJiAtdCAwIF1dOyB0aGVuCiAgICBjaG9vc2Vfc2NhbGUgfHwg
-ZGllICdDb3VsZCBub3QgcmVhZCBzY2FsZSBzZWxlY3Rpb24nCiAgICBMSU5F
-X1dJTkVQUkVGSVg9IiRQUkVGSVgiIExJTkVfV0lORV9CSU49IiRSVU5ORVJT
-X0hPTUUvJFJVTk5FUl9OQU1FL2Jpbi93aW5lIiBiYXNoICIkQklOX0RJUi9m
-aXgtc2NhbGUuc2giICIkc2NhbGVfdmFsdWUiCiAgICB0b3VjaCAiJFBSRUZJ
-WC8ubGluZS1saW51eC1zY2FsZS1zZWxlY3RlZCIKICBmaQogIGlmIFtbICRu
-ZXdfcHJlZml4ID09IDEgJiYgJHtEUllfUlVOOi0wfSAhPSAxICYmICEgLWYg
-IiRQUkVGSVgvLmxpbmUtbGludXgtc2NhbGUtc2VsZWN0ZWQiIF1dOyB0aGVu
-CiAgICBMSU5FX1dJTkVQUkVGSVg9IiRQUkVGSVgiIExJTkVfV0lORV9CSU49
-IiRSVU5ORVJTX0hPTUUvJFJVTk5FUl9OQU1FL2Jpbi93aW5lIiBiYXNoICIk
-QklOX0RJUi9maXgtc2NhbGUuc2giIDEyNSUKICAgIHRvdWNoICIkUFJFRklY
-Ly5saW5lLWxpbnV4LXNjYWxlLXNlbGVjdGVkIgogIGZpCiAgaW5zdGFsbF9l
-bW9qaQogIHNpZ25fd2luZV9kbGxzCiAgW1sgJHtOT19ERVNLVE9QOi0wfSA9
-PSAxIF1dIHx8IGluc3RhbGxfZGVza3RvcF9lbnRyeQogIGluc3RhbGxfc2hh
-ZG93X2ZpeAogIFtbICR7Tk9fREVTS1RPUDotMH0gPT0gMSBdXSB8fCBrd2lu
-X3J1bGUKICBpbnN0YWxsX2xpbmUKICB3cml0ZV9oZWxwZXJfc3RhdGUKICBw
-cmludGYgJ1xuJwogIGxvZyAiSW5zdGFsbGF0aW9uIGNvbXBsZXRlIgogIGlu
-Zm8gIkxhdW5jaCB3aXRoOiBsaW5lLWxpbnV4IGxhdW5jaCIKICBpbmZvICJD
-aGVjayBoZWFsdGggd2l0aDogbGluZS1saW51eCBkb2N0b3IiCn0KCmNtZF9y
-ZXBhaXIoKSB7CiAgaXNfeDg2XzY0IHx8IGRpZSAiT25seSB4ODZfNjQgTGlu
-dXggaXMgY3VycmVudGx5IHN1cHBvcnRlZCIKICBlbnN1cmVfZGlycwogIGFj
-cXVpcmVfb3BlcmF0aW9uX2xvY2sKICBpbnN0YWxsX2RlcGVuZGVuY2llcwog
-IFtbICR7RFJZX1JVTjotMH0gPT0gMSBdXSB8fCBjaGVja19iYXNlX2NvbW1h
-bmRzCiAgZW5zdXJlX3J1bm5lcgogIGVuc3VyZV9wcmVmaXgKICBhcHBseV9m
-b250X3Byb2ZpbGUKICBpbnN0YWxsX2Vtb2ppCiAgaWYgW1sgJHtGT05UU19P
-TkxZOi0wfSA9PSAxIF1dOyB0aGVuCiAgICB3cml0ZV9oZWxwZXJfc3RhdGUK
-ICAgIGxvZyAiRm9udCByZXBhaXIgY29tcGxldGUuIFJlc3RhcnQgTElORSB0
-byBhcHBseSB0aGUgbmV3IHJlbmRlcmluZyBwcm9maWxlLiIKICAgIHJldHVy
-biAwCiAgZmkKICBzaWduX3dpbmVfZGxscwogIFtbICR7Tk9fREVTS1RPUDot
-MH0gPT0gMSBdXSB8fCBpbnN0YWxsX2Rlc2t0b3BfZW50cnkKICB3cml0ZV9o
-ZWxwZXJfc3RhdGUKICBpbnN0YWxsX3NoYWRvd19maXgKICBbWyAke05PX0RF
-U0tUT1A6LTB9ID09IDEgXV0gfHwga3dpbl9ydWxlCiAgbG9nICJSZXBhaXIg
-Y29tcGxldGUiCn0KCmNtZF91cGRhdGUoKSB7CiAgZW5zdXJlX2RpcnMKICBh
-Y3F1aXJlX29wZXJhdGlvbl9sb2NrCiAgZW5zdXJlX3J1bm5lcgogIFtbIC1m
-ICIkUFJFRklYL3N5c3RlbS5yZWciIF1dIHx8IGRpZSAiV2luZSBwcmVmaXgg
-bm90IGZvdW5kLiBSdW46IGxpbmUtbGludXggaW5zdGFsbCIKICBzaWduX3dp
-bmVfZGxscwogIGluc3RhbGxfZGVza3RvcF9lbnRyeQogIGluc3RhbGxfZW1v
-amkKICBpbnN0YWxsX3NoYWRvd19maXgKICBrd2luX3J1bGUKICBpbnN0YWxs
-X2xpbmUKICB3cml0ZV9oZWxwZXJfc3RhdGUKICBsb2cgIkxJTkUgdXBkYXRl
-L3JlaW5zdGFsbCBjb21wbGV0ZSIKfQoKY21kX3VuaW5zdGFsbCgpIHsKICBh
-Y3F1aXJlX29wZXJhdGlvbl9sb2NrCiAgbG9jYWwgeWVzPSR7QVNTVU1FX1lF
-UzotMH0KICBpZiBbWyAkeWVzICE9IDEgXV07IHRoZW4KICAgIHByaW50ZiAn
-VGhpcyB3aWxsIHJlbW92ZSB0aGUgaGVscGVyIHdoaWxlIHByZXNlcnZpbmcg
-dGhlIExJTkUgcHJlZml4OlxuICAlc1xuQ29udGludWU/IFt5L05dICcgIiRQ
-UkVGSVgiCiAgICByZWFkIC1yIGFuc3dlcgogICAgW1sgIiRhbnN3ZXIiID1+
-IF5bWXldJCBdXSB8fCB7IGluZm8gIkNhbmNlbGxlZCI7IHJldHVybiAwOyB9
-CiAgZmkKCiAgaWYgW1sgLXggIiRSVU5ORVJTX0hPTUUvJFJVTk5FUl9OQU1F
-L2Jpbi93aW5lc2VydmVyIiAmJiAtZiAiJFBSRUZJWC9zeXN0ZW0ucmVnIiBd
-XTsgdGhlbgogICAgZW52IFdJTkVQUkVGSVg9IiRQUkVGSVgiICIkUlVOTkVS
-U19IT01FLyRSVU5ORVJfTkFNRS9iaW4vd2luZXNlcnZlciIgLWsgPi9kZXYv
-bnVsbCAyPiYxIHx8IHRydWUKICBmaQogIHJlbW92ZV9pbnRlZ3JhdGlvbgog
-IHJtIC1mICIkREVTS1RPUF9IT01FL2xpbmUtbGludXgtaGVscGVyLmRlc2t0
-b3AiICIkSUNPTl9IT01FL2xpbmUtbGludXgtaGVscGVyLnBuZyIKICBybSAt
-cmYgIiRSVU5USU1FX0hPTUUiICIkUlVOTkVSU19IT01FIiAiJFRPT0xTX0hP
-TUUiICIkU0lHTklOR19IT01FIgogIHJtIC1mICIkQVBQX0hPTUUvbGluZS1z
-aGFkb3ctZml4IgogIHJtIC1mICIkQklOX0hPTUUvbGluZS1saW51eCIKICBp
-ZiBjb21tYW5kIC12IHVwZGF0ZS1kZXNrdG9wLWRhdGFiYXNlID4vZGV2L251
-bGwgMj4mMTsgdGhlbgogICAgdXBkYXRlLWRlc2t0b3AtZGF0YWJhc2UgIiRE
-RVNLVE9QX0hPTUUiID4vZGV2L251bGwgMj4mMSB8fCB0cnVlCiAgZmkKICBs
-b2cgIlVuaW5zdGFsbGVkIGxpbmUtbGludXgtaGVscGVyOyBMSU5FIHByZWZp
-eCBwcmVzZXJ2ZWQgYXQgJFBSRUZJWCIKfQoKQ09NTUFORD0kezE6LWhlbHB9
-CnNoaWZ0IHx8IHRydWUKaWYgW1sgIiRDT01NQU5EIiA9PSBzY2FsZSBdXTsg
-dGhlbgogIGV4cG9ydCBMSU5FX0hFTFBFUl9EQVRBX0RJUj0iJEFQUF9IT01F
-IiBMSU5FX1dJTkVQUkVGSVg9IiRQUkVGSVgiCiAgZXhwb3J0IExJTkVfV0lO
-RV9CSU49IiRSVU5ORVJTX0hPTUUvJFJVTk5FUl9OQU1FL2Jpbi93aW5lIgog
-IGlmIFtbICQjID09IDAgJiYgLXQgMCBdXTsgdGhlbgogICAgY2hvb3NlX3Nj
-YWxlIHx8IGRpZSAnQ291bGQgbm90IHJlYWQgc2NhbGUgc2VsZWN0aW9uJwog
-ICAgc2V0IC0tICIkc2NhbGVfdmFsdWUiCiAgZmkKICBleGVjIGJhc2ggIiRC
-SU5fRElSL2ZpeC1zY2FsZS5zaCIgIiRAIgpmaQpEUllfUlVOPTAKTk9fUEFD
-S0FHRVM9MApOT19ERVNLVE9QPTAKQVNTVU1FX1lFUz0wCkZPTlRTX09OTFk9
-MApwYXJzZV9jb21tb25fZmxhZ3MgIiRAIgoKY2FzZSAiJENPTU1BTkQiIGlu
-CiAgaW5zdGFsbCkgY21kX2luc3RhbGwgOzsKICBsYXVuY2gpIGxhdW5jaF9s
-aW5lIDs7CiAgdXBkYXRlKSBjbWRfdXBkYXRlIDs7CiAgcmVwYWlyKSBjbWRf
-cmVwYWlyIDs7CiAgZG9jdG9yKSBkb2N0b3JfbGluZSA7OwogIHVuaW5zdGFs
-bCkgY21kX3VuaW5zdGFsbCA7OwogIGRpc2NsYWltZXIpIHNob3dfZGlzY2xh
-aW1lciA7OwogIHZlcnNpb258LXZ8LS12ZXJzaW9uKSBwcmludGYgJ2xpbmUt
-bGludXgtaGVscGVyICVzXG5jb21wYXQtcnVubmVyPSVzXG4nICIkSEVMUEVS
-X1ZFUlNJT04iICIkUlVOTkVSX1ZFUlNJT04iIDs7CiAgc3RhdHVzKSBkb2N0
-b3JfbGluZSA7OwogIGhlbHB8LWh8LS1oZWxwKSB1c2FnZSA7OwogICopIHVz
-YWdlOyBkaWUgIlVua25vd24gY29tbWFuZDogJENPTU1BTkQiIDs7CmVzYWMK
+#!/usr/bin/env bash
+# shellcheck disable=SC2034,SC1091
+set -euo pipefail
+
+SELF=$(readlink -f "${BASH_SOURCE[0]}")
+BIN_DIR=$(dirname "$SELF")
+ROOT_DIR=$(cd "$BIN_DIR/.." && pwd)
+SIGNING_CONFIG="$ROOT_DIR/config/signing.cnf"
+
+# shellcheck source=../config/manifest.sh
+source "$ROOT_DIR/config/manifest.sh"
+# shellcheck source=../lib/common.sh
+source "$ROOT_DIR/lib/common.sh"
+# shellcheck source=../lib/distro.sh
+source "$ROOT_DIR/lib/distro.sh"
+# shellcheck source=../lib/runner.sh
+source "$ROOT_DIR/lib/runner.sh"
+# shellcheck source=../lib/signing.sh
+source "$ROOT_DIR/lib/signing.sh"
+# shellcheck source=../lib/fonts.sh
+source "$ROOT_DIR/lib/fonts.sh"
+# shellcheck source=../lib/line_app.sh
+source "$ROOT_DIR/lib/line_app.sh"
+# shellcheck source=../lib/desktop.sh
+source "$ROOT_DIR/lib/desktop.sh"
+source "$ROOT_DIR/lib/integration.sh"
+# shellcheck source=../lib/doctor.sh
+source "$ROOT_DIR/lib/doctor.sh"
+
+usage() {
+  cat <<'USAGE'
+line-linux-helper — unofficial LINE-on-Linux setup helper
+
+Usage:
+  line-linux install [--dry-run] [--no-packages] [--no-desktop] [--prefix PATH]
+  line-linux launch [--prefix PATH]
+  line-linux update [--prefix PATH]
+  line-linux repair [--fonts] [--no-packages] [--prefix PATH]
+  line-linux doctor [--prefix PATH]
+  line-linux status [--prefix PATH]
+  line-linux scale [FACTOR|PERCENT|--status|--reset]
+  line-linux uninstall [--yes]
+  line-linux disclaimer
+  line-linux version
+
+This project is NOT an official LINE installer and is not affiliated with
+LY Corporation or LINE. It does not bundle, redistribute, decode, decompile,
+patch, or modify LINE binaries. LINE is downloaded at runtime from LINE's
+own official CDN. The helper only prepares an isolated Wine environment.
+USAGE
+}
+
+show_disclaimer() {
+  cat <<'EOF2'
+DISCLAIMER
+==========
+This is an unofficial community compatibility/setup helper for running the
+Windows edition of LINE on Linux through Wine.
+
+It is NOT an official LINE installer and is not affiliated with, endorsed by,
+or supported by LY Corporation, LINE, Microsoft, WineHQ, or Kron4ek.
+
+This project DOES NOT bundle, mirror, redistribute, decode, decompile,
+reverse-engineer, patch, or modify LINE binaries. The official LINE bootstrap
+installer is downloaded directly from LINE's CDN at installation time.
+
+The compatibility workaround modifies only Wine DLL files inside a dedicated
+LINE Wine prefix by adding a locally generated self-signed Authenticode
+signature. The certificate is generated on the user's own machine. It is NOT
+issued by Microsoft even though compatibility metadata resembles Windows
+system signing metadata required by current LINE validation behavior.
+
+Use at your own risk. LINE or Wine updates may break this workaround.
+EOF2
+}
+
+parse_common_flags() {
+  while (($#)); do
+    case "$1" in
+      --dry-run) DRY_RUN=1 ;;
+      --no-packages) NO_PACKAGES=1 ;;
+      --no-desktop) NO_DESKTOP=1 ;;
+      --prefix)
+        shift
+        (($#)) || die "--prefix requires a path"
+        PREFIX=$(readlink -m "$1")
+        ;;
+      --prefix=*) PREFIX=$(readlink -m "${1#*=}") ;;
+      --fonts) FONTS_ONLY=1 ;;
+      --yes|-y) ASSUME_YES=1 ;;
+      -h|--help) usage; exit 0 ;;
+      *) die "Unknown option: $1" ;;
+    esac
+    shift
+  done
+}
+
+check_base_commands() {
+  local c
+  for c in curl sha256sum tar openssl git cmake winetricks; do
+    need_cmd "$c"
+  done
+}
+
+choose_scale() {
+  local -a labels=('100%' '125% (recommended)' '150%' '175%' '200%' 'Custom')
+  local -a values=('100%' '125%' '150%' '175%' '200%')
+  local selected=1 key seq i choice arrow='>' highlight='' reset=''
+
+  if [[ -t 1 && ${TERM:-dumb} != dumb ]]; then
+    if [[ ${LC_ALL:-${LC_CTYPE:-${LANG:-}}} =~ [Uu][Tt][Ff]-?8 ]]; then arrow='➜'; fi
+    if [[ -z ${NO_COLOR:-} ]]; then highlight=$C_GREEN; reset=$C_RESET; fi
+    printf 'UI scale (use arrow keys and Enter):\n'
+    while :; do
+      for i in "${!labels[@]}"; do
+        if (( i == selected )); then
+          printf '  %s%s %s%s\033[K\n' "$highlight" "$arrow" "${labels[i]}" "$reset"
+        else
+          printf '    %s\033[K\n' "${labels[i]}"
+        fi
+      done
+      if ! IFS= read -rsn1 key; then return 1; fi
+      if [[ -z "$key" ]]; then break; fi
+      if [[ "$key" == $'\e' ]]; then
+        seq=''
+        IFS= read -rsn1 -t 0.1 seq || true
+        if [[ "$seq" == '[' || "$seq" == O ]]; then
+          IFS= read -rsn1 -t 0.1 seq || true
+          case "$seq" in
+            A) (( selected = (selected + 5) % 6 )) || true ;;
+            B) (( selected = (selected + 1) % 6 )) || true ;;
+          esac
+        fi
+      fi
+      printf '\033[6A'
+    done
+  else
+    printf 'UI scale: 1) 100%%  2) 125%% (recommended)  3) 150%%  4) 175%%  5) 200%%  6) Custom: '
+    IFS= read -r choice || return 1
+    case "$choice" in
+      1|2|3|4|5|6) selected=$((choice - 1)) ;;
+      '') selected=1 ;;
+      *) die 'Invalid scale selection' ;;
+    esac
+  fi
+
+  if (( selected == 5 )); then
+    printf 'Enter scale (e.g. 1.25 or 125%%): '
+    IFS= read -r scale_value || return 1
+  else
+    scale_value=${values[selected]}
+  fi
+}
+
+cmd_install() {
+  is_x86_64 || die "Only x86_64 Linux is currently supported by this compatibility profile"
+  show_disclaimer
+  printf '\n'
+  ensure_dirs
+  acquire_operation_lock
+  install_dependencies
+  [[ ${DRY_RUN:-0} == 1 ]] || check_base_commands
+  ensure_runner
+  local new_prefix=0
+  [[ -f "$PREFIX/system.reg" ]] || new_prefix=1
+  ensure_prefix
+  apply_font_profile
+  if [[ ${DRY_RUN:-0} != 1 && -t 0 ]]; then
+    choose_scale || die 'Could not read scale selection'
+    LINE_WINEPREFIX="$PREFIX" LINE_WINE_BIN="$RUNNERS_HOME/$RUNNER_NAME/bin/wine" bash "$BIN_DIR/fix-scale.sh" "$scale_value"
+    touch "$PREFIX/.line-linux-scale-selected"
+  fi
+  if [[ $new_prefix == 1 && ${DRY_RUN:-0} != 1 && ! -f "$PREFIX/.line-linux-scale-selected" ]]; then
+    LINE_WINEPREFIX="$PREFIX" LINE_WINE_BIN="$RUNNERS_HOME/$RUNNER_NAME/bin/wine" bash "$BIN_DIR/fix-scale.sh" 125%
+    touch "$PREFIX/.line-linux-scale-selected"
+  fi
+  install_emoji
+  sign_wine_dlls
+  [[ ${NO_DESKTOP:-0} == 1 ]] || install_desktop_entry
+  install_shadow_fix
+  [[ ${NO_DESKTOP:-0} == 1 ]] || kwin_rule
+  install_line
+  write_helper_state
+  printf '\n'
+  log "Installation complete"
+  info "Launch with: line-linux launch"
+  info "Check health with: line-linux doctor"
+}
+
+cmd_repair() {
+  is_x86_64 || die "Only x86_64 Linux is currently supported"
+  ensure_dirs
+  acquire_operation_lock
+  install_dependencies
+  [[ ${DRY_RUN:-0} == 1 ]] || check_base_commands
+  ensure_runner
+  ensure_prefix
+  apply_font_profile
+  install_emoji
+  if [[ ${FONTS_ONLY:-0} == 1 ]]; then
+    write_helper_state
+    log "Font repair complete. Restart LINE to apply the new rendering profile."
+    return 0
+  fi
+  sign_wine_dlls
+  [[ ${NO_DESKTOP:-0} == 1 ]] || install_desktop_entry
+  write_helper_state
+  install_shadow_fix
+  [[ ${NO_DESKTOP:-0} == 1 ]] || kwin_rule
+  log "Repair complete"
+}
+
+cmd_update() {
+  ensure_dirs
+  acquire_operation_lock
+  ensure_runner
+  [[ -f "$PREFIX/system.reg" ]] || die "Wine prefix not found. Run: line-linux install"
+  sign_wine_dlls
+  install_desktop_entry
+  install_emoji
+  install_shadow_fix
+  kwin_rule
+  install_line
+  write_helper_state
+  log "LINE update/reinstall complete"
+}
+
+cmd_uninstall() {
+  acquire_operation_lock
+  local yes=${ASSUME_YES:-0}
+  if [[ $yes != 1 ]]; then
+    printf 'This will remove the helper while preserving the LINE prefix:\n  %s\nContinue? [y/N] ' "$PREFIX"
+    read -r answer
+    [[ "$answer" =~ ^[Yy]$ ]] || { info "Cancelled"; return 0; }
+  fi
+
+  if [[ -x "$RUNNERS_HOME/$RUNNER_NAME/bin/wineserver" && -f "$PREFIX/system.reg" ]]; then
+    env WINEPREFIX="$PREFIX" "$RUNNERS_HOME/$RUNNER_NAME/bin/wineserver" -k >/dev/null 2>&1 || true
+  fi
+  remove_integration
+  rm -f "$DESKTOP_HOME/line-linux-helper.desktop" "$ICON_HOME/line-linux-helper.png"
+  rm -rf "$RUNTIME_HOME" "$RUNNERS_HOME" "$TOOLS_HOME" "$SIGNING_HOME"
+  rm -f "$APP_HOME/line-shadow-fix"
+  rm -f "$BIN_HOME/line-linux"
+  if command -v update-desktop-database >/dev/null 2>&1; then
+    update-desktop-database "$DESKTOP_HOME" >/dev/null 2>&1 || true
+  fi
+  log "Uninstalled line-linux-helper; LINE prefix preserved at $PREFIX"
+}
+
+COMMAND=${1:-help}
+shift || true
+if [[ "$COMMAND" == scale ]]; then
+  export LINE_HELPER_DATA_DIR="$APP_HOME" LINE_WINEPREFIX="$PREFIX"
+  export LINE_WINE_BIN="$RUNNERS_HOME/$RUNNER_NAME/bin/wine"
+  if [[ $# == 0 && -t 0 ]]; then
+    choose_scale || die 'Could not read scale selection'
+    set -- "$scale_value"
+  fi
+  exec bash "$BIN_DIR/fix-scale.sh" "$@"
+fi
+DRY_RUN=0
+NO_PACKAGES=0
+NO_DESKTOP=0
+ASSUME_YES=0
+FONTS_ONLY=0
+parse_common_flags "$@"
+
+case "$COMMAND" in
+  install) cmd_install ;;
+  launch) launch_line ;;
+  update) cmd_update ;;
+  repair) cmd_repair ;;
+  doctor) doctor_line ;;
+  uninstall) cmd_uninstall ;;
+  disclaimer) show_disclaimer ;;
+  version|-v|--version) printf 'line-linux-helper %s\ncompat-runner=%s\n' "$HELPER_VERSION" "$RUNNER_VERSION" ;;
+  status) doctor_line ;;
+  help|-h|--help) usage ;;
+  *) usage; die "Unknown command: $COMMAND" ;;
+esac
