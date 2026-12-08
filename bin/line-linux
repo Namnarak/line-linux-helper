@@ -190,7 +190,7 @@ cmd_install() {
     return 0
   fi
 
-  printf '\\n'
+  printf '\n'
   info "Running post-install health check..."
   if doctor_line; then
     log "Post-install health check passed"
@@ -204,7 +204,7 @@ cmd_install() {
     return 0
   fi
 
-  printf '\\n'
+  printf '\n'
   log "Starting LINE..."
   release_operation_lock
   launch_line
