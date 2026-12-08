@@ -23,6 +23,7 @@ source "$ROOT_DIR/lib/fonts.sh"
 source "$ROOT_DIR/lib/line_app.sh"
 # shellcheck source=../lib/desktop.sh
 source "$ROOT_DIR/lib/desktop.sh"
+source "$ROOT_DIR/lib/integration.sh"
 # shellcheck source=../lib/doctor.sh
 source "$ROOT_DIR/lib/doctor.sh"
 
@@ -37,6 +38,7 @@ Usage:
   line-linux repair [--fonts] [--no-packages] [--prefix PATH]
   line-linux doctor [--prefix PATH]
   line-linux status [--prefix PATH]
+  line-linux scale [FACTOR|PERCENT|--status|--reset]
   line-linux uninstall [--yes]
   line-linux disclaimer
   line-linux version
@@ -100,6 +102,56 @@ check_base_commands() {
   done
 }
 
+choose_scale() {
+  local -a labels=('100%' '125% (recommended)' '150%' '175%' '200%' 'Custom')
+  local -a values=('100%' '125%' '150%' '175%' '200%')
+  local selected=1 key seq i choice arrow='>' highlight='' reset=''
+
+  if [[ -t 1 && ${TERM:-dumb} != dumb ]]; then
+    if [[ ${LC_ALL:-${LC_CTYPE:-${LANG:-}}} =~ [Uu][Tt][Ff]-?8 ]]; then arrow='➜'; fi
+    if [[ -z ${NO_COLOR:-} ]]; then highlight=$C_GREEN; reset=$C_RESET; fi
+    printf 'UI scale (use arrow keys and Enter):\n'
+    while :; do
+      for i in "${!labels[@]}"; do
+        if (( i == selected )); then
+          printf '  %s%s %s%s\033[K\n' "$highlight" "$arrow" "${labels[i]}" "$reset"
+        else
+          printf '    %s\033[K\n' "${labels[i]}"
+        fi
+      done
+      if ! IFS= read -rsn1 key; then return 1; fi
+      if [[ -z "$key" ]]; then break; fi
+      if [[ "$key" == $'\e' ]]; then
+        seq=''
+        IFS= read -rsn1 -t 0.1 seq || true
+        if [[ "$seq" == '[' || "$seq" == O ]]; then
+          IFS= read -rsn1 -t 0.1 seq || true
+          case "$seq" in
+            A) (( selected = (selected + 5) % 6 )) || true ;;
+            B) (( selected = (selected + 1) % 6 )) || true ;;
+          esac
+        fi
+      fi
+      printf '\033[6A'
+    done
+  else
+    printf 'UI scale: 1) 100%%  2) 125%% (recommended)  3) 150%%  4) 175%%  5) 200%%  6) Custom: '
+    IFS= read -r choice || return 1
+    case "$choice" in
+      1|2|3|4|5|6) selected=$((choice - 1)) ;;
+      '') selected=1 ;;
+      *) die 'Invalid scale selection' ;;
+    esac
+  fi
+
+  if (( selected == 5 )); then
+    printf 'Enter scale (e.g. 1.25 or 125%%): '
+    IFS= read -r scale_value || return 1
+  else
+    scale_value=${values[selected]}
+  fi
+}
+
 cmd_install() {
   is_x86_64 || die "Only x86_64 Linux is currently supported by this compatibility profile"
   show_disclaimer
@@ -109,11 +161,25 @@ cmd_install() {
   install_dependencies
   [[ ${DRY_RUN:-0} == 1 ]] || check_base_commands
   ensure_runner
+  local new_prefix=0
+  [[ -f "$PREFIX/system.reg" ]] || new_prefix=1
   ensure_prefix
   apply_font_profile
+  if [[ ${DRY_RUN:-0} != 1 && -t 0 ]]; then
+    choose_scale || die 'Could not read scale selection'
+    LINE_WINEPREFIX="$PREFIX" LINE_WINE_BIN="$RUNNERS_HOME/$RUNNER_NAME/bin/wine" bash "$BIN_DIR/fix-scale.sh" "$scale_value"
+    touch "$PREFIX/.line-linux-scale-selected"
+  fi
+  if [[ $new_prefix == 1 && ${DRY_RUN:-0} != 1 && ! -f "$PREFIX/.line-linux-scale-selected" ]]; then
+    LINE_WINEPREFIX="$PREFIX" LINE_WINE_BIN="$RUNNERS_HOME/$RUNNER_NAME/bin/wine" bash "$BIN_DIR/fix-scale.sh" 125%
+    touch "$PREFIX/.line-linux-scale-selected"
+  fi
+  install_emoji
   sign_wine_dlls
-  install_line
   [[ ${NO_DESKTOP:-0} == 1 ]] || install_desktop_entry
+  install_shadow_fix
+  [[ ${NO_DESKTOP:-0} == 1 ]] || kwin_rule
+  install_line
   write_helper_state
   printf '\n'
   log "Installation complete"
@@ -130,6 +196,7 @@ cmd_repair() {
   ensure_runner
   ensure_prefix
   apply_font_profile
+  install_emoji
   if [[ ${FONTS_ONLY:-0} == 1 ]]; then
     write_helper_state
     log "Font repair complete. Restart LINE to apply the new rendering profile."
@@ -138,6 +205,8 @@ cmd_repair() {
   sign_wine_dlls
   [[ ${NO_DESKTOP:-0} == 1 ]] || install_desktop_entry
   write_helper_state
+  install_shadow_fix
+  [[ ${NO_DESKTOP:-0} == 1 ]] || kwin_rule
   log "Repair complete"
 }
 
@@ -147,8 +216,11 @@ cmd_update() {
   ensure_runner
   [[ -f "$PREFIX/system.reg" ]] || die "Wine prefix not found. Run: line-linux install"
   sign_wine_dlls
-  install_line
   install_desktop_entry
+  install_emoji
+  install_shadow_fix
+  kwin_rule
+  install_line
   write_helper_state
   log "LINE update/reinstall complete"
 }
@@ -157,7 +229,7 @@ cmd_uninstall() {
   acquire_operation_lock
   local yes=${ASSUME_YES:-0}
   if [[ $yes != 1 ]]; then
-    printf 'This will remove the isolated LINE prefix and helper data:\n  %s\nContinue? [y/N] ' "$APP_HOME"
+    printf 'This will remove the helper while preserving the LINE prefix:\n  %s\nContinue? [y/N] ' "$PREFIX"
     read -r answer
     [[ "$answer" =~ ^[Yy]$ ]] || { info "Cancelled"; return 0; }
   fi
@@ -165,17 +237,28 @@ cmd_uninstall() {
   if [[ -x "$RUNNERS_HOME/$RUNNER_NAME/bin/wineserver" && -f "$PREFIX/system.reg" ]]; then
     env WINEPREFIX="$PREFIX" "$RUNNERS_HOME/$RUNNER_NAME/bin/wineserver" -k >/dev/null 2>&1 || true
   fi
+  remove_integration
   rm -f "$DESKTOP_HOME/line-linux-helper.desktop" "$ICON_HOME/line-linux-helper.png"
-  rm -rf "$APP_HOME"
+  rm -rf "$RUNTIME_HOME" "$RUNNERS_HOME" "$TOOLS_HOME" "$SIGNING_HOME"
+  rm -f "$APP_HOME/line-shadow-fix"
   rm -f "$BIN_HOME/line-linux"
   if command -v update-desktop-database >/dev/null 2>&1; then
     update-desktop-database "$DESKTOP_HOME" >/dev/null 2>&1 || true
   fi
-  log "Uninstalled line-linux-helper and its isolated LINE prefix"
+  log "Uninstalled line-linux-helper; LINE prefix preserved at $PREFIX"
 }
 
 COMMAND=${1:-help}
 shift || true
+if [[ "$COMMAND" == scale ]]; then
+  export LINE_HELPER_DATA_DIR="$APP_HOME" LINE_WINEPREFIX="$PREFIX"
+  export LINE_WINE_BIN="$RUNNERS_HOME/$RUNNER_NAME/bin/wine"
+  if [[ $# == 0 && -t 0 ]]; then
+    choose_scale || die 'Could not read scale selection'
+    set -- "$scale_value"
+  fi
+  exec bash "$BIN_DIR/fix-scale.sh" "$@"
+fi
 DRY_RUN=0
 NO_PACKAGES=0
 NO_DESKTOP=0
