@@ -8,7 +8,23 @@
 >
 > ตอนติดตั้ง helper จะดาวน์โหลด Windows bootstrap installer จาก **CDN ทางการของ LINE (`desktop.line-scdn.net`) โดยตรง** แล้วให้ installer ของ LINE จัดการตัวแอปเอง
 
-## ติดตั้ง
+## ติดตั้ง — คำสั่งเดียว
+
+เปิด Terminal จาก Desktop session แล้วรัน:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Namnarak/line-linux-helper/main/bootstrap.sh | bash
+```
+
+ระบบจะติดตั้ง dependency, เตรียม Wine prefix แยก, ดาวน์โหลด LINE จาก CDN ทางการ, ตรวจสุขภาพระบบ และเปิด LINE ให้อัตโนมัติ
+
+หากต้องการติดตั้งอย่างเดียวโดยไม่เปิด LINE อัตโนมัติ:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Namnarak/line-linux-helper/main/bootstrap.sh | bash -s -- --no-launch
+```
+
+หากต้องการตรวจ source ก่อนติดตั้ง:
 
 ```bash
 git clone https://github.com/Namnarak/line-linux-helper.git
@@ -16,16 +32,9 @@ cd line-linux-helper
 ./install.sh
 ```
 
-หรือแบบคำสั่งเดียว (โหลดเฉพาะ source ของ helper จาก GitHub ส่วน LINE ยังโหลดตรงจาก CDN ของ LINE):
+หลังติดตั้งยังใช้คำสั่งดูแลระบบได้:
 
 ```bash
-bash <(curl -fsSL https://raw.githubusercontent.com/Namnarak/line-linux-helper/main/bootstrap.sh)
-```
-
-หลังติดตั้ง:
-
-```bash
-line-linux launch
 line-linux doctor
 line-linux repair
 line-linux update
