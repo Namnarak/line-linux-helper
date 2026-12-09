@@ -1,6 +1,20 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 — 2026-12-09
+
+- Replace the Proton-derived runtime with pinned Wine Staging 11.23 amd64-wow64.
+- Drop Proton/Steam window-class matching; target Wine LINE only (`line.exe`, `linelauncher.exe`).
+- Sync the KDE light/dark preference into the Wine prefix so LINE's "System setting" display mode follows the desktop.
+- Launch LINE in a detached systemd user unit so Wine child processes survive after the desktop launcher exits.
+- Hide the bitmap-only Noto Color Emoji font from Wine with a dedicated fontconfig file to avoid a LINE/Qt crash.
+- Harden Wine prefix process detection used by the scoped quit command.
+- Add XWayland + WineD3D/OpenGL configuration and graphics diagnostics.
+- Back up and verify an existing LINE prefix before runtime migration; attempt rollback if wineboot fails.
+- Add component repair modes for fonts, graphics and compatibility signatures.
+- Preserve CachyOS zlib-ng-compat handling, UI scaling, emoji, shadow-fix and KDE integration.
+- Preserve the LINE Wine prefix and user data when uninstalling the helper.
+
+## 0.3.0 — 2026-12-08
 
 - Make the one-command bootstrap the primary installation path.
 - Run a post-install health check and launch LINE automatically after a successful interactive installation.

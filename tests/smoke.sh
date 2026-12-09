@@ -10,6 +10,8 @@ done
 
 tests/no-bundled-binaries.sh
 tests/logic.sh
+tests/quit.sh
+tests/signing.sh
 
 if command -v shellcheck >/dev/null 2>&1; then
   shellcheck -x install.sh uninstall.sh bootstrap.sh bin/line-linux lib/*.sh tests/*.sh
@@ -17,7 +19,7 @@ else
   echo 'INFO: shellcheck not installed; syntax/no-binary checks still passed.'
 fi
 
-grep -q 'HELPER_VERSION="0.3.2"' config/manifest.sh || { echo "Missing helper version" >&2; exit 1; }
+grep -q 'HELPER_VERSION="0.4.0"' config/manifest.sh || { echo "Missing helper version" >&2; exit 1; }
 [[ -f assets/fonts/NotoEmoji-Regular.ttf ]] || { echo "Missing Noto Emoji font asset" >&2; exit 1; }
 [[ -f src/line-shadow-fix.c ]] || { echo "Missing shadow-fix source" >&2; exit 1; }
 [[ "$(head -n 1 src/line-shadow-fix.c)" == "#define _GNU_SOURCE" ]] || { echo "Shadow-fix source is not plain C" >&2; exit 1; }
@@ -25,9 +27,35 @@ grep -Fq 'ROOT/assets' install.sh || { echo "Installer does not copy runtime ass
 grep -Fq 'ROOT/src' install.sh || { echo "Installer does not copy shadow-fix source" >&2; exit 1; }
 grep -Fq 'Wayland session detected; using XWayland XCB backend' src/line-shadow-fix.c || { echo "Shadow fix lacks Wayland/XWayland detection" >&2; exit 1; }
 grep -Fq 'Native Wayland surfaces are not accessible through XCB' src/line-shadow-fix.c || { echo "Shadow fix lacks native Wayland limitation notice" >&2; exit 1; }
+if grep -Fq '"steam_proton"' src/line-shadow-fix.c; then echo "Shadow fix must not match the generic Proton WM_CLASS" >&2; exit 1; fi
+grep -Fq '"linelauncher.exe"' src/line-shadow-fix.c || { echo "Shadow fix does not recognize Wine LINE launcher WM_CLASS" >&2; exit 1; }
+grep -Fq '"line.exe"' src/line-shadow-fix.c || { echo "Shadow fix does not recognize Wine LINE WM_CLASS" >&2; exit 1; }
+grep -Fq 'StartupWMClass=line.exe' lib/desktop.sh || { echo "Desktop StartupWMClass does not match Wine LINE" >&2; exit 1; }
+grep -Fq -- '--key wmclass line.exe' lib/integration.sh || { echo "KWin rule does not match Wine LINE WM_CLASS" >&2; exit 1; }
+grep -Fq 'sync_wine_dark_mode' lib/desktop.sh || { echo "Missing KDE colour-scheme sync helper" >&2; exit 1; }
+grep -Fq 'sync_wine_dark_mode' lib/line_app.sh || { echo "Launch path does not sync the KDE colour scheme" >&2; exit 1; }
 
 grep -Fq -- '--no-launch' bin/line-linux || { echo "Missing --no-launch option" >&2; exit 1; }
+grep -Fq 'line-linux quit' bin/line-linux || { echo "Missing scoped LINE quit command" >&2; exit 1; }
+grep -Fq 'wineserver' bin/line-linux || { echo "Missing Wine shutdown fallback" >&2; exit 1; }
+grep -Fq 'Actions=Quit;' lib/desktop.sh || { echo "Missing desktop Quit action" >&2; exit 1; }
+grep -Fq "Exec=\$BIN_HOME/line-linux quit" lib/desktop.sh || { echo "Desktop Quit action does not use helper" >&2; exit 1; }
 grep -Fq 'Running post-install health check' bin/line-linux || { echo "Missing post-install health check" >&2; exit 1; }
 grep -Fq 'release_operation_lock' bin/line-linux || { echo "Install launch path must release operation lock" >&2; exit 1; }
+
+grep -Fq 'RUNTIME_FAMILY="wine-staging"' config/manifest.sh || { echo "Missing Wine Staging runtime" >&2; exit 1; }
+grep -Fq 'RUNNER_VERSION="11.23"' config/manifest.sh || { echo "Missing pinned Wine version" >&2; exit 1; }
+grep -Fq 'prefix-backup-' lib/runner.sh || { echo "Missing prefix migration backup" >&2; exit 1; }
+grep -Fq "df -Pk \"\$CACHE_HOME\"" lib/runner.sh || { echo "Backup free-space check must target CACHE_HOME" >&2; exit 1; }
+grep -Fq 'prefix_line_is_running' lib/runner.sh || { echo "Missing running-LINE migration guard" >&2; exit 1; }
+grep -Fq 'Close LINE before migrating the Wine runtime' lib/runner.sh || { echo "Missing running-LINE guidance" >&2; exit 1; }
+grep -Fq \"\$STATE_HOME/state.env\" bin/line-linux || { echo "Uninstall must remove helper state" >&2; exit 1; }
+grep -Fq "rmdir" bin/line-linux || { echo "Uninstall must only remove an empty state directory" >&2; exit 1; }
+grep -Fq "\"\$APP_HOME/state.env\"" bin/line-linux || { echo "Uninstall must remove state compatibility link" >&2; exit 1; }
+grep -Fq 'original LINE prefix was restored' lib/runner.sh || { echo "Missing prefix rollback" >&2; exit 1; }
+grep -Fq 'zlib-ng-compat' lib/distro.sh || { echo "CachyOS zlib-ng-compat handling was lost" >&2; exit 1; }
+grep -Fq 'install_shadow_fix' bin/line-linux || { echo "Shadow integration was lost" >&2; exit 1; }
+grep -Fq 'kwin_rule' bin/line-linux || { echo "KWin integration was lost" >&2; exit 1; }
+grep -Fq 'graphics_doctor' lib/graphics.sh || { echo "Missing graphics diagnostics" >&2; exit 1; }
 
 echo 'Smoke tests passed.'

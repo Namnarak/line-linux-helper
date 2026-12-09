@@ -27,17 +27,77 @@ ensure_osslsigncode() {
   run chmod 0755 "$OSSLSIGNCODE"
 }
 
+runner_marker_path() {
+  printf '%s/.line-linux-runtime-%s' "$PREFIX" "$RUNNER_NAME"
+}
+
+check_runner_dependencies() {
+  local wine="$RUNNER_BIN/wine"
+  [[ -x "$wine" ]] || return 1
+  command -v ldd >/dev/null 2>&1 || return 0
+  local missing
+  missing=$(ldd "$wine" 2>/dev/null | awk '/not found/{print $1}' || true)
+  if [[ -n "$missing" ]]; then
+    warn "Wine runtime is missing host libraries:"
+    while IFS= read -r lib; do warn "  $lib"; done <<<"$missing"
+    return 1
+  fi
+  return 0
+}
+
+prefix_line_is_running() {
+  local proc cmd proc_env
+  for proc in /proc/[0-9]*; do
+    [[ -r "$proc/environ" && -r "$proc/cmdline" ]] || continue
+    if ! proc_env=$({ tr '\0' '\n' < "$proc/environ"; } 2>/dev/null); then
+      continue
+    fi
+    if grep -Fxq "WINEPREFIX=$PREFIX" <<<"$proc_env"; then
+      cmd=$({ tr '\0' ' ' < "$proc/cmdline"; } 2>/dev/null || true)
+      case "$cmd" in
+        *LINE.exe*|*LineLauncher.exe*|*LineInst.exe*) return 0 ;;
+      esac
+    fi
+  done
+  return 1
+}
+
+backup_prefix_for_migration() {
+  local parent base size_kb free_kb stamp backup
+  parent=$(dirname "$PREFIX")
+  base=$(basename "$PREFIX")
+  size_kb=$(du -sk "$PREFIX" | awk '{print $1}')
+  # The backup is written to CACHE_HOME, which can be on a different filesystem.
+  free_kb=$(df -Pk "$CACHE_HOME" | awk 'NR==2 {print $4}')
+  [[ "$size_kb" =~ ^[0-9]+$ && "$free_kb" =~ ^[0-9]+$ ]] || die "Unable to check free space before Wine prefix migration"
+  if (( free_kb < size_kb + 16384 )); then
+    die "Not enough free space to safely back up the LINE prefix before migration"
+  fi
+  stamp=$(date +%Y%m%d-%H%M%S)
+  backup="$CACHE_HOME/prefix-backup-${stamp}-$$.tar.gz"
+  tar -czf "$backup" -C "$parent" "$base" || {
+    rm -f "$backup"
+    die "Could not create LINE prefix backup; migration cancelled"
+  }
+  tar -tzf "$backup" >/dev/null || {
+    rm -f "$backup"
+    die "LINE prefix backup verification failed; migration cancelled"
+  }
+  printf '%s' "$backup"
+}
+
 ensure_runner() {
   local runner_dir="$RUNNERS_HOME/$RUNNER_NAME"
   local archive="$CACHE_HOME/$RUNNER_NAME.tar.xz"
   RUNNER_BIN="$runner_dir/bin"
 
-  if [[ -x "$RUNNER_BIN/wine" && -x "$RUNNER_BIN/wineserver" ]]; then
-    info "Wine runner already installed: $runner_dir"
+  if [[ -x "$RUNNER_BIN/wine" && -x "$RUNNER_BIN/wineserver" && -x "$RUNNER_BIN/wineboot" ]]; then
+    info "Wine Staging runner already installed: $runner_dir"
+    check_runner_dependencies || die "Wine runtime dependencies are incomplete"
     return 0
   fi
 
-  log "Downloading pinned Kron4ek Wine Proton $RUNNER_VERSION"
+  log "Downloading pinned Wine Staging $RUNNER_VERSION (WoW64)"
   run curl --proto '=https' --tlsv1.2 -fL --retry 3 --connect-timeout 15 \
     "$RUNNER_URL" -o "$archive"
 
@@ -54,14 +114,15 @@ ensure_runner() {
 
   if [[ ${DRY_RUN:-0} != 1 ]]; then
     local wine_path root
-    wine_path=$(find "$temp" -type f -path '*/bin/wine' -print -quit)
+    wine_path=$(find "$temp" -path '*/bin/wine' -print -quit)
     [[ -n "$wine_path" ]] || die "Downloaded runner does not contain bin/wine"
     root=${wine_path%/bin/wine}
+    [[ -x "$root/bin/wineserver" && -x "$root/bin/wineboot" ]] || die "Downloaded runner is missing wineserver or wineboot"
     rm -rf "$runner_dir"
     mv "$root" "$runner_dir"
     rm -rf "$temp"
     RUNNER_BIN="$runner_dir/bin"
-    [[ -x "$RUNNER_BIN/wine" ]] || die "Runner installation failed"
+    check_runner_dependencies || die "Wine runtime dependencies are incomplete"
     log "Runner installed: $("$RUNNER_BIN/wine" --version)"
   fi
 }
@@ -69,11 +130,58 @@ ensure_runner() {
 ensure_prefix() {
   RUNNER_BIN="$RUNNERS_HOME/$RUNNER_NAME/bin"
   wine_env
-  if [[ -f "$PREFIX/system.reg" ]]; then
-    info "Wine prefix already exists: $PREFIX"
+  export PREFIX_RUNTIME_CHANGED=0
+  local marker
+  marker=$(runner_marker_path)
+
+  if [[ ! -f "$PREFIX/system.reg" ]]; then
+    log "Creating isolated 64-bit Wine prefix: $PREFIX"
+    run mkdir -p "$PREFIX"
+    run env WINEPREFIX="$PREFIX" WINEARCH=win64 WINEDEBUG=-all "$RUNNER_BIN/wineboot" -u
+    if [[ ${DRY_RUN:-0} != 1 ]]; then
+      touch "$marker"
+      export PREFIX_RUNTIME_CHANGED=1
+    fi
     return 0
   fi
-  log "Creating isolated 64-bit Wine prefix: $PREFIX"
-  run mkdir -p "$PREFIX"
-  run env WINEPREFIX="$PREFIX" WINEARCH=win64 WINEDEBUG=-all "$RUNNER_BIN/wineboot" -u
+
+  if [[ -f "$marker" ]]; then
+    info "Wine prefix already matches runtime: $RUNNER_VERSION"
+    return 0
+  fi
+
+  if [[ ${DRY_RUN:-0} == 1 ]]; then
+    info "Would back up and migrate existing LINE prefix to Wine Staging $RUNNER_VERSION"
+    run env WINEPREFIX="$PREFIX" WINEARCH=win64 WINEDEBUG=-all "$RUNNER_BIN/wineboot" -u
+    return 0
+  fi
+
+  if prefix_line_is_running; then
+    die "LINE is running in this Wine prefix. Close LINE before migrating the Wine runtime."
+  fi
+
+  local backup parent
+  backup=$(backup_prefix_for_migration)
+  parent=$(dirname "$PREFIX")
+  log "Created pre-migration backup: $backup"
+  log "Migrating existing LINE prefix to Wine Staging $RUNNER_VERSION"
+  env WINEPREFIX="$PREFIX" "$RUNNER_BIN/wineserver" -k >/dev/null 2>&1 || true
+
+  if ! env WINEPREFIX="$PREFIX" WINEARCH=win64 WINEDEBUG=-all "$RUNNER_BIN/wineboot" -u; then
+    warn "Wine prefix migration failed; attempting rollback from the verified backup"
+    env WINEPREFIX="$PREFIX" "$RUNNER_BIN/wineserver" -k >/dev/null 2>&1 || true
+    rm -rf "$PREFIX"
+    if ! tar -xzf "$backup" -C "$parent"; then
+      die "Automatic rollback failed. Preserve and restore this backup manually: $backup"
+    fi
+    die "Wine prefix migration failed; the original LINE prefix was restored"
+  fi
+
+  find "$PREFIX" -maxdepth 1 -type f -name '.line-linux-runtime-*' -delete 2>/dev/null || true
+  find "$PREFIX" -maxdepth 1 -type f -name '.line-linux-signing-profile-*' -delete 2>/dev/null || true
+  find "$PREFIX" -maxdepth 1 -type f -name '.line-linux-font-profile-*' -delete 2>/dev/null || true
+  find "$PREFIX" -maxdepth 1 -type f -name '.line-linux-graphics-profile-*' -delete 2>/dev/null || true
+  touch "$marker"
+  export PREFIX_RUNTIME_CHANGED=1
+  log "Prefix migration complete; verified backup retained at: $backup"
 }

@@ -41,12 +41,14 @@ sign_one_dll() {
 }
 
 critical_signatures_ok() {
-  local critical=(crypt32.dll winhttp.dll version.dll)
-  local dll path
-  for dll in "${critical[@]}"; do
-    path="$PREFIX/drive_c/windows/system32/$dll"
-    [[ -f "$path" ]] || return 1
-    has_compat_signature "$path" || return 1
+  local critical=(crypt32.dll winhttp.dll version.dll gdiplus.dll gdi32.dll)
+  local arch dll path
+  for arch in system32 syswow64; do
+    for dll in "${critical[@]}"; do
+      path="$PREFIX/drive_c/windows/$arch/$dll"
+      [[ -f "$path" ]] || continue
+      has_compat_signature "$path" || return 1
+    done
   done
 }
 
@@ -102,5 +104,7 @@ sign_wine_dlls() {
   verify_critical_signatures
   touch "$(signing_marker_path)"
   log "DLL signing complete: signed=$ok already=$skip legacy/unsupported=$fail total=$total"
-  (( fail > 0 )) && info "Non-critical signing failures are listed in: $failed_log"
+  if (( fail > 0 )); then
+    info "Non-critical signing failures are listed in: $failed_log"
+  fi
 }

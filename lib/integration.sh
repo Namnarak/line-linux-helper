@@ -81,7 +81,7 @@ kwin_rule() {
   else
     case ",$list," in *",$id,"*) ;; *) list="${list:+$list,}$id" ;; esac
     "$writecmd" --file "$file" --group "$id" --key Description 'LINE Linux Helper'
-    "$writecmd" --file "$file" --group "$id" --key wmclass steam_app_line_linux
+    "$writecmd" --file "$file" --group "$id" --key wmclass line.exe
     "$writecmd" --file "$file" --group "$id" --key wmclassmatch 1
     "$writecmd" --file "$file" --group "$id" --key types 1
     "$writecmd" --file "$file" --group "$id" --key desktopfile line-linux-helper

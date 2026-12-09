@@ -1,35 +1,67 @@
 # Troubleshooting
 
+## Start here
+
+Run the general and graphics checks:
+
+```bash
+line-linux doctor
+line-linux graphics
+```
+
+`doctor` checks the LINE install, Wine runtime, signatures and fonts. `graphics` checks X11/XWayland availability, WineD3D/OpenGL, the host renderer and obvious missing Wine runtime libraries.
+
 ## `CRYPT32.dll` / `NO_SIGNATURE`
 
 Run:
 
 ```bash
-line-linux doctor
+line-linux repair --signatures
+```
+
+A Wine runtime migration can replace Wine DLLs and invalidate signatures. For a full compatibility refresh:
+
+```bash
 line-linux repair
 ```
 
-A Wine runner/prefix update may have replaced signed Wine DLLs.
+## Wine Staging migration
 
-## LINE installer cannot open
+Close LINE before running `line-linux update` or `line-linux repair` when the helper needs to migrate an older prefix. The helper aborts migration if it detects a running LINE process.
 
-The tested path uses XWayland. Ensure the desktop session exposes a `DISPLAY` variable:
+Before migration it creates and verifies a compressed backup under:
 
-```bash
-echo "$DISPLAY"
+```text
+~/.cache/line-linux-helper/prefix-backup-*.tar.gz
 ```
 
-If it is empty, start installation from a graphical desktop session with XWayland available.
+The backup is retained after success. If `wineboot -u` fails, the helper attempts to restore the original prefix. If automatic restoration also fails, preserve the backup and restore it manually.
+
+## Graphics and renderer problems
+
+Check:
+
+```bash
+line-linux graphics
+```
+
+Repair the managed WineD3D/OpenGL profile:
+
+```bash
+line-linux repair --graphics
+```
+
+The stable profile uses XWayland. It does not enable native Wine Wayland or DXVK. If the host renderer is reported as `llvmpipe`, `softpipe` or `swrast`, Linux is using a software renderer.
 
 ## Fonts are missing
 
 Run:
 
 ```bash
-line-linux repair
+line-linux repair --fonts
 ```
 
-Repair re-applies the `cjkfonts` Winetricks dependency before checking signatures.
+This reapplies the font rendering profile and emoji integration.
 
 ## LINE itself needs reinstall/update
 
@@ -37,12 +69,13 @@ Repair re-applies the `cjkfonts` Winetricks dependency before checking signature
 line-linux update
 ```
 
-This downloads the current bootstrap installer directly from LINE's official CDN again.
+This downloads the current bootstrap installer directly from LINE's official CDN.
 
 ## Collect basic diagnostics
 
 ```bash
 line-linux doctor
+line-linux graphics
 ```
 
-When opening an issue, include the doctor output, distro name, desktop environment, session type, and the exact LINE security dialog text. Do not upload account credentials or private signing keys.
+When opening an issue, include the doctor output, distro name, desktop environment, session type and the exact LINE security dialog text. Do not upload account credentials or private signing keys.

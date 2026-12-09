@@ -36,9 +36,33 @@ cd line-linux-helper
 
 ```bash
 line-linux doctor
+line-linux graphics
 line-linux repair
+line-linux repair --fonts
+line-linux repair --graphics
+line-linux repair --signatures
 line-linux update
 ```
+
+## Runtime และ Graphics
+
+เวอร์ชันนี้ใช้ Wine Staging 11.23 แบบ amd64-wow64 และโปรไฟล์ X11/XWayland + WineD3D/OpenGL โดยยังไม่เปิด native Wine Wayland หรือ DXVK
+
+ตรวจ Graphics:
+
+```bash
+line-linux graphics
+```
+
+ซ่อมแยกส่วน:
+
+```bash
+line-linux repair --fonts
+line-linux repair --graphics
+line-linux repair --signatures
+```
+
+ก่อนย้าย prefix จาก runtime เดิม ให้ปิด LINE ก่อน ระบบจะไม่ย้าย prefix หากตรวจพบว่า LINE ยังทำงานอยู่ จากนั้น helper จะสร้าง backup แบบบีบอัดและตรวจสอบ archive ใน `~/.cache/line-linux-helper/` หาก `wineboot -u` ล้มเหลว helper จะพยายาม restore prefix เดิม และเก็บ backup ไว้หลัง migration สำเร็จ
 
 ## มันแก้อะไร?
 
@@ -90,7 +114,7 @@ line-linux repair
 line-linux uninstall
 ```
 
-จะลบเฉพาะ Wine prefix และข้อมูลของ helper ที่อยู่ใน:
+จะลบ runtime และ integration ของ helper แต่ **เก็บ LINE Wine prefix และข้อมูลผู้ใช้ไว้** ที่:
 
 ```text
 ~/.local/share/line-linux-helper/
