@@ -46,11 +46,14 @@ check_runner_dependencies() {
 }
 
 prefix_line_is_running() {
-  local proc cmd
+  local proc cmd proc_env
   for proc in /proc/[0-9]*; do
     [[ -r "$proc/environ" && -r "$proc/cmdline" ]] || continue
-    if tr '\0' '\n' < "$proc/environ" 2>/dev/null | grep -Fxq "WINEPREFIX=$PREFIX"; then
-      cmd=$(tr '\0' ' ' < "$proc/cmdline" 2>/dev/null || true)
+    if ! proc_env=$({ tr '\0' '\n' < "$proc/environ"; } 2>/dev/null); then
+      continue
+    fi
+    if grep -Fxq "WINEPREFIX=$PREFIX" <<<"$proc_env"; then
+      cmd=$({ tr '\0' ' ' < "$proc/cmdline"; } 2>/dev/null || true)
       case "$cmd" in
         *LINE.exe*|*LineLauncher.exe*|*LineInst.exe*) return 0 ;;
       esac
