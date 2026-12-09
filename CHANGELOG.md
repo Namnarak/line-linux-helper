@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (0.4.0)
+## 0.4.0 — 2026-12-09
 
 - Replace the Proton-derived runtime with pinned Wine Staging 11.23 amd64-wow64.
 - Drop Proton/Steam window-class matching; target Wine LINE only (`line.exe`, `linelauncher.exe`).
@@ -14,7 +14,7 @@
 - Preserve CachyOS zlib-ng-compat handling, UI scaling, emoji, shadow-fix and KDE integration.
 - Preserve the LINE Wine prefix and user data when uninstalling the helper.
 
-## Unreleased
+## 0.3.0 — 2026-12-08
 
 - Make the one-command bootstrap the primary installation path.
 - Run a post-install health check and launch LINE automatically after a successful interactive installation.
