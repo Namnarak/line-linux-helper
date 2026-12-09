@@ -27,10 +27,13 @@ grep -Fq 'ROOT/assets' install.sh || { echo "Installer does not copy runtime ass
 grep -Fq 'ROOT/src' install.sh || { echo "Installer does not copy shadow-fix source" >&2; exit 1; }
 grep -Fq 'Wayland session detected; using XWayland XCB backend' src/line-shadow-fix.c || { echo "Shadow fix lacks Wayland/XWayland detection" >&2; exit 1; }
 grep -Fq 'Native Wayland surfaces are not accessible through XCB' src/line-shadow-fix.c || { echo "Shadow fix lacks native Wayland limitation notice" >&2; exit 1; }
-grep -Fq '"steam_proton"' src/line-shadow-fix.c || { echo "Shadow fix does not recognize Proton WM_CLASS" >&2; exit 1; }
+if grep -Fq '"steam_proton"' src/line-shadow-fix.c; then echo "Shadow fix must not match the generic Proton WM_CLASS" >&2; exit 1; fi
+grep -Fq '"linelauncher.exe"' src/line-shadow-fix.c || { echo "Shadow fix does not recognize Wine LINE launcher WM_CLASS" >&2; exit 1; }
 grep -Fq '"line.exe"' src/line-shadow-fix.c || { echo "Shadow fix does not recognize Wine LINE WM_CLASS" >&2; exit 1; }
 grep -Fq 'StartupWMClass=line.exe' lib/desktop.sh || { echo "Desktop StartupWMClass does not match Wine LINE" >&2; exit 1; }
 grep -Fq -- '--key wmclass line.exe' lib/integration.sh || { echo "KWin rule does not match Wine LINE WM_CLASS" >&2; exit 1; }
+grep -Fq 'sync_wine_dark_mode' lib/desktop.sh || { echo "Missing KDE colour-scheme sync helper" >&2; exit 1; }
+grep -Fq 'sync_wine_dark_mode' lib/line_app.sh || { echo "Launch path does not sync the KDE colour scheme" >&2; exit 1; }
 
 grep -Fq -- '--no-launch' bin/line-linux || { echo "Missing --no-launch option" >&2; exit 1; }
 grep -Fq 'line-linux quit' bin/line-linux || { echo "Missing scoped LINE quit command" >&2; exit 1; }

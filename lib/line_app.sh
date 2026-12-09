@@ -82,6 +82,7 @@ launch_line() {
 
   wine_env
   prepare_graphics_env
+  sync_wine_dark_mode
   local win_launcher
   win_launcher=$(env WINEPREFIX="$PREFIX" "$RUNNER_BIN/winepath" -w "$launcher")
   export WINEDEBUG=-all
