@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Open photos and videos again. LINE's viewer (`LineMediaPlayer.exe`) now uses the C++ runtime LINE ships, because Wine's lacks `__std_smf_cyl_bessel_i` (Wine bug 56999), and runs without Wine's `dcomp.dll`, which left its window white. The incoming-call pop-up (`LineCall.exe`) also runs without `dcomp.dll`.
+
 ## 0.4.0 — 2026-12-09
 
 - Replace the Proton-derived runtime with pinned Wine Staging 11.23 amd64-wow64.

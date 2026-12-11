@@ -1,5 +1,32 @@
 #!/usr/bin/env bash
 
+# Per-application DLL overrides for LINE's helper processes under Wine 11.23.
+# Each row is APP|DLL|MODE, where an empty MODE disables the DLL.
+#   LineMediaPlayer.exe (photo and video viewer) aborts on every open with Wine's
+#   builtin msvcp140_2.dll, which lacks __std_smf_cyl_bessel_i (Wine bug 56999).
+#   The viewer ships the Microsoft C++ runtime, so prefer its own copies.
+#   Qt in the viewer and in LineCall.exe (incoming-call pop-up) asks for a
+#   DirectComposition swapchain that Wine's dcomp.dll cannot composite, and the
+#   window stays white. Without dcomp.dll Qt falls back to a plain HWND swapchain.
+LINE_APP_DLL_OVERRIDES=(
+  'LineMediaPlayer.exe|msvcp140|native,builtin'
+  'LineMediaPlayer.exe|msvcp140_1|native,builtin'
+  'LineMediaPlayer.exe|msvcp140_2|native,builtin'
+  'LineMediaPlayer.exe|vcruntime140|native,builtin'
+  'LineMediaPlayer.exe|vcruntime140_1|native,builtin'
+  'LineMediaPlayer.exe|dcomp|'
+  'LineCall.exe|dcomp|'
+)
+
+apply_line_app_overrides() {
+  local row app dll mode
+  for row in "${LINE_APP_DLL_OVERRIDES[@]}"; do
+    IFS='|' read -r app dll mode <<<"$row"
+    "$RUNNER_BIN/wine" reg add "HKCU\\Software\\Wine\\AppDefaults\\$app\\DllOverrides" \
+      /v "$dll" /t REG_SZ /d "$mode" /f >/dev/null
+  done
+}
+
 graphics_marker_path() {
   printf '%s/.line-linux-graphics-profile-%s' "$PREFIX" "$GRAPHICS_PROFILE_VERSION"
 }
@@ -9,11 +36,12 @@ apply_graphics_profile() {
   wine_env
   validate_runtime_config
   if [[ ${DRY_RUN:-0} == 1 ]]; then
-    info "Would configure WineD3D/OpenGL through X11/XWayland"
+    info "Would configure WineD3D/OpenGL through X11/XWayland and LINE viewer/call DLL overrides"
     return 0
   fi
   log "Applying stable graphics profile: WineD3D/OpenGL via X11/XWayland"
   "$RUNNER_BIN/wine" reg add 'HKCU\Software\Wine\Direct3D' /v renderer /t REG_SZ /d "$WINED3D_RENDERER" /f >/dev/null
+  apply_line_app_overrides
   touch "$(graphics_marker_path)"
 }
 
