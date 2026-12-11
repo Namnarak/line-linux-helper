@@ -1,7 +1,7 @@
 HELPER_VERSION="0.4.0"
 SIGNING_PROFILE_VERSION="2"
-FONT_PROFILE_VERSION="2"
-CJK_PROFILE_VERSION="1"
+FONT_PROFILE_VERSION="3"
+CJK_PROFILE_VERSION="2"
 GRAPHICS_PROFILE_VERSION="2"
 
 # Pinned stable Wine Staging runtime; update only after desktop compatibility testing.

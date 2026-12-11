@@ -288,6 +288,8 @@ cmd_quit() {
   [[ -x "$wineboot" && -x "$wineserver" ]] || die "Wine runtime is missing; cannot stop LINE safely"
 
   acquire_operation_lock
+  # When LINE is closed, wineboot starts a new Wine session, which must see LINE's font set.
+  export_line_fontconfig
   log "Requesting LINE to close in its dedicated Wine prefix"
   if env WINEPREFIX="$PREFIX" WINEARCH=win64 WINEDEBUG=-all "$wineboot" -e >/dev/null 2>&1; then
     if timeout 15s env WINEPREFIX="$PREFIX" "$wineserver" -w >/dev/null 2>&1; then

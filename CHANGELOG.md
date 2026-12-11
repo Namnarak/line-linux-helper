@@ -3,6 +3,10 @@
 ## Unreleased
 
 - Open photos and videos again. LINE's viewer (`LineMediaPlayer.exe`) now uses the C++ runtime LINE ships, because Wine's lacks `__std_smf_cyl_bessel_i` (Wine bug 56999), and runs without Wine's `dcomp.dll`, which left its window white. The incoming-call pop-up (`LineCall.exe`) also runs without `dcomp.dll`.
+- Show LINE only the Noto and Liberation font directories (every host font when Noto Sans or Noto Sans Thai is missing) and drop the host fonts Wine recorded in the prefix. Each photo or video viewer starts much faster because it no longer enumerates every host font. `repair --fonts` rewrites the generated fontconfig file, so keep custom font settings in your own file and point `LINE_FONTCONFIG_FILE` at it.
+- When the distro's Noto Sans CJK is installed, map the Windows Chinese, Japanese and Korean font names to it instead of installing Winetricks' 112 MB Source Han Sans, and remove Source Han Sans from existing prefixes.
+- Run every helper Wine command with LINE's font set, so repairs no longer record every host font in the prefix.
+- `repair --fonts` and `update` keep the UI scale chosen with `line-linux scale`.
 - Install the desktop launcher after LINE, so it uses LINE's icon.
 
 ## 0.4.0 — 2026-12-09

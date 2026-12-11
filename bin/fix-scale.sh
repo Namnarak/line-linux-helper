@@ -51,6 +51,13 @@ if [[ -z "$WINE" ]]; then
     esac
 fi
 [[ -f "$WINE" && -x "$WINE" ]] || die "Invalid Wine executable: $WINE"
+# Wine records every font a start loads in the prefix, so use LINE's reduced font set.
+fontconfig=${LINE_FONTCONFIG_FILE:-$DATA_DIR/fontconfig-no-noto-color-emoji.conf}
+if [[ -r "$fontconfig" ]]; then
+    export FONTCONFIG_FILE="$fontconfig"
+elif [[ -n ${LINE_FONTCONFIG_FILE:-} ]]; then
+    die "LINE_FONTCONFIG_FILE is not readable: $LINE_FONTCONFIG_FILE"
+fi
 wine_reg() { WINEPREFIX="$PREFIX" WINEDEBUG=-all "$WINE" reg "$@"; }
 show_scale() {
     LC_ALL=C awk -v dpi="$1" 'BEGIN {printf "DPI: %d | Scale: %.2f%% (%.4gx)\n", dpi, dpi/96*100, dpi/96}'

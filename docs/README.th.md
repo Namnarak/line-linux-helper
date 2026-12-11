@@ -135,7 +135,7 @@ line-linux uninstall
 line-linux repair --fonts
 ```
 
-คำสั่งนี้ตั้งค่า RGB font smoothing, gamma 1400, DPI 96 และใช้ Noto Sans / Noto Sans Thai เป็น fallback โดยไม่เก็บหรือแจกไฟล์ฟอนต์ไว้ใน repository
+คำสั่งนี้ตั้งค่า RGB font smoothing, gamma 1400 และใช้ Noto Sans / Noto Sans Thai เป็น fallback โดยไม่เก็บหรือแจกไฟล์ฟอนต์ไว้ใน repository และไม่แตะสเกล UI ที่ตั้งไว้ด้วย `line-linux scale`
 
 ถ้าเปิดรูปหรือวิดีโอไม่ได้ หรือหน้าต่างดูรูปหรือหน้าต่างสายเรียกเข้าเป็นสีขาว ให้รัน `line-linux repair --graphics` แล้วเปิด LINE ใหม่
 

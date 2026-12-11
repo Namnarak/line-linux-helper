@@ -49,6 +49,7 @@ graphics_profile_status() {
   RUNNER_BIN="$RUNNERS_HOME/$RUNNER_NAME/bin"
   [[ -x "$RUNNER_BIN/wine" && -f "$PREFIX/system.reg" ]] || return 1
   [[ -f "$(graphics_marker_path)" ]] || return 1
+  wine_env
   local actual
   actual=$(WINEPREFIX="$PREFIX" "$RUNNER_BIN/wine" reg query 'HKCU\Software\Wine\Direct3D' /v renderer 2>/dev/null | awk '/renderer/{print $NF}' | tr -d '\r' | tail -1)
   [[ "$actual" == "$WINED3D_RENDERER" ]]

@@ -61,7 +61,7 @@ Run:
 line-linux repair --fonts
 ```
 
-This reapplies the font rendering profile and emoji integration.
+This reapplies the font rendering profile and emoji integration, and rebuilds the list of host font directories LINE sees.
 
 ## Photos or videos do not open, or the viewer or call pop-up is white
 
