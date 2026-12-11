@@ -195,6 +195,15 @@ The helper also fixes common Wine font-rendering problems seen in LINE:
 
 Font repairs leave the UI scale alone. `line-linux scale` owns it. `repair --fonts` rewrites LINE's generated fontconfig file, so keep custom font settings in your own file and set `LINE_FONTCONFIG_FILE` to its path.
 
+`install` asks which UI font LINE should use. To change it later:
+
+```bash
+line-linux repair --fonts --ui-font line-seed   # LINE Seed Sans TH
+line-linux repair --fonts --ui-font noto        # Noto Sans (default)
+```
+
+LINE Seed Sans TH is LINE's own typeface, released under the SIL Open Font License 1.1. The helper downloads it from `seed.line.me`, checks the pinned SHA-256 and copies it into the LINE prefix only. The choice is saved per prefix.
+
 Repeated `repair` runs are incremental: unchanged Wine DLLs and an already-installed CJK profile are skipped.
 
 No font files are stored in this repository. Host fonts come from the Linux distribution and CJK fallback is retrieved by Winetricks. Run `line-linux repair --fonts` after changing the Wine runner, after installing host fonts, or if text becomes thin, jagged, or has poor Thai fallback.

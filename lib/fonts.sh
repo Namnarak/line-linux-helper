@@ -25,6 +25,16 @@ LINE_CJK_ALIASES=(
   '바탕|KR' '바탕체|KR' '돋움|KR' '돋움체|KR' '굴림|KR' '굴림체|KR' '맑은 고딕|KR'
 )
 
+# LINE Seed Sans TH files inside LINE's official archive, with the family name
+# each one registers.
+LINE_SEED_TH_FONTS=(
+  'LINESeedSansTH_Rg.ttf|LINE Seed Sans TH'
+  'LINESeedSansTH_Bd.ttf|LINE Seed Sans TH Bold'
+  'LINESeedSansTH_XBd.ttf|LINE Seed Sans TH ExtraBold'
+  'LINESeedSansTH_He.ttf|LINE Seed Sans TH Heavy'
+  'LINESeedSansTH_Th.ttf|LINE Seed Sans TH Thin'
+)
+
 WINE_FONT_KEYS=(
   'HKLM\Software\Microsoft\Windows NT\CurrentVersion\Fonts'
   'HKLM\Software\Microsoft\Windows\CurrentVersion\Fonts'
@@ -206,6 +216,49 @@ apply_cjk_profile() {
   [[ ${DRY_RUN:-0} == 1 || $verb != unifont ]] || use_host_cjk_fonts
 }
 
+is_ui_font() { [[ $1 == noto || $1 == line-seed ]]; }
+
+# UI font for LINE: noto (default) or line-seed. --ui-font (UI_FONT) wins, then
+# the choice saved in the prefix.
+line_ui_font() {
+  local font=${UI_FONT:-} saved="$PREFIX/.line-linux-ui-font"
+  if [[ -z "$font" && -f "$saved" ]]; then
+    font=$(tr -d '[:space:]' < "$saved")
+    is_ui_font "$font" || { warn "Ignoring unknown UI font in $saved: $font"; font=''; }
+  fi
+  printf '%s' "${font:-noto}"
+}
+
+# LINE Seed Sans TH (SIL OFL 1.1) comes from LINE's own font site, is checked
+# against the pinned archive hash and is copied into the prefix. The repository
+# does not bundle it.
+install_line_seed_fonts() {
+  local zip="$CACHE_HOME/LINE_Seed_Sans_TH.zip" tmp row file family ok=1
+  if [[ ! -f "$zip" || "$(sha256_file "$zip")" != "$LINE_SEED_TH_SHA256" ]]; then
+    log "Downloading LINE Seed Sans TH from LINE's font site"
+    if ! curl --proto '=https' --tlsv1.2 -fsSL --retry 3 --connect-timeout 15 \
+        -o "$zip.part" "$LINE_SEED_TH_URL"; then
+      rm -f "$zip.part"
+      warn "Could not download LINE Seed Sans TH"
+      return 1
+    fi
+    mv -f "$zip.part" "$zip"
+  fi
+  [[ "$(sha256_file "$zip")" == "$LINE_SEED_TH_SHA256" ]] || { warn "LINE Seed Sans TH archive does not match the pinned SHA-256"; return 1; }
+  command -v unzip >/dev/null 2>&1 || { warn "unzip is required for LINE Seed Sans TH"; return 1; }
+  tmp=$(mktemp -d "$CACHE_HOME/line-seed.XXXXXX") || return 1
+  unzip -q -j -o "$zip" "$LINE_SEED_TH_TTF_DIR/*.ttf" -d "$tmp" || ok=0
+  for row in "${LINE_SEED_TH_FONTS[@]}"; do
+    IFS='|' read -r file family <<<"$row"
+    [[ $ok == 1 && -f "$tmp/$file" ]] || { ok=0; break; }
+    install -m 0644 "$tmp/$file" "$PREFIX/drive_c/windows/Fonts/$file" || { ok=0; break; }
+    "$RUNNER_BIN/wine" reg add 'HKLM\Software\Microsoft\Windows NT\CurrentVersion\Fonts' \
+      /v "$family (TrueType)" /t REG_SZ /d "$file" /f >/dev/null || { ok=0; break; }
+  done
+  rm -rf "$tmp"
+  [[ $ok == 1 ]] || { warn "Could not install LINE Seed Sans TH into the prefix"; return 1; }
+}
+
 # Prints the font profile as .reg lines: RGB smoothing equivalent to Winetricks
 # fontsmooth=rgb (kept inline so repair does not depend on the verb changing
 # between winetricks releases), replacements for missing Windows UI families,
@@ -229,8 +282,9 @@ apply_font_profile() {
   RUNNER_BIN="$RUNNERS_HOME/$RUNNER_NAME/bin"
   wine_env
 
-  local family latin_ui='Noto Sans' metric_sans='Noto Sans' thai_ui='Noto Sans'
-  log "Applying LINE font rendering profile (Noto fallback, RGB smoothing)"
+  local ui_font family latin_ui='Noto Sans' metric_sans='Noto Sans' thai_ui='Noto Sans'
+  ui_font=$(line_ui_font)
+  log "Applying LINE font rendering profile (UI font: $ui_font, Noto fallback, RGB smoothing)"
   apply_cjk_profile
   if [[ ${DRY_RUN:-0} == 1 ]]; then
     info "Would configure RGB font smoothing, Wine font replacements and LINE's reduced font set"
@@ -238,6 +292,13 @@ apply_font_profile() {
   fi
 
   ensure_line_fontconfig rewrite || true
+  if [[ -n ${UI_FONT:-} ]]; then
+    printf '%s\n' "$ui_font" > "$PREFIX/.line-linux-ui-font"
+  fi
+  if [[ $ui_font == line-seed ]] && ! install_line_seed_fonts; then
+    warn "Keeping Noto Sans as the UI font"
+    ui_font=noto
+  fi
 
   # Wine-specific replacements apply only when the requested Windows family is
   # missing. Host fonts are resolved through fontconfig.
@@ -247,8 +308,12 @@ apply_font_profile() {
     family=$(fc-match -f '%{family}' 'Noto Sans Thai' 2>/dev/null | head -1 || true)
     [[ "$family" == *'Noto Sans Thai'* ]] && thai_ui='Noto Sans Thai'
   fi
-  info "Font families: UI=$latin_ui, Thai UI=$thai_ui, metric-sans=$metric_sans"
-  font_profile_reg "$latin_ui" "$thai_ui" "$latin_ui" "$metric_sans" | import_registry \
+  local segoe_ui=$latin_ui leelawadee_ui=$thai_ui
+  if [[ $ui_font == line-seed ]]; then
+    segoe_ui='LINE Seed Sans TH' leelawadee_ui='LINE Seed Sans TH'
+  fi
+  info "Font families: UI=$segoe_ui, Thai UI=$leelawadee_ui, metric-sans=$metric_sans"
+  font_profile_reg "$segoe_ui" "$leelawadee_ui" "$latin_ui" "$metric_sans" | import_registry \
     || die "Could not write the font profile into the Wine registry"
 
   reset_wine_font_cache

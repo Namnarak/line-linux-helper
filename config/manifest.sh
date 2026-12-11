@@ -20,6 +20,11 @@ WINED3D_RENDERER_DEFAULT="gl"
 LINE_INSTALLER_URL="https://desktop.line-scdn.net/win/new/LineInst.exe"
 LINE_ALLOWED_HOST_SUFFIX="line-scdn.net"
 
+# Optional LINE Seed Sans TH UI font (--ui-font line-seed), from LINE's own font site.
+LINE_SEED_TH_URL="https://seed.line.me/src/images/fonts/LINE_Seed_Sans_TH.zip"
+LINE_SEED_TH_SHA256="9ec666c8b0a325bb24c749cc17bee8dd76ab718a5ca78f8a22930d3d4a60778d"
+LINE_SEED_TH_TTF_DIR="LINE_Seed_Sans_TH_V1.003/Desktop/TTF"
+
 # osslsigncode is built locally only when the distro does not provide it.
 OSSLSIGNCODE_REPO="https://github.com/mtrojnar/osslsigncode.git"
 OSSLSIGNCODE_TAG="2.14"

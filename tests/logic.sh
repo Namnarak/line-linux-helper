@@ -34,6 +34,8 @@ grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' <<<"$HELPER_VERSION"
 [[ "$WINED3D_RENDERER_DEFAULT" == "gl" ]]
 validate_runtime_config
 [[ "$LINE_INSTALLER_URL" == https://desktop.line-scdn.net/* ]]
+[[ "$LINE_SEED_TH_URL" == https://seed.line.me/* ]]
+[[ "$LINE_SEED_TH_SHA256" =~ ^[0-9a-f]{64}$ ]]
 
 fail() { echo "$*" >&2; exit 1; }
 
@@ -140,11 +142,35 @@ grep -Fxq '"맑은 고딕"="Noto Sans CJK KR"' "$WINE_IMPORT"
 [[ -z "$(find "$PREFIX/drive_c/windows/temp" -name 'line-linux-reg.*')" ]]
 
 # The font profile sets smoothing and replacements, never the UI scale.
-profile=$(font_profile_reg 'Noto Sans' 'Noto Sans Thai' 'Noto Sans' 'Liberation Sans')
+profile=$(font_profile_reg 'LINE Seed Sans TH' 'LINE Seed Sans TH' 'Noto Sans' 'Liberation Sans')
 grep -Fxq '"FontSmoothingGamma"=dword:00000578' <<<"$profile"
-grep -Fxq '"Segoe UI"="Noto Sans"' <<<"$profile"
-grep -Fxq '"Leelawadee UI Semilight"="Noto Sans Thai"' <<<"$profile"
+grep -Fxq '"Segoe UI"="LINE Seed Sans TH"' <<<"$profile"
+grep -Fxq '"Leelawadee UI Semilight"="LINE Seed Sans TH"' <<<"$profile"
 grep -Fxq '"Arial"="Liberation Sans"' <<<"$profile"
 if grep -q LogPixels <<<"$profile"; then fail 'Font profile resets the UI scale'; fi
+
+# The UI font comes from --ui-font, then the prefix's saved choice, then Noto.
+UI_FONT=''
+[[ "$(line_ui_font)" == noto ]]
+printf 'line-seed \r\n' > "$PREFIX/.line-linux-ui-font"
+[[ "$(line_ui_font)" == line-seed ]]
+[[ "$(UI_FONT=noto line_ui_font)" == noto ]]
+printf 'comic\n' > "$PREFIX/.line-linux-ui-font"
+[[ "$(line_ui_font 2>/dev/null)" == noto ]]
+is_ui_font line-seed
+if is_ui_font comic; then fail 'Unknown UI font accepted'; fi
+
+# A LINE Seed archive that does not match the pinned hash installs nothing.
+cat > "$TMP/bin/curl" <<'STUB'
+#!/usr/bin/env bash
+while (($#)); do
+  if [[ $1 == -o ]]; then shift; printf 'not the LINE Seed archive' > "$1"; fi
+  shift
+done
+STUB
+chmod +x "$TMP/bin/curl"
+printf 'stale\n' > "$CACHE_HOME/LINE_Seed_Sans_TH.zip"
+if PATH="$TMP/bin:$PATH" install_line_seed_fonts 2>/dev/null; then fail 'Unverified LINE Seed archive accepted'; fi
+[[ -z "$(find "$PREFIX/drive_c/windows/Fonts" -name 'LINESeedSansTH_*')" ]]
 
 echo 'Logic tests passed.'

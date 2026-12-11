@@ -6,6 +6,7 @@
 - Show LINE only the Noto and Liberation font directories (every host font when Noto Sans or Noto Sans Thai is missing) and drop the host fonts Wine recorded in the prefix. Each photo or video viewer starts much faster because it no longer enumerates every host font. `repair --fonts` rewrites the generated fontconfig file, so keep custom font settings in your own file and point `LINE_FONTCONFIG_FILE` at it.
 - When the distro's Noto Sans CJK is installed, map the Windows Chinese, Japanese and Korean font names to it instead of installing Winetricks' 112 MB Source Han Sans, and remove Source Han Sans from existing prefixes.
 - Run every helper Wine command with LINE's font set, so repairs no longer record every host font in the prefix.
+- Add `--ui-font line-seed` and an install prompt for LINE Seed Sans TH, downloaded from LINE's font site with a pinned SHA-256.
 - `repair --fonts` and `update` keep the UI scale chosen with `line-linux scale`.
 - Install the desktop launcher after LINE, so it uses LINE's icon.
 
