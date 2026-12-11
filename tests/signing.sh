@@ -36,11 +36,12 @@ esac
 MOCK
 chmod +x "$OSSLSIGNCODE"
 export OSSLSIGNCODE
-printf 'unsigned\n' > "$PREFIX/drive_c/windows/syswow64/gdiplus.dll"
-printf 'unsigned\n' > "$PREFIX/drive_c/windows/system32/crypt32.dll"
-printf 'unsigned\n' > "$PREFIX/drive_c/windows/system32/winhttp.dll"
-printf 'unsigned\n' > "$PREFIX/drive_c/windows/system32/version.dll"
-printf 'unsigned\n' > "$PREFIX/drive_c/windows/system32/gdiplus.dll"
+for arch in system32 syswow64; do
+  for dll in crypt32.dll winhttp.dll version.dll gdiplus.dll gdi32.dll; do
+    path="$PREFIX/drive_c/windows/$arch/$dll"
+    [[ -e "$path" ]] || printf 'unsigned\n' > "$path"
+  done
+done
 ensure_osslsigncode() { :; }
 generate_compat_certificate() { :; }
 log() { :; }
