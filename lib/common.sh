@@ -46,9 +46,18 @@ need_cmd() { command -v "$1" >/dev/null 2>&1 || die "Required command not found:
 as_root() {
   if (( EUID == 0 )); then
     "$@"
+  elif command -v sudo >/dev/null 2>&1; then
+    sudo -- "$@"
+  elif command -v doas >/dev/null 2>&1; then
+    doas -- "$@"
+  elif command -v run0 >/dev/null 2>&1; then
+    run0 -- "$@"
+  elif command -v pkexec >/dev/null 2>&1; then
+    pkexec -- "$@"
+  elif command -v su >/dev/null 2>&1; then
+    su root -c 'exec "$@"' sh "$@"
   else
-    command -v sudo >/dev/null 2>&1 || die "sudo is required to install system dependencies"
-    sudo "$@"
+    die "No privilege escalation tool found, supported: sudo, doas, run0, pkexec, su"
   fi
 }
 
