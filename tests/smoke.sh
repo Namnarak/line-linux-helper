@@ -36,6 +36,11 @@ grep -Fq 'sync_wine_dark_mode' lib/desktop.sh || { echo "Missing KDE colour-sche
 grep -Fq 'sync_wine_dark_mode' lib/line_app.sh || { echo "Launch path does not sync the KDE colour scheme" >&2; exit 1; }
 
 grep -Fq -- '--no-launch' bin/line-linux || { echo "Missing --no-launch option" >&2; exit 1; }
+# The desktop entry uses LINE's own icon, which exists only after install_line.
+for fn in cmd_install cmd_update; do
+  awk -v fn="$fn() {" '$0 == fn {on=1} on && /^  install_line$/ {seen=1} on && /install_desktop_entry/ {ok=seen} on && /^}/ {exit} END {exit !ok}' bin/line-linux \
+    || { echo "$fn writes the desktop entry before LINE is installed" >&2; exit 1; }
+done
 grep -Fq 'line-linux quit' bin/line-linux || { echo "Missing scoped LINE quit command" >&2; exit 1; }
 grep -Fq 'wineserver' bin/line-linux || { echo "Missing Wine shutdown fallback" >&2; exit 1; }
 grep -Fq 'Actions=Quit;' lib/desktop.sh || { echo "Missing desktop Quit action" >&2; exit 1; }

@@ -185,10 +185,11 @@ cmd_install() {
   fi
   install_emoji
   sign_wine_dlls
-  [[ ${NO_DESKTOP:-0} == 1 ]] || install_desktop_entry
   install_shadow_fix
   [[ ${NO_DESKTOP:-0} == 1 ]] || kwin_rule
   install_line
+  # After install_line, so the launcher can use LINE's own icon.
+  [[ ${NO_DESKTOP:-0} == 1 ]] || install_desktop_entry
   write_helper_state
   printf '\n'
   log "Installation complete"
@@ -271,11 +272,11 @@ cmd_update() {
   apply_graphics_profile
   apply_font_profile
   sign_wine_dlls
-  install_desktop_entry
   install_emoji
   install_shadow_fix
   kwin_rule
   install_line
+  install_desktop_entry
   write_helper_state
   log "LINE update/reinstall complete"
 }
