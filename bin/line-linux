@@ -21,6 +21,8 @@ source "$ROOT_DIR/lib/graphics.sh"
 source "$ROOT_DIR/lib/signing.sh"
 # shellcheck source=../lib/fonts.sh
 source "$ROOT_DIR/lib/fonts.sh"
+# shellcheck source=../lib/emoji.sh
+source "$ROOT_DIR/lib/emoji.sh"
 # shellcheck source=../lib/line_app.sh
 source "$ROOT_DIR/lib/line_app.sh"
 # shellcheck source=../lib/desktop.sh
@@ -259,6 +261,7 @@ cmd_repair() {
     fonts)
       apply_font_profile
       install_emoji
+      sign_wine_dlls
       log "Font repair complete. Restart LINE to apply the new rendering profile."
       ;;
     graphics)
@@ -292,8 +295,8 @@ cmd_update() {
   ensure_prefix
   apply_graphics_profile
   apply_font_profile
-  sign_wine_dlls
   install_emoji
+  sign_wine_dlls
   install_shadow_fix
   kwin_rule
   install_line

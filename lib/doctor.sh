@@ -44,6 +44,11 @@ doctor_line() {
       printf '%-24s %s\n' 'Graphics profile:' 'MISSING / REPAIR NEEDED'
       failures=$((failures + 1))
     fi
+    if emoji_status; then
+      printf '%-24s %s\n' 'Color emoji:' 'Twemoji Mozilla'
+    else
+      printf '%-24s %s\n' 'Color emoji:' 'NOT INSTALLED (line-linux repair --fonts)'
+    fi
     local renderer=''
     renderer=$(host_gl_renderer 2>/dev/null || true)
     if [[ -n "$renderer" ]]; then

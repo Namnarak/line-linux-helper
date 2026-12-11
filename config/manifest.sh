@@ -25,6 +25,16 @@ LINE_SEED_TH_URL="https://seed.line.me/src/images/fonts/LINE_Seed_Sans_TH.zip"
 LINE_SEED_TH_SHA256="9ec666c8b0a325bb24c749cc17bee8dd76ab718a5ca78f8a22930d3d4a60778d"
 LINE_SEED_TH_TTF_DIR="LINE_Seed_Sans_TH_V1.003/Desktop/TTF"
 
+# Color emoji (lib/emoji.sh). Twemoji Mozilla: emoji art by Twitter (CC-BY 4.0), font by Mozilla (Apache-2.0).
+TWEMOJI_VERSION="0.7.0"
+TWEMOJI_URL="https://github.com/mozilla/twemoji-colr/releases/download/v${TWEMOJI_VERSION}/Twemoji.Mozilla.ttf"
+TWEMOJI_SHA256="6d90152ee0d29e82fe2a87793af5aa4b7ad13e6538360889e141e81ed299ee8e"
+# PyPI wheels, run through uv only when the host has no fontTools or Windows C compiler.
+FONTTOOLS_WHEEL_URL="https://files.pythonhosted.org/packages/43/ef/3575cacafe63d7d78b639e815bb3637cd0a66c6365efc5aed636a92cdb12/fonttools-4.69.1-py3-none-any.whl"
+FONTTOOLS_WHEEL_SHA256="20e9dfac71694d9eeae48bb53c877bdf43b914794d69a769940728a1929cc835"
+ZIGLANG_WHEEL_URL="https://files.pythonhosted.org/packages/59/e3/2a34676370a11c36b7cd04ffb2439c1089c0530cf4b01408c77cf7f8d9c3/ziglang-0.17.1-py3-none-manylinux_2_12_x86_64.manylinux2010_x86_64.musllinux_1_1_x86_64.whl"
+ZIGLANG_WHEEL_SHA256="ea6cc5d87b033cf0aedfbc8f9549a908cae6c50ac31f1698188fa48a74524b54"
+
 # osslsigncode is built locally only when the distro does not provide it.
 OSSLSIGNCODE_REPO="https://github.com/mtrojnar/osslsigncode.git"
 OSSLSIGNCODE_TAG="2.14"

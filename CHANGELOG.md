@@ -8,6 +8,7 @@
 - Run every helper Wine command with LINE's font set, so repairs no longer record every host font in the prefix.
 - Add `--ui-font line-seed` and an install prompt for LINE Seed Sans TH, downloaded from LINE's font site with a pinned SHA-256.
 - `repair --fonts` and `update` keep the UI scale chosen with `line-linux scale`.
+- Draw color emoji. The helper downloads Twemoji Mozilla from Mozilla's release with a pinned SHA-256, outlines its glyphs with fontTools and builds a small `dwrite.dll` wrapper from source for LINE's processes, because Wine's DirectWrite rejects the order in which LINE's Qt reads color layers. This replaces `assets/fonts/NotoEmoji-Regular.ttf`, which was base64 text rather than a font, and removes that file from existing prefixes. `repair --fonts` now signs the new DLL, and `update` installs emoji before signing.
 - Install the desktop launcher after LINE, so it uses LINE's icon.
 
 ## 0.4.0 — 2026-12-09
