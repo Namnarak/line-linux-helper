@@ -31,7 +31,7 @@ sign_one_dll() {
   has_compat_signature "$dll" && return 0
 
   if "$OSSLSIGNCODE" sign -certs "$cert" -key "$key" -h sha256 \
-      -n 'Microsoft Windows' -in "$dll" -out "$tmp" >/dev/null 2>&1; then
+      -n 'Microsoft Windows' -in "$dll" -out "$tmp" >/dev/null; then
     chmod --reference="$dll" "$tmp" 2>/dev/null || true
     mv -f "$tmp" "$dll"
     return 0
@@ -42,14 +42,21 @@ sign_one_dll() {
 
 critical_signatures_ok() {
   local critical=(crypt32.dll winhttp.dll version.dll gdiplus.dll gdi32.dll)
-  local arch dll path
+  local arch dll path failed=0
   for arch in system32 syswow64; do
     for dll in "${critical[@]}"; do
       path="$PREFIX/drive_c/windows/$arch/$dll"
-      [[ -f "$path" ]] || continue
-      has_compat_signature "$path" || return 1
+      if [[ ! -f "$path" ]]; then
+        printf 'missing file: %s\n' "$path" >&2
+        failed=1
+      elif ! has_compat_signature "$path"; then
+        printf 'invalid signature: %s\n' "$path" >&2
+        failed=1
+      fi
+
     done
   done
+  (( failed == 0 ))
 }
 
 verify_critical_signatures() {
