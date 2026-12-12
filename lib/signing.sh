@@ -15,9 +15,10 @@ generate_compat_certificate() {
 
 has_compat_signature() {
   local file=$1 out current calculated cert="$SIGNING_HOME/cert.pem"
-  # osslsigncode exits non-zero for our intentionally self-signed chain even
-  # when the embedded Authenticode signature itself is present and valid.
-  out=$("$OSSLSIGNCODE" verify -CAfile "$cert" -in "$file" 2>&1)
+  # Verify against our own certificate. osslsigncode still exits non-zero when
+  # the signature is missing or invalid, and its output is judged below, so the
+  # exit status is ignored to keep callers safe under set -e.
+  out=$("$OSSLSIGNCODE" verify -CAfile "$cert" -in "$file" 2>&1) || true
   grep -Fq 'CN=Microsoft Windows' <<<"$out" || return 1
   current=$(awk '/Current message digest/{print $NF; exit}' <<<"$out")
   calculated=$(awk '/Calculated message digest/{print $NF; exit}' <<<"$out")
