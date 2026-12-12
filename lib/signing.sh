@@ -14,10 +14,10 @@ generate_compat_certificate() {
 }
 
 has_compat_signature() {
-  local file=$1 out current calculated
+  local file=$1 out current calculated cert="$SIGNING_HOME/cert.pem"
   # osslsigncode exits non-zero for our intentionally self-signed chain even
   # when the embedded Authenticode signature itself is present and valid.
-  out=$("$OSSLSIGNCODE" verify -in "$file" 2>&1 || true)
+  out=$("$OSSLSIGNCODE" verify -CAfile "$cert" -in "$file" 2>&1)
   grep -Fq 'CN=Microsoft Windows' <<<"$out" || return 1
   current=$(awk '/Current message digest/{print $NF; exit}' <<<"$out")
   calculated=$(awk '/Calculated message digest/{print $NF; exit}' <<<"$out")
@@ -31,7 +31,7 @@ sign_one_dll() {
   has_compat_signature "$dll" && return 0
 
   if "$OSSLSIGNCODE" sign -certs "$cert" -key "$key" -h sha256 \
-      -n 'Microsoft Windows' -in "$dll" -out "$tmp" >/dev/null 2>&1; then
+      -n 'Microsoft Windows' -in "$dll" -out "$tmp" >/dev/null; then
     chmod --reference="$dll" "$tmp" 2>/dev/null || true
     mv -f "$tmp" "$dll"
     return 0
@@ -42,14 +42,21 @@ sign_one_dll() {
 
 critical_signatures_ok() {
   local critical=(crypt32.dll winhttp.dll version.dll gdiplus.dll gdi32.dll)
-  local arch dll path
+  local arch dll path failed=0
   for arch in system32 syswow64; do
     for dll in "${critical[@]}"; do
       path="$PREFIX/drive_c/windows/$arch/$dll"
-      [[ -f "$path" ]] || continue
-      has_compat_signature "$path" || return 1
+      if [[ ! -f "$path" ]]; then
+        printf 'missing file: %s\n' "$path" >&2
+        failed=1
+      elif ! has_compat_signature "$path"; then
+        printf 'invalid signature: %s\n' "$path" >&2
+        failed=1
+      fi
+
     done
   done
+  (( failed == 0 ))
 }
 
 verify_critical_signatures() {

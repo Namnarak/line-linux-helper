@@ -74,7 +74,7 @@ install_dependencies() {
   esac
 
   # Best-effort renderer diagnostics; package failure must not block LINE setup.
-  if [[ ${DRY_RUN:-0} != 1 ]] && { (( EUID == 0 )) || command -v sudo >/dev/null 2>&1; }; then
+  if [[ ${DRY_RUN:-0} != 1 ]]; then
     case "$DISTRO_FAMILY" in
       arch) as_root pacman -S --needed --noconfirm mesa-utils >/dev/null 2>&1 || true ;;
       debian) as_root apt-get install -y mesa-utils >/dev/null 2>&1 || true ;;
