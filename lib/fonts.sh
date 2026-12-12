@@ -234,17 +234,7 @@ line_ui_font() {
 # does not bundle it.
 install_line_seed_fonts() {
   local zip="$CACHE_HOME/LINE_Seed_Sans_TH.zip" tmp row file family ok=1
-  if [[ ! -f "$zip" || "$(sha256_file "$zip")" != "$LINE_SEED_TH_SHA256" ]]; then
-    log "Downloading LINE Seed Sans TH from LINE's font site"
-    if ! curl --proto '=https' --tlsv1.2 -fsSL --retry 3 --connect-timeout 15 \
-        -o "$zip.part" "$LINE_SEED_TH_URL"; then
-      rm -f "$zip.part"
-      warn "Could not download LINE Seed Sans TH"
-      return 1
-    fi
-    mv -f "$zip.part" "$zip"
-  fi
-  [[ "$(sha256_file "$zip")" == "$LINE_SEED_TH_SHA256" ]] || { warn "LINE Seed Sans TH archive does not match the pinned SHA-256"; return 1; }
+  fetch_verified 'LINE Seed Sans TH' "$LINE_SEED_TH_URL" "$LINE_SEED_TH_SHA256" "$zip" || return 1
   command -v unzip >/dev/null 2>&1 || { warn "unzip is required for LINE Seed Sans TH"; return 1; }
   tmp=$(mktemp -d "$CACHE_HOME/line-seed.XXXXXX") || return 1
   unzip -q -j -o "$zip" "$LINE_SEED_TH_TTF_DIR/*.ttf" -d "$tmp" || ok=0

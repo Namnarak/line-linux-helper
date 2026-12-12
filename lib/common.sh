@@ -63,6 +63,22 @@ as_root() {
 
 sha256_file() { sha256sum "$1" | awk '{print $1}'; }
 
+# Downloads URL to DEST over HTTPS unless DEST already has the pinned SHA-256,
+# then checks the hash. NAME is used in messages.
+fetch_verified() {
+  local name=$1 url=$2 sha=$3 dest=$4
+  if [[ ! -f "$dest" || "$(sha256_file "$dest")" != "$sha" ]]; then
+    log "Downloading $name" >&2
+    if ! curl --proto '=https' --tlsv1.2 -fsSL --retry 3 --connect-timeout 15 -o "$dest.part" "$url"; then
+      rm -f "$dest.part"
+      warn "Could not download $name"
+      return 1
+    fi
+    mv -f "$dest.part" "$dest"
+  fi
+  [[ "$(sha256_file "$dest")" == "$sha" ]] || { warn "$name does not match the pinned SHA-256"; return 1; }
+}
+
 ensure_dirs() {
   run mkdir -p "$APP_HOME" "$CACHE_HOME" "$STATE_HOME" "$RUNNERS_HOME" "$TOOLS_HOME" "$SIGNING_HOME" "$BIN_HOME" "$DESKTOP_HOME" "$ICON_HOME"
 }

@@ -39,7 +39,7 @@ Reason: NO_SIGNATURE
 2. Downloads a pinned Kron4ek Wine Staging runner from its upstream GitHub release.
 3. Verifies the runner SHA-256 before using it.
 4. Creates a dedicated 64-bit Wine prefix only for LINE.
-5. Installs Noto/Thai host fallbacks plus CJK fallback, limits LINE to those fonts and applies an RGB font-rendering profile (gamma 1400).
+5. Installs Noto/Thai host fallbacks plus CJK fallback, limits LINE to those fonts, applies an RGB font-rendering profile (gamma 1400) and sets up color emoji.
 6. Generates a local self-signed compatibility certificate on the user's machine.
 7. Adds Authenticode signatures to Wine DLLs inside that isolated prefix.
 8. Downloads `LineInst.exe` directly from `desktop.line-scdn.net`.
@@ -190,8 +190,9 @@ The helper also fixes common Wine font-rendering problems seen in LINE:
 - installs the distro Noto Sans / Noto Sans Thai family when available,
 - maps the Windows Chinese, Japanese and Korean font names to the distro's Noto Sans CJK when it is installed, and installs Winetricks' CJK fonts otherwise,
 - shows LINE only the Noto and Liberation font directories, so each photo or video viewer starts without enumerating every host font (when Noto Sans or Noto Sans Thai is missing, LINE sees every host font instead),
-- enables RGB subpixel smoothing (gamma 1400), and
-- maps missing Windows UI families such as Segoe UI, Tahoma and Leelawadee UI to Noto fallbacks.
+- enables RGB subpixel smoothing (gamma 1400),
+- maps missing Windows UI families such as Segoe UI, Tahoma and Leelawadee UI to Noto fallbacks, and
+- draws color emoji with Twemoji Mozilla (see [Color emoji](#color-emoji)).
 
 Font repairs leave the UI scale alone. `line-linux scale` owns it. `repair --fonts` rewrites LINE's generated fontconfig file, so keep custom font settings in your own file and set `LINE_FONTCONFIG_FILE` to its path.
 
@@ -204,9 +205,18 @@ line-linux repair --fonts --ui-font noto        # Noto Sans (default)
 
 LINE Seed Sans TH is LINE's own typeface, released under the SIL Open Font License 1.1. The helper downloads it from `seed.line.me`, checks the pinned SHA-256 and copies it into the LINE prefix only. The choice is saved per prefix.
 
+### Color emoji
+
+LINE draws emoji with the Windows font Segoe UI Emoji. Wine 11.23 and LINE's Qt cannot draw the COLRv1 Noto Color Emoji that distros ship, so the helper uses Twemoji Mozilla, a COLRv0 color font (emoji art by Twitter under CC-BY 4.0, font by Mozilla). Two more gaps blank every emoji, and the helper closes both inside the LINE prefix:
+
+- LINE's Qt drops a glyph whose base outline is empty, and Twemoji's are. `src/twemoji-outline-patch.py` gives each emoji an outline made of its own color layers.
+- Qt reads a color glyph's first layer before stepping to it, and Wine's DirectWrite refuses that order. `src/dwrite-colorfix.c` builds into a small `dwrite.dll` that LINE's processes load. It forwards to a copy of the runner's own DirectWrite, `dwrite_real.dll`, and fixes only that call.
+
+The font comes from Mozilla's GitHub release and is checked against a pinned SHA-256. Building needs python3 with fontTools and a MinGW-w64 or Zig compiler. When they are missing and `uv` is installed, the helper downloads fontTools and Zig wheels from PyPI and checks them against pinned SHA-256 hashes. Without either, install continues without color emoji. `line-linux doctor` shows whether they are installed.
+
 Repeated `repair` runs are incremental: unchanged Wine DLLs and an already-installed CJK profile are skipped.
 
-No font files are stored in this repository. Host fonts come from the Linux distribution and CJK fallback is retrieved by Winetricks. Run `line-linux repair --fonts` after changing the Wine runner, after installing host fonts, or if text becomes thin, jagged, or has poor Thai fallback.
+No font files are stored in this repository. Host fonts come from the Linux distribution, CJK fallback from the distribution or Winetricks, LINE Seed Sans TH from LINE and Twemoji Mozilla from Mozilla. Run `line-linux repair --fonts` after changing the Wine runner, after installing host fonts, or if text becomes thin, jagged, or has poor Thai fallback.
 
 ## Security model
 
@@ -246,7 +256,7 @@ More details: [docs/troubleshooting.md](docs/troubleshooting.md)
 
 ## Development
 
-The repository intentionally rejects bundled Windows/LINE binaries in CI.
+The repository intentionally rejects bundled Windows/LINE binaries in CI. CI also compiles `src/dwrite-colorfix.c` and `tests/dwrite-colorfix-test.c` with MinGW-w64. The test program checks the emoji wrapper in a real LINE prefix, and its header has the commands.
 
 Run local checks:
 

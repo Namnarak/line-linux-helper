@@ -63,6 +63,16 @@ line-linux repair --fonts
 
 This reapplies the font rendering profile and emoji integration, and rebuilds the list of host font directories LINE sees.
 
+## Emoji are blank or missing
+
+`line-linux doctor` shows `Color emoji:`. If it reports `NOT INSTALLED`, run:
+
+```bash
+line-linux repair --fonts
+```
+
+It prints a warning when a build tool is missing. Color emoji need python3 with fontTools and a MinGW-w64 or Zig compiler, or `uv` to fetch both from PyPI. Restart LINE afterwards.
+
 ## Photos or videos do not open, or the viewer or call pop-up is white
 
 ```bash

@@ -50,6 +50,7 @@ cat > "$RUNNER_BIN/wine" <<'STUB'
 printf '%s|' "$@" >> "$WINE_LOG"
 printf '\n' >> "$WINE_LOG"
 printf '%s\n' "${FONTCONFIG_FILE:-}" >> "$WINE_FONTCONFIG_LOG"
+[[ ${WINE_FAIL_IMPORT:-0} == 1 && $1 == reg && $2 == import ]] && exit 1
 if [[ $1 == reg && $2 == import ]]; then
   iconv -f UTF-16 -t UTF-8 "$PREFIX/drive_c/windows/temp/${3##*\\}" > "$WINE_IMPORT"
 fi
@@ -172,5 +173,108 @@ chmod +x "$TMP/bin/curl"
 printf 'stale\n' > "$CACHE_HOME/LINE_Seed_Sans_TH.zip"
 if PATH="$TMP/bin:$PATH" install_line_seed_fonts 2>/dev/null; then fail 'Unverified LINE Seed archive accepted'; fi
 [[ -z "$(find "$PREFIX/drive_c/windows/Fonts" -name 'LINESeedSansTH_*')" ]]
+
+# Color emoji.
+# shellcheck source=../lib/emoji.sh
+source "$ROOT/lib/emoji.sh"
+ROOT_DIR="$TMP/root"
+mkdir -p "$ROOT_DIR/src"
+cp "$ROOT/src/dwrite-colorfix.c" "$ROOT/src/twemoji-outline-patch.py" "$ROOT_DIR/src/"
+sys32="$PREFIX/drive_c/windows/system32"
+fonts="$PREFIX/drive_c/windows/Fonts"
+mkdir -p "$sys32" "$RUNNERS_HOME/$RUNNER_NAME/lib/wine/x86_64-windows" "$RUNNERS_HOME/wine-next/lib/wine/x86_64-windows"
+printf 'wine dwrite 1' > "$RUNNERS_HOME/$RUNNER_NAME/lib/wine/x86_64-windows/dwrite.dll"
+printf 'wine dwrite 2' > "$RUNNERS_HOME/wine-next/lib/wine/x86_64-windows/dwrite.dll"
+mkdir -p "$RUNNERS_HOME/wine-next/bin"
+cp "$RUNNER_BIN/wine" "$RUNNERS_HOME/wine-next/bin/wine"
+printf 'shim %s 1' "$DWRITE_SHIM_MARKER" > "$TMP/shim.dll"
+printf 'patched font' > "$TMP/font.ttf"
+
+# Runs install_emoji with the font and the shim available or not.
+emoji_run() {
+  local have=$1
+  (
+    # shellcheck disable=SC2329 # called by install_emoji
+    prepare_emoji_font() { [[ $have == *font* ]] && printf '%s' "$TMP/font.ttf"; }
+    # shellcheck disable=SC2329 # called by install_emoji
+    build_dwrite_shim() { [[ $have == *shim* ]] && printf '%s' "$TMP/shim.dll"; }
+    install_emoji
+  ) >/dev/null 2>&1
+}
+
+# Without the font or without the shim nothing changes, so emoji are never half
+# installed. The text file older releases installed as NotoEmoji-Regular.ttf goes.
+for have in font shim; do
+  printf 'wine dwrite 0' > "$sys32/dwrite.dll"
+  printf 'base64 text' > "$fonts/NotoEmoji-Regular.ttf"
+  : > "$WINE_LOG"
+  emoji_run "$have"
+  [[ "$(cat "$sys32/dwrite.dll")" == 'wine dwrite 0' && ! -e "$sys32/dwrite_real.dll" ]] || fail "Emoji installed with only the $have"
+  [[ ! -e "$fonts/NotoEmoji-Regular.ttf" && ! -e "$fonts/$EMOJI_FONT" && ! -s "$WINE_LOG" ]]
+  if emoji_status; then fail 'Emoji reported as installed'; fi
+done
+
+# With both, the shim forwards to the runner's own dwrite.dll and only LINE's processes load it.
+emoji_run font,shim
+[[ "$(cat "$sys32/dwrite_real.dll")" == 'wine dwrite 1' ]]
+cmp -s "$TMP/shim.dll" "$sys32/dwrite.dll"
+cmp -s "$TMP/font.ttf" "$fonts/$EMOJI_FONT"
+grep -Fxq '"Segoe UI Emoji"="Twemoji Mozilla"' "$WINE_IMPORT"
+grep -Fxq '"Twemoji Mozilla (TrueType)"="Twemoji.Mozilla.ttf"' "$WINE_IMPORT"
+for app in LINE.exe LineMediaPlayer.exe LineCall.exe; do
+  grep -Fxq "[HKEY_CURRENT_USER\\Software\\Wine\\AppDefaults\\$app\\DllOverrides]" "$WINE_IMPORT"
+done
+[[ $(grep -c '^"dwrite"="native,builtin"$' "$WINE_IMPORT") == 3 ]]
+emoji_status
+
+# A second run changes nothing, also after signing rewrote both DLLs.
+printf ' signed' >> "$sys32/dwrite_real.dll"
+printf ' signed' >> "$sys32/dwrite.dll"
+emoji_run font,shim
+[[ "$(cat "$sys32/dwrite_real.dll")" == 'wine dwrite 1 signed' ]]
+[[ "$(cat "$sys32/dwrite.dll")" == "shim $DWRITE_SHIM_MARKER 1 signed" ]]
+emoji_status
+
+# A changed shim source reaches the prefix.
+printf '// changed\n' >> "$ROOT_DIR/src/dwrite-colorfix.c"
+if emoji_status; then fail 'Old shim reported as current'; fi
+printf 'shim %s 2' "$DWRITE_SHIM_MARKER" > "$TMP/shim.dll"
+emoji_run font,shim
+cmp -s "$TMP/shim.dll" "$sys32/dwrite.dll"
+emoji_status
+
+# After a runner change dwrite_real.dll comes from the new runner even when
+# nothing can be built, and doctor reports emoji as missing until they are rebuilt.
+(
+  RUNNER_NAME=wine-next
+  emoji_run ''
+  [[ "$(cat "$sys32/dwrite_real.dll")" == 'wine dwrite 2' ]]
+  [[ $(find "$PREFIX" -maxdepth 1 -name '.line-linux-dwrite-real-*' | wc -l) == 1 ]]
+  if emoji_status; then fail 'Emoji reported as installed for the new runner'; fi
+  emoji_run font,shim
+  emoji_status
+)
+
+# A failed registry import leaves emoji reported as missing.
+printf '// changed again\n' >> "$ROOT_DIR/src/dwrite-colorfix.c"
+(
+  export WINE_FAIL_IMPORT=1
+  emoji_run font,shim
+)
+if emoji_status; then fail 'Emoji reported as installed without registry entries'; fi
+
+# Downloads that do not match their pinned hash are not used.
+printf 'stale\n' > "$CACHE_HOME/Twemoji.Mozilla-$TWEMOJI_VERSION.ttf"
+if PATH="$TMP/bin:$PATH" prepare_emoji_font >/dev/null 2>&1; then fail 'Unverified Twemoji accepted'; fi
+[[ ! -e "$CACHE_HOME/Twemoji.Mozilla-$TWEMOJI_VERSION-outlined.ttf" ]]
+if PATH="$TMP/bin:$PATH" fetch_verified 'a wheel' "$ZIGLANG_WHEEL_URL" "$ZIGLANG_WHEEL_SHA256" "$TMP/zig.whl" 2>/dev/null; then
+  fail 'Unverified wheel accepted'
+fi
+[[ "$TWEMOJI_URL" == "https://github.com/mozilla/twemoji-colr/releases/download/v$TWEMOJI_VERSION/Twemoji.Mozilla.ttf" ]]
+[[ "$FONTTOOLS_WHEEL_URL" == https://files.pythonhosted.org/*/fonttools-*-py3-none-any.whl ]]
+[[ "$ZIGLANG_WHEEL_URL" == https://files.pythonhosted.org/*/ziglang-*x86_64*.whl ]]
+for sha in "$TWEMOJI_SHA256" "$FONTTOOLS_WHEEL_SHA256" "$ZIGLANG_WHEEL_SHA256"; do
+  [[ "$sha" =~ ^[0-9a-f]{64}$ ]]
+done
 
 echo 'Logic tests passed.'

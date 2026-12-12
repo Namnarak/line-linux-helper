@@ -1,10 +1,5 @@
 #!/usr/bin/env bash
 
-install_emoji() {
-  run mkdir -p "$PREFIX/drive_c/windows/Fonts"
-  run cp -f "$ROOT_DIR/assets/fonts/NotoEmoji-Regular.ttf" "$PREFIX/drive_c/windows/Fonts/NotoEmoji-Regular.ttf"
-}
-
 install_shadow_fix() {
   if [[ -z ${DISPLAY:-} ]]; then
     info "LINE shadow fix skipped: no X11 or XWayland DISPLAY."
