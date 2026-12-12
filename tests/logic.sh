@@ -10,6 +10,10 @@ mkdir -p "$APP_HOME" "$CACHE_HOME" "$PREFIX"
 source "$ROOT/config/manifest.sh"
 # shellcheck source=../lib/common.sh
 source "$ROOT/lib/common.sh"
+# shellcheck source=../lib/graphics.sh
+source "$ROOT/lib/graphics.sh"
+# shellcheck source=../lib/fonts.sh
+source "$ROOT/lib/fonts.sh"
 DRY_RUN=0
 
 # Stale lock should recover and be released.
@@ -30,5 +34,143 @@ grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' <<<"$HELPER_VERSION"
 [[ "$WINED3D_RENDERER_DEFAULT" == "gl" ]]
 validate_runtime_config
 [[ "$LINE_INSTALLER_URL" == https://desktop.line-scdn.net/* ]]
+[[ "$LINE_SEED_TH_URL" == https://seed.line.me/* ]]
+[[ "$LINE_SEED_TH_SHA256" =~ ^[0-9a-f]{64}$ ]]
+
+fail() { echo "$*" >&2; exit 1; }
+
+# A stub Wine logs each command line and the fontconfig file it ran with, and
+# keeps a UTF-8 copy of the last file given to reg import.
+RUNNERS_HOME="$TMP/runners"
+RUNNER_BIN="$RUNNERS_HOME/$RUNNER_NAME/bin"
+mkdir -p "$RUNNER_BIN" "$PREFIX/drive_c/windows/temp" "$PREFIX/drive_c/windows/Fonts"
+export WINE_LOG="$TMP/wine.log" WINE_FONTCONFIG_LOG="$TMP/wine-fontconfig.log" WINE_IMPORT="$TMP/import.reg"
+cat > "$RUNNER_BIN/wine" <<'STUB'
+#!/usr/bin/env bash
+printf '%s|' "$@" >> "$WINE_LOG"
+printf '\n' >> "$WINE_LOG"
+printf '%s\n' "${FONTCONFIG_FILE:-}" >> "$WINE_FONTCONFIG_LOG"
+if [[ $1 == reg && $2 == import ]]; then
+  iconv -f UTF-16 -t UTF-8 "$PREFIX/drive_c/windows/temp/${3##*\\}" > "$WINE_IMPORT"
+fi
+STUB
+chmod +x "$RUNNER_BIN/wine"
+
+# The viewer prefers its bundled C++ runtime, and the viewer and call pop-up run without dcomp.
+apply_line_app_overrides
+grep -Fxq 'reg|add|HKCU\Software\Wine\AppDefaults\LineMediaPlayer.exe\DllOverrides|/v|msvcp140_2|/t|REG_SZ|/d|native,builtin|/f|' "$WINE_LOG"
+grep -Fxq 'reg|add|HKCU\Software\Wine\AppDefaults\LineMediaPlayer.exe\DllOverrides|/v|dcomp|/t|REG_SZ|/d||/f|' "$WINE_LOG"
+grep -Fxq 'reg|add|HKCU\Software\Wine\AppDefaults\LineCall.exe\DllOverrides|/v|dcomp|/t|REG_SZ|/d||/f|' "$WINE_LOG"
+
+# Only registry values whose data matches are deleted, under their own key, CRLF or not.
+cat > "$TMP/fonts.reg" <<'REG'
+Windows Registry Editor Version 5.00
+
+[HKEY_LOCAL_MACHINE\Software\Microsoft\Windows NT\CurrentVersion\Fonts]
+"Arial (TrueType)"="arial.ttf"
+"Noto Sans (TrueType)"="Z:\\usr\\share\\fonts\\NotoSans.ttf"
+"Say \"hi\" (TrueType)"="z:\\tmp\\hi.ttf"
+
+[HKEY_LOCAL_MACHINE\Software\Microsoft\Windows\CurrentVersion\Fonts]
+"Tahoma (TrueType)"="tahoma.ttf"
+REG
+deletions=$(registry_deletions '^"[Zz]:' < "$TMP/fonts.reg")
+[[ "$deletions" == $'\n[HKEY_LOCAL_MACHINE\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Fonts]\n"Noto Sans (TrueType)"=-\n"Say \\"hi\\" (TrueType)"=-' ]]
+[[ "$(sed 's/$/\r/' "$TMP/fonts.reg" | registry_deletions '^"[Zz]:')" == "$deletions" ]]
+[[ -z "$(registry_deletions '^"sourcehansans\.ttc"$' < "$TMP/fonts.reg")" ]]
+
+# LINE's font set lists only the directories of its fallback families, escaped
+# for XML, and falls back to every host font without Noto Sans Thai.
+mkdir -p "$TMP/bin"
+cat > "$TMP/bin/fc-list" <<'STUB'
+#!/usr/bin/env bash
+fonts=('Noto Sans|/fonts/noto/NotoSans.ttf' 'Noto Sans CJK JP|/fonts/cjk & <co>/NotoSansCJK.ttc'
+  'Liberation Sans|/fonts/liberation/LiberationSans.ttf' 'Noto Serif|/fonts/noto-serif/NotoSerif.ttf'
+  'DejaVu Sans|/fonts/dejavu/DejaVuSans.ttf')
+[[ -n ${FONT_STUB_NO_THAI:-} ]] || fonts+=('Noto Sans Thai|/fonts/noto/NotoSansThai.ttf')
+for font in "${fonts[@]}"; do
+  family=${font%%|*}
+  if [[ ${1:-} == :family=* ]]; then
+    [[ $family == "${1#:family=}" ]] && printf '%s\n' "$family"
+  else
+    printf '%s\t%s\n' "$family" "${font#*|}"
+  fi
+done
+exit 0
+STUB
+chmod +x "$TMP/bin/fc-list"
+conf=$(line_fontconfig_path)
+printf '<fontconfig><include>/etc/fonts/fonts.conf</include></fontconfig>\n' > "$conf"
+PATH="$TMP/bin:$PATH" ensure_line_fontconfig
+grep -Fq '<dir>/fonts/noto</dir>' "$conf"
+grep -Fq '<dir>/fonts/cjk &amp; &lt;co&gt;</dir>' "$conf"
+grep -Fq '<dir>/fonts/liberation</dir>' "$conf"
+grep -Fq '<string>Noto Color Emoji</string>' "$conf"
+if grep -Eq 'dejavu|noto-serif|<include>' "$conf"; then fail 'LINE font set includes unrelated fonts'; fi
+before=$(cat "$conf")
+PATH="/nonexistent:$PATH" ensure_line_fontconfig
+[[ "$(cat "$conf")" == "$before" ]]
+if [[ -r /etc/fonts/fonts.conf ]]; then
+  FONT_STUB_NO_THAI=1 PATH="$TMP/bin:$PATH" ensure_line_fontconfig rewrite
+  grep -Fq '<include>/etc/fonts/fonts.conf</include>' "$conf"
+  if grep -Fq '<dir>' "$conf"; then fail 'LINE font set was reduced without Noto Sans Thai'; fi
+fi
+PATH="$TMP/bin:$PATH" ensure_line_fontconfig rewrite
+DRY_RUN=0 LINE_FONTCONFIG_FILE='' PATH="$TMP/bin:$PATH" export_line_fontconfig
+[[ "$FONTCONFIG_FILE" == "$conf" ]]
+
+# Status checks start Wine too, and must not show it the host's whole font set.
+unset FONTCONFIG_FILE
+: > "$WINE_FONTCONFIG_LOG"
+touch "$PREFIX/system.reg" "$PREFIX/.line-linux-font-profile-$FONT_PROFILE_VERSION" "$(graphics_marker_path)"
+font_profile_status || true
+graphics_profile_status || true
+[[ -s "$WINE_FONTCONFIG_LOG" ]]
+if grep -vFxq "$conf" "$WINE_FONTCONFIG_LOG"; then fail 'A status check ran Wine without LINE fontconfig'; fi
+
+# With host Noto Sans CJK, Source Han Sans is removed and every Windows CJK name
+# Winetricks used points at the Noto region, non-ASCII names included.
+touch "$PREFIX/drive_c/windows/Fonts/sourcehansans.ttc"
+use_host_cjk_fonts
+[[ ! -e "$PREFIX/drive_c/windows/Fonts/sourcehansans.ttc" ]]
+grep -Fxq '[HKEY_CURRENT_USER\Software\Wine\Fonts\Replacements]' "$WINE_IMPORT"
+grep -Fxq '"Microsoft YaHei UI"="Noto Sans CJK SC"' "$WINE_IMPORT"
+grep -Fxq '"PMingLiU"="Noto Sans CJK TC"' "$WINE_IMPORT"
+grep -Fxq '"メイリオ"="Noto Sans CJK JP"' "$WINE_IMPORT"
+grep -Fxq '"맑은 고딕"="Noto Sans CJK KR"' "$WINE_IMPORT"
+[[ "$(grep -c '="Noto Sans CJK' "$WINE_IMPORT")" == "${#LINE_CJK_ALIASES[@]}" ]]
+[[ -z "$(find "$PREFIX/drive_c/windows/temp" -name 'line-linux-reg.*')" ]]
+
+# The font profile sets smoothing and replacements, never the UI scale.
+profile=$(font_profile_reg 'LINE Seed Sans TH' 'LINE Seed Sans TH' 'Noto Sans' 'Liberation Sans')
+grep -Fxq '"FontSmoothingGamma"=dword:00000578' <<<"$profile"
+grep -Fxq '"Segoe UI"="LINE Seed Sans TH"' <<<"$profile"
+grep -Fxq '"Leelawadee UI Semilight"="LINE Seed Sans TH"' <<<"$profile"
+grep -Fxq '"Arial"="Liberation Sans"' <<<"$profile"
+if grep -q LogPixels <<<"$profile"; then fail 'Font profile resets the UI scale'; fi
+
+# The UI font comes from --ui-font, then the prefix's saved choice, then Noto.
+UI_FONT=''
+[[ "$(line_ui_font)" == noto ]]
+printf 'line-seed \r\n' > "$PREFIX/.line-linux-ui-font"
+[[ "$(line_ui_font)" == line-seed ]]
+[[ "$(UI_FONT=noto line_ui_font)" == noto ]]
+printf 'comic\n' > "$PREFIX/.line-linux-ui-font"
+[[ "$(line_ui_font 2>/dev/null)" == noto ]]
+is_ui_font line-seed
+if is_ui_font comic; then fail 'Unknown UI font accepted'; fi
+
+# A LINE Seed archive that does not match the pinned hash installs nothing.
+cat > "$TMP/bin/curl" <<'STUB'
+#!/usr/bin/env bash
+while (($#)); do
+  if [[ $1 == -o ]]; then shift; printf 'not the LINE Seed archive' > "$1"; fi
+  shift
+done
+STUB
+chmod +x "$TMP/bin/curl"
+printf 'stale\n' > "$CACHE_HOME/LINE_Seed_Sans_TH.zip"
+if PATH="$TMP/bin:$PATH" install_line_seed_fonts 2>/dev/null; then fail 'Unverified LINE Seed archive accepted'; fi
+[[ -z "$(find "$PREFIX/drive_c/windows/Fonts" -name 'LINESeedSansTH_*')" ]]
 
 echo 'Logic tests passed.'

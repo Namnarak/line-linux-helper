@@ -39,7 +39,7 @@ Reason: NO_SIGNATURE
 2. Downloads a pinned Kron4ek Wine Staging runner from its upstream GitHub release.
 3. Verifies the runner SHA-256 before using it.
 4. Creates a dedicated 64-bit Wine prefix only for LINE.
-5. Installs Noto/Thai host fallbacks plus CJK fallback and applies an RGB font-rendering profile (96 DPI, gamma 1400).
+5. Installs Noto/Thai host fallbacks plus CJK fallback, limits LINE to those fonts and applies an RGB font-rendering profile (gamma 1400).
 6. Generates a local self-signed compatibility certificate on the user's machine.
 7. Adds Authenticode signatures to Wine DLLs inside that isolated prefix.
 8. Downloads `LineInst.exe` directly from `desktop.line-scdn.net`.
@@ -188,14 +188,25 @@ journalctl --user -u line-linux-shadow.service -b
 The helper also fixes common Wine font-rendering problems seen in LINE:
 
 - installs the distro Noto Sans / Noto Sans Thai family when available,
-- installs CJK fallback through Winetricks,
-- enables RGB subpixel smoothing (gamma 1400),
-- pins the Wine DPI profile to 96 DPI, and
+- maps the Windows Chinese, Japanese and Korean font names to the distro's Noto Sans CJK when it is installed, and installs Winetricks' CJK fonts otherwise,
+- shows LINE only the Noto and Liberation font directories, so each photo or video viewer starts without enumerating every host font (when Noto Sans or Noto Sans Thai is missing, LINE sees every host font instead),
+- enables RGB subpixel smoothing (gamma 1400), and
 - maps missing Windows UI families such as Segoe UI, Tahoma and Leelawadee UI to Noto fallbacks.
+
+Font repairs leave the UI scale alone. `line-linux scale` owns it. `repair --fonts` rewrites LINE's generated fontconfig file, so keep custom font settings in your own file and set `LINE_FONTCONFIG_FILE` to its path.
+
+`install` asks which UI font LINE should use. To change it later:
+
+```bash
+line-linux repair --fonts --ui-font line-seed   # LINE Seed Sans TH
+line-linux repair --fonts --ui-font noto        # Noto Sans (default)
+```
+
+LINE Seed Sans TH is LINE's own typeface, released under the SIL Open Font License 1.1. The helper downloads it from `seed.line.me`, checks the pinned SHA-256 and copies it into the LINE prefix only. The choice is saved per prefix.
 
 Repeated `repair` runs are incremental: unchanged Wine DLLs and an already-installed CJK profile are skipped.
 
-No font files are stored in this repository. Host fonts come from the Linux distribution and CJK fallback is retrieved by Winetricks. Run `line-linux repair --fonts` after changing the Wine runner or if text becomes thin, jagged, or has poor Thai fallback.
+No font files are stored in this repository. Host fonts come from the Linux distribution and CJK fallback is retrieved by Winetricks. Run `line-linux repair --fonts` after changing the Wine runner, after installing host fonts, or if text becomes thin, jagged, or has poor Thai fallback.
 
 ## Security model
 

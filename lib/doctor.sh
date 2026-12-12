@@ -91,7 +91,7 @@ doctor_line() {
   fi
 
   if font_profile_status; then
-    printf '%-24s %s\n' 'Font rendering profile:' 'RGB / gamma 1400 / 96 DPI'
+    printf '%-24s %s\n' 'Font rendering profile:' 'RGB / gamma 1400'
   else
     printf '%-24s %s\n' 'Font rendering profile:' 'MISSING / REPAIR NEEDED'
     failures=$((failures + 1))

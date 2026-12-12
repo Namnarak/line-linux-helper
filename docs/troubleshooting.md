@@ -61,7 +61,15 @@ Run:
 line-linux repair --fonts
 ```
 
-This reapplies the font rendering profile and emoji integration.
+This reapplies the font rendering profile and emoji integration, and rebuilds the list of host font directories LINE sees.
+
+## Photos or videos do not open, or the viewer or call pop-up is white
+
+```bash
+line-linux repair --graphics
+```
+
+This sets per-application Wine DLL overrides: LINE's photo and video viewer (`LineMediaPlayer.exe`) uses the C++ runtime LINE ships instead of Wine's, and the viewer and the incoming-call pop-up (`LineCall.exe`) run without Wine's `dcomp.dll`. Restart LINE afterwards.
 
 ## LINE itself needs reinstall/update
 

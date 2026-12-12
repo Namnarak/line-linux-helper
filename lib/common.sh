@@ -86,6 +86,7 @@ wine_env() {
   export WINE="$RUNNER_BIN/wine"
   export WINESERVER="$RUNNER_BIN/wineserver"
   export WINELOADER="$RUNNER_BIN/wine"
+  export_line_fontconfig
 }
 
 find_line_launcher() {

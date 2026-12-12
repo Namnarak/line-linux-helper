@@ -34,11 +34,11 @@ usage() {
 line-linux-helper — unofficial LINE-on-Linux setup helper
 
 Usage:
-  line-linux install [--dry-run] [--no-packages] [--no-desktop] [--no-launch] [--prefix PATH]
+  line-linux install [--dry-run] [--no-packages] [--no-desktop] [--no-launch] [--ui-font noto|line-seed] [--prefix PATH]
   line-linux launch [--prefix PATH]
   line-linux quit [--prefix PATH]
   line-linux update [--prefix PATH]
-  line-linux repair [--fonts|--graphics|--signatures] [--no-packages] [--prefix PATH]
+  line-linux repair [--fonts|--graphics|--signatures] [--no-packages] [--ui-font noto|line-seed] [--prefix PATH]
   line-linux doctor [--prefix PATH]
   line-linux graphics [--prefix PATH]
   line-linux status [--prefix PATH]
@@ -91,6 +91,12 @@ parse_common_flags() {
         PREFIX=$(readlink -m "$1")
         ;;
       --prefix=*) PREFIX=$(readlink -m "${1#*=}") ;;
+      --ui-font)
+        shift
+        (($#)) || die "--ui-font requires noto or line-seed"
+        UI_FONT=$1
+        ;;
+      --ui-font=*) UI_FONT=${1#*=} ;;
       --fonts) REPAIR_MODE=fonts ;;
       --graphics) REPAIR_MODE=graphics ;;
       --signatures) REPAIR_MODE=signatures ;;
@@ -100,6 +106,7 @@ parse_common_flags() {
     esac
     shift
   done
+  [[ -z "$UI_FONT" ]] || is_ui_font "$UI_FONT" || die "Unknown --ui-font: $UI_FONT (use noto or line-seed)"
 }
 
 check_base_commands() {
@@ -159,6 +166,17 @@ choose_scale() {
   fi
 }
 
+choose_ui_font() {
+  local choice
+  printf 'UI font: 1) Noto Sans (default)  2) LINE Seed Sans TH, downloaded from LINE: '
+  IFS= read -r choice || return 1
+  case "$choice" in
+    1|'') UI_FONT=noto ;;
+    2) UI_FONT=line-seed ;;
+    *) die 'Invalid UI font selection' ;;
+  esac
+}
+
 cmd_install() {
   is_x86_64 || die "Only x86_64 Linux is currently supported by this compatibility profile"
   show_disclaimer
@@ -173,6 +191,9 @@ cmd_install() {
   [[ -f "$PREFIX/system.reg" ]] || new_prefix=1
   ensure_prefix
   apply_graphics_profile
+  if [[ ${DRY_RUN:-0} != 1 && -t 0 && -z "$UI_FONT" && ! -f "$PREFIX/.line-linux-ui-font" ]]; then
+    choose_ui_font || die 'Could not read UI font selection'
+  fi
   apply_font_profile
   if [[ ${DRY_RUN:-0} != 1 && -t 0 ]]; then
     choose_scale || die 'Could not read scale selection'
@@ -185,10 +206,11 @@ cmd_install() {
   fi
   install_emoji
   sign_wine_dlls
-  [[ ${NO_DESKTOP:-0} == 1 ]] || install_desktop_entry
   install_shadow_fix
   [[ ${NO_DESKTOP:-0} == 1 ]] || kwin_rule
   install_line
+  # After install_line, so the launcher can use LINE's own icon.
+  [[ ${NO_DESKTOP:-0} == 1 ]] || install_desktop_entry
   write_helper_state
   printf '\n'
   log "Installation complete"
@@ -271,11 +293,11 @@ cmd_update() {
   apply_graphics_profile
   apply_font_profile
   sign_wine_dlls
-  install_desktop_entry
   install_emoji
   install_shadow_fix
   kwin_rule
   install_line
+  install_desktop_entry
   write_helper_state
   log "LINE update/reinstall complete"
 }
@@ -287,6 +309,8 @@ cmd_quit() {
   [[ -x "$wineboot" && -x "$wineserver" ]] || die "Wine runtime is missing; cannot stop LINE safely"
 
   acquire_operation_lock
+  # When LINE is closed, wineboot starts a new Wine session, which must see LINE's font set.
+  export_line_fontconfig
   log "Requesting LINE to close in its dedicated Wine prefix"
   if env WINEPREFIX="$PREFIX" WINEARCH=win64 WINEDEBUG=-all "$wineboot" -e >/dev/null 2>&1; then
     if timeout 15s env WINEPREFIX="$PREFIX" "$wineserver" -w >/dev/null 2>&1; then
@@ -344,6 +368,7 @@ NO_DESKTOP=0
 NO_LAUNCH=0
 ASSUME_YES=0
 REPAIR_MODE=all
+UI_FONT=''
 parse_common_flags "$@"
 
 case "$COMMAND" in

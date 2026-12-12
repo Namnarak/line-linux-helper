@@ -135,7 +135,17 @@ line-linux uninstall
 line-linux repair --fonts
 ```
 
-คำสั่งนี้ตั้งค่า RGB font smoothing, gamma 1400, DPI 96 และใช้ Noto Sans / Noto Sans Thai เป็น fallback โดยไม่เก็บหรือแจกไฟล์ฟอนต์ไว้ใน repository
+คำสั่งนี้ตั้งค่า RGB font smoothing, gamma 1400 และใช้ Noto Sans / Noto Sans Thai เป็น fallback โดยไม่เก็บหรือแจกไฟล์ฟอนต์ไว้ใน repository และไม่แตะสเกล UI ที่ตั้งไว้ด้วย `line-linux scale`
+
+ถ้าต้องการใช้ฟอนต์ LINE Seed Sans TH ของ LINE เป็นฟอนต์หน้าจอ ให้รัน:
+
+```bash
+line-linux repair --fonts --ui-font line-seed
+```
+
+helper จะดาวน์โหลดฟอนต์จาก seed.line.me ตรวจ SHA-256 แล้วติดตั้งไว้ใน Wine prefix ของ LINE เท่านั้น ถ้าต้องการกลับไปใช้ Noto Sans ให้ใช้ `--ui-font noto`
+
+ถ้าเปิดรูปหรือวิดีโอไม่ได้ หรือหน้าต่างดูรูปหรือหน้าต่างสายเรียกเข้าเป็นสีขาว ให้รัน `line-linux repair --graphics` แล้วเปิด LINE ใหม่
 
 ## Shadow Fix บน Wayland
 
