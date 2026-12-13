@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "rustudio": {
+      "command": "/home/namkrub/.local/lib/rustudio/rustudio",
+      "args": [
+        "mcp"
+      ]
+    }
+  }
+}
