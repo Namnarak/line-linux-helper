@@ -43,6 +43,16 @@ run() {
 
 need_cmd() { command -v "$1" >/dev/null 2>&1 || die "Required command not found: $1"; }
 
+# True when root, or when a supported privilege escalation tool is installed.
+can_as_root() {
+  local tool
+  (( EUID == 0 )) && return 0
+  for tool in sudo doas run0 pkexec su; do
+    command -v "$tool" >/dev/null 2>&1 && return 0
+  done
+  return 1
+}
+
 as_root() {
   if (( EUID == 0 )); then
     "$@"
