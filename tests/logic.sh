@@ -290,8 +290,16 @@ if emoji_status; then fail 'Emoji reported as installed without registry entries
   touch -d '2001-01-01' "$ROOT_DIR"/src/*
   built_from_sources || fail 'A cached shim was used for changed sources with old dates'
   [[ $(find "$CACHE_HOME" -name 'dwrite-*.dll' | wc -l) == 1 ]] || fail 'Old shim builds were left in the cache'
+  mkdir "$TMP/relative-cache" "$TMP/full-cache"
+  (cd "$TMP" && CACHE_HOME=relative-cache built_from_sources) || fail 'The shim was not built in a relative cache'
+  (
+    # shellcheck disable=SC2329 # called by build_dwrite_shim
+    mv() { return 1; }
+    ! CACHE_HOME="$TMP/full-cache" build_dwrite_shim >/dev/null 2>&1
+  ) || fail 'A shim that never reached the cache was reported as built'
   rm "$ROOT_DIR/src/image-mapping.c"
   if build_dwrite_shim >/dev/null 2>&1; then fail 'The shim was built without one of its sources'; fi
+  if emoji_stamp_path >/dev/null 2>&1; then fail 'A stamp was made without one of the sources'; fi
 )
 
 # Downloads that do not match their pinned hash are not used.

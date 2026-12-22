@@ -75,18 +75,18 @@ dwrite_shim_sum() {
 # sources, because file dates from an archive or checkout do not show which is newer.
 # -mcx16 allows the 16-byte atomic write in image-mapping.c.
 build_dwrite_shim() {
-  local out sum tmp
+  local out sum tmp source sources=()
   sum=$(dwrite_shim_sum) || return 1
   out="$CACHE_HOME/dwrite-shim-$sum.dll"
   if [[ ! -s "$out" ]]; then
+    for source in "${DWRITE_SHIM_SOURCES[@]}"; do sources+=("$ROOT_DIR/$source"); done
     tmp=$(mktemp -d "$CACHE_HOME/dwrite-build.XXXXXX") || return 1
-    if ! (cd "$ROOT_DIR" && windows_cc -shared -s -O2 -mcx16 -o "$tmp/dwrite.dll" "${DWRITE_SHIM_SOURCES[@]}") >&2; then
+    if ! windows_cc -shared -s -O2 -mcx16 -o "$tmp/dwrite.dll" "${sources[@]}" >&2 || ! mv -f "$tmp/dwrite.dll" "$out"; then
       rm -rf "$tmp"
       return 1
     fi
-    rm -f "$CACHE_HOME"/dwrite-colorfix.dll "$CACHE_HOME"/dwrite-shim-*.dll
-    mv -f "$tmp/dwrite.dll" "$out"
     rm -rf "$tmp"
+    find "$CACHE_HOME" -maxdepth 1 -name 'dwrite-*.dll' ! -name "${out##*/}" -delete
   fi
   printf '%s' "$out"
 }
@@ -109,10 +109,10 @@ refresh_dwrite_real() {
 # Names the runner, the font and all sources, so a change to any of them
 # installs emoji again.
 emoji_stamp_path() {
-  local sum
-  sum=$( { dwrite_shim_sum
-           cat "$ROOT_DIR/src/twemoji-outline-patch.py"
-           printf '%s %s' "$RUNNER_NAME" "$TWEMOJI_SHA256"; } | sha256sum)
+  local shim patch sum
+  shim=$(dwrite_shim_sum) || return 1
+  patch=$(sha256sum < "$ROOT_DIR/src/twemoji-outline-patch.py") || return 1
+  sum=$(printf '%s %s %s %s' "$shim" "$patch" "$RUNNER_NAME" "$TWEMOJI_SHA256" | sha256sum)
   printf '%s/.line-linux-emoji-%s' "$PREFIX" "${sum:0:16}"
 }
 
@@ -143,7 +143,7 @@ install_emoji() {
   # shellcheck disable=SC2034 # read by wine_env and import_registry
   RUNNER_BIN="$RUNNERS_HOME/$RUNNER_NAME/bin"
   wine_env
-  local sys32="$PREFIX/drive_c/windows/system32" font shim
+  local sys32="$PREFIX/drive_c/windows/system32" stamp_before_build font shim
   # Releases up to 0.4.0 copied a text file named NotoEmoji-Regular.ttf here.
   rm -f "$PREFIX/drive_c/windows/Fonts/NotoEmoji-Regular.ttf"
   # A shim from an earlier run must forward to this runner's dwrite.dll, even
@@ -156,7 +156,7 @@ install_emoji() {
     return 0
   fi
 
-  if ! font=$(prepare_emoji_font) || ! shim=$(build_dwrite_shim); then
+  if ! stamp_before_build=$(emoji_stamp_path) || ! font=$(prepare_emoji_font) || ! shim=$(build_dwrite_shim); then
     warn "Color emoji and the photo viewer fix for LINE 26.7 were not installed. They need python3 with fontTools and a MinGW-w64 or Zig compiler, or uv to fetch both."
     return 0
   fi
@@ -165,6 +165,6 @@ install_emoji() {
   install -m 0644 "$font" "$PREFIX/drive_c/windows/Fonts/$EMOJI_FONT"
   emoji_registry_reg | import_registry || { warn "Could not register the color emoji font"; return 0; }
   rm -f "$PREFIX"/.line-linux-emoji-*
-  touch "$(emoji_stamp_path)"
+  touch "$stamp_before_build"
   log "Color emoji installed (Twemoji Mozilla)"
 }
