@@ -10,8 +10,12 @@
  * and patches two vtable slots: the factory's TranslateColorGlyphRun, to reach the
  * enumerator vtable, and the enumerator's GetCurrentRun, which takes the first
  * MoveNext itself when the enumerator has not started yet.
+ *
+ * The DLL also carries image-mapping.c, which LINE needs to accept its photo viewer.
  */
 #include <windows.h>
+
+void install_image_mapping(void); /* image-mapping.c */
 
 __attribute__((used)) static const char shim_marker[] = "line-linux-helper-dwrite-colorfix";
 
@@ -153,7 +157,9 @@ __declspec(dllexport) HRESULT WINAPI DWriteCreateFactory(int type, REFIID riid, 
 BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, void *reserved)
 {
     (void)reserved;
-    if (reason == DLL_PROCESS_ATTACH)
+    if (reason == DLL_PROCESS_ATTACH) {
         DisableThreadLibraryCalls(inst);
+        install_image_mapping();
+    }
     return TRUE;
 }

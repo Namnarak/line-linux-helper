@@ -179,7 +179,7 @@ if PATH="$TMP/bin:$PATH" install_line_seed_fonts 2>/dev/null; then fail 'Unverif
 source "$ROOT/lib/emoji.sh"
 ROOT_DIR="$TMP/root"
 mkdir -p "$ROOT_DIR/src"
-cp "$ROOT/src/dwrite-colorfix.c" "$ROOT/src/twemoji-outline-patch.py" "$ROOT_DIR/src/"
+cp "$ROOT/src/dwrite-colorfix.c" "$ROOT/src/image-mapping.c" "$ROOT/src/twemoji-outline-patch.py" "$ROOT_DIR/src/"
 sys32="$PREFIX/drive_c/windows/system32"
 fonts="$PREFIX/drive_c/windows/Fonts"
 mkdir -p "$sys32" "$RUNNERS_HOME/$RUNNER_NAME/lib/wine/x86_64-windows" "$RUNNERS_HOME/wine-next/lib/wine/x86_64-windows"
@@ -242,6 +242,23 @@ printf 'shim %s 2' "$DWRITE_SHIM_MARKER" > "$TMP/shim.dll"
 emoji_run font,shim
 cmp -s "$TMP/shim.dll" "$sys32/dwrite.dll"
 emoji_status
+
+# So does a change to the second source, which also rebuilds the cached DLL.
+printf '// changed\n' >> "$ROOT_DIR/src/image-mapping.c"
+if emoji_status; then fail 'Shim with an old image-mapping.c reported as current'; fi
+emoji_run font,shim
+emoji_status
+(
+  # shellcheck disable=SC2329 # called by build_dwrite_shim
+  windows_cc() {
+    while [[ $1 != -o ]]; do shift; done
+    printf 'built from %s' "${*:3}" > "$2"
+  }
+  printf 'old build' > "$CACHE_HOME/dwrite-colorfix.dll"
+  touch -d '1 hour ago' "$ROOT_DIR/src/dwrite-colorfix.c" "$CACHE_HOME/dwrite-colorfix.dll"
+  touch "$ROOT_DIR/src/image-mapping.c"
+  [[ "$(cat "$(build_dwrite_shim)")" == "built from $ROOT_DIR/src/dwrite-colorfix.c $ROOT_DIR/src/image-mapping.c" ]]
+) || fail 'The shim was not rebuilt from both sources'
 
 # After a runner change dwrite_real.dll comes from the new runner even when
 # nothing can be built, and doctor reports emoji as missing until they are rebuilt.

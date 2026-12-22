@@ -14,9 +14,14 @@
 #     dwrite.dll named dwrite_real.dll.
 # The three are installed together or not at all. The patched font without the
 # shim draws black-and-white emoji.
+#
+# The shim also carries src/image-mapping.c. LINE 26.7 asks Windows whether its
+# photo viewer runs from the expected file, Wine cannot answer (Wine bug 61040),
+# and without an answer LINE refuses the viewer.
 EMOJI_FONT=Twemoji.Mozilla.ttf
 DWRITE_SHIM_MARKER='line-linux-helper-dwrite-colorfix'
 DWRITE_SHIM_APPS=(LINE.exe LineMediaPlayer.exe LineCall.exe)
+DWRITE_SHIM_SOURCES=(src/dwrite-colorfix.c src/image-mapping.c)
 
 # Runs Python with fontTools: the host python3 when it has the module, else the
 # pinned fontTools wheel through uv. -I keeps the current directory off sys.path.
@@ -59,12 +64,13 @@ prepare_emoji_font() {
   printf '%s' "$out"
 }
 
-# Prints the path of the dwrite.dll shim, built again when its source changes.
+# Prints the path of the dwrite.dll shim, built again when a source changes.
+# -mcx16 allows the 16-byte atomic write in image-mapping.c.
 build_dwrite_shim() {
-  local out="$CACHE_HOME/dwrite-colorfix.dll" src="$ROOT_DIR/src/dwrite-colorfix.c" tmp
-  if [[ ! -s "$out" || "$out" -ot "$src" ]]; then
+  local out="$CACHE_HOME/dwrite-colorfix.dll" sources=("${DWRITE_SHIM_SOURCES[@]/#/$ROOT_DIR/}") tmp
+  if [[ ! -s "$out" || -n "$(find "${sources[@]}" -newer "$out")" ]]; then
     tmp=$(mktemp -d "$CACHE_HOME/dwrite-build.XXXXXX") || return 1
-    if ! windows_cc -shared -s -O2 -o "$tmp/dwrite.dll" "$src" >&2; then
+    if ! windows_cc -shared -s -O2 -mcx16 -o "$tmp/dwrite.dll" "${sources[@]}" >&2; then
       rm -rf "$tmp"
       return 1
     fi
@@ -89,11 +95,11 @@ refresh_dwrite_real() {
   touch "$marker"
 }
 
-# Names the runner, the font and both sources, so a change to any of them
+# Names the runner, the font and all sources, so a change to any of them
 # installs emoji again.
 emoji_stamp_path() {
   local sum
-  sum=$( { cat "$ROOT_DIR/src/dwrite-colorfix.c" "$ROOT_DIR/src/twemoji-outline-patch.py"
+  sum=$( { cat "${DWRITE_SHIM_SOURCES[@]/#/$ROOT_DIR/}" "$ROOT_DIR/src/twemoji-outline-patch.py"
            printf '%s %s' "$RUNNER_NAME" "$TWEMOJI_SHA256"; } | sha256sum)
   printf '%s/.line-linux-emoji-%s' "$PREFIX" "${sum:0:16}"
 }
@@ -139,7 +145,7 @@ install_emoji() {
   fi
 
   if ! font=$(prepare_emoji_font) || ! shim=$(build_dwrite_shim); then
-    warn "Color emoji were not installed. They need python3 with fontTools and a MinGW-w64 or Zig compiler, or uv to fetch both."
+    warn "Color emoji and the photo viewer fix for LINE 26.7 were not installed. They need python3 with fontTools and a MinGW-w64 or Zig compiler, or uv to fetch both."
     return 0
   fi
   refresh_dwrite_real || { warn "Color emoji were not installed: the Wine runner has no dwrite.dll to wrap"; return 0; }
