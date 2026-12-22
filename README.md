@@ -216,7 +216,7 @@ The font comes from Mozilla's GitHub release and is checked against a pinned SHA
 
 ### Photo viewer on LINE 26.7
 
-LINE 26.7 checks that its photo viewer, call window and updater run from the expected program file before it talks to them. The check uses a Windows query that Wine 11.23 does not have ([Wine bug 61040](https://bugs.winehq.org/show_bug.cgi?id=61040)), so LINE hangs up on its own viewer and photos never open. The `dwrite.dll` above also answers that query, from `src/image-mapping.c`: it compares the file LINE asks about with the program file of the running process, and still refuses any other file. If color emoji are not installed, this fix is not either.
+LINE 26.7 checks that its photo viewer, call window and updater run from the expected program file before it talks to them. The check uses a Windows query that Wine 11.23 does not have ([Wine bug 61040](https://bugs.winehq.org/show_bug.cgi?id=61040)), so LINE hangs up on its own viewer and photos never open. The `dwrite.dll` above also answers that query inside `LINE.exe`, from `src/image-mapping.c`: it compares the file LINE asks about with the file now at the running program's path, and refuses it when they differ. That is weaker than on Windows, which compares the program as it was loaded: a program file replaced while it runs would pass here. If color emoji are not installed, this fix is not either.
 
 Repeated `repair` runs are incremental: unchanged Wine DLLs and an already-installed CJK profile are skipped.
 

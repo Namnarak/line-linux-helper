@@ -10,8 +10,9 @@
  *
  * Results follow the Windows run recorded in that bug: STATUS_SUCCESS with return
  * length 0 for the running image, STATUS_UNSUCCESSFUL for any other file. Windows
- * compares the mapped image. This compares the file now at the image path, so an
- * executable replaced after the process started counts as a different file.
+ * compares the mapped image. This compares the file now at the image path. If the
+ * executable is replaced after the process started, the new file is accepted and the
+ * original is refused, so this keeps LINE working but is weaker than on Windows.
  */
 #include <windows.h>
 #include <string.h>
@@ -86,7 +87,8 @@ static BOOL is_known_stub(const unsigned char *code)
         && !memcmp(code + STUB_NUMBER + 4, stub_shape + STUB_NUMBER + 4, STUB_SIZE - STUB_NUMBER - 4);
 }
 
-/* Replaces the first 16 bytes in one atomic write: other threads may be in the stub. */
+/* Replaces the first 16 bytes in one atomic write. A thread already past the first
+ * instruction would break, so the process must have no other thread yet. */
 static void write_jump(unsigned char *code, void *target)
 {
     unsigned __int128 seen, jump;
@@ -104,6 +106,20 @@ static void write_jump(unsigned char *code, void *target)
     FlushInstructionCache(GetCurrentProcess(), code, sizeof(jump));
 }
 
+/* Only LINE.exe makes the query, and it has a single thread when this DLL loads.
+ * LineCall.exe already has a second one, so write_jump is not safe there. */
+static BOOL is_line_exe(void)
+{
+    WCHAR path[2048];
+    DWORD len = GetModuleFileNameW(NULL, path, ARRAYSIZE(path));
+    const WCHAR *name;
+
+    if (!len || len >= ARRAYSIZE(path))
+        return FALSE;
+    name = wcsrchr(path, L'\\');
+    return name && !lstrcmpiW(name + 1, L"LINE.exe");
+}
+
 /* Called once, from the shim's DllMain. */
 void install_image_mapping(void)
 {
@@ -114,7 +130,7 @@ void install_image_mapping(void)
     DWORD old;
 
     /* An unknown stub means a different Wine build: leave it alone. */
-    if (!code || !is_known_stub(code))
+    if (!is_line_exe() || !code || !is_known_stub(code))
         return;
     if (!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_PIN,
                             (const WCHAR *)(void *)hook_query, &self))

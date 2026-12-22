@@ -3,9 +3,11 @@
  * The results for the running image and for another file are the Windows ones
  * recorded in WineHQ bug 61040. Exit 0: all checks passed.
  *
- *   x86_64-w64-mingw32-gcc -municode -O2 -o /tmp/image-mapping-test.exe tests/image-mapping-test.c
- *   WINEPREFIX=<prefix> WINEDLLOVERRIDES=dwrite=n,b wine /tmp/image-mapping-test.exe   # exit 0
- *   WINEPREFIX=<prefix> WINEDLLOVERRIDES=dwrite=b wine /tmp/image-mapping-test.exe     # exit 1, Wine alone
+ * The DLL answers the query in LINE.exe only, so the test must have that name.
+ *
+ *   mkdir -p /tmp/t && x86_64-w64-mingw32-gcc -municode -O2 -o /tmp/t/LINE.exe tests/image-mapping-test.c
+ *   WINEPREFIX=<prefix> WINEDLLOVERRIDES=dwrite=n,b wine /tmp/t/LINE.exe   # exit 0
+ *   WINEPREFIX=<prefix> WINEDLLOVERRIDES=dwrite=b wine /tmp/t/LINE.exe     # exit 1, Wine alone
  */
 #include <windows.h>
 #include <stdio.h>

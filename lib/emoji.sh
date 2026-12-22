@@ -64,16 +64,27 @@ prepare_emoji_font() {
   printf '%s' "$out"
 }
 
-# Prints the path of the dwrite.dll shim, built again when a source changes.
+# Prints a hash of the shim's sources. It fails when one is missing.
+dwrite_shim_sum() {
+  local sums
+  sums=$(cd "$ROOT_DIR" && sha256sum "${DWRITE_SHIM_SOURCES[@]}") || return 1
+  sha256sum <<<"$sums" | cut -c1-16
+}
+
+# Prints the path of the dwrite.dll shim. The cached DLL is named after its
+# sources, because file dates from an archive or checkout do not show which is newer.
 # -mcx16 allows the 16-byte atomic write in image-mapping.c.
 build_dwrite_shim() {
-  local out="$CACHE_HOME/dwrite-colorfix.dll" sources=("${DWRITE_SHIM_SOURCES[@]/#/$ROOT_DIR/}") tmp
-  if [[ ! -s "$out" || -n "$(find "${sources[@]}" -newer "$out")" ]]; then
+  local out sum tmp
+  sum=$(dwrite_shim_sum) || return 1
+  out="$CACHE_HOME/dwrite-shim-$sum.dll"
+  if [[ ! -s "$out" ]]; then
     tmp=$(mktemp -d "$CACHE_HOME/dwrite-build.XXXXXX") || return 1
-    if ! windows_cc -shared -s -O2 -mcx16 -o "$tmp/dwrite.dll" "${sources[@]}" >&2; then
+    if ! (cd "$ROOT_DIR" && windows_cc -shared -s -O2 -mcx16 -o "$tmp/dwrite.dll" "${DWRITE_SHIM_SOURCES[@]}") >&2; then
       rm -rf "$tmp"
       return 1
     fi
+    rm -f "$CACHE_HOME"/dwrite-colorfix.dll "$CACHE_HOME"/dwrite-shim-*.dll
     mv -f "$tmp/dwrite.dll" "$out"
     rm -rf "$tmp"
   fi
@@ -99,7 +110,8 @@ refresh_dwrite_real() {
 # installs emoji again.
 emoji_stamp_path() {
   local sum
-  sum=$( { cat "${DWRITE_SHIM_SOURCES[@]/#/$ROOT_DIR/}" "$ROOT_DIR/src/twemoji-outline-patch.py"
+  sum=$( { dwrite_shim_sum
+           cat "$ROOT_DIR/src/twemoji-outline-patch.py"
            printf '%s %s' "$RUNNER_NAME" "$TWEMOJI_SHA256"; } | sha256sum)
   printf '%s/.line-linux-emoji-%s' "$PREFIX" "${sum:0:16}"
 }
