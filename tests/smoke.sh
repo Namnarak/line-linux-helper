@@ -19,7 +19,7 @@ else
   echo 'INFO: shellcheck not installed; syntax/no-binary checks still passed.'
 fi
 
-grep -q 'HELPER_VERSION="0.4.0"' config/manifest.sh || { echo "Missing helper version" >&2; exit 1; }
+grep -q 'HELPER_VERSION="0.5.0"' config/manifest.sh || { echo "Missing helper version" >&2; exit 1; }
 [[ -f src/dwrite-colorfix.c && -f src/image-mapping.c && -f src/twemoji-outline-patch.py ]] || { echo "Missing color emoji sources" >&2; exit 1; }
 [[ ! -e assets/fonts ]] || { echo "Font files must not be stored in the repository" >&2; exit 1; }
 [[ -f src/line-shadow-fix.c ]] || { echo "Missing shadow-fix source" >&2; exit 1; }
