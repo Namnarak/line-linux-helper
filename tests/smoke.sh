@@ -20,7 +20,7 @@ else
 fi
 
 grep -q 'HELPER_VERSION="0.4.0"' config/manifest.sh || { echo "Missing helper version" >&2; exit 1; }
-[[ -f src/dwrite-colorfix.c && -f src/twemoji-outline-patch.py ]] || { echo "Missing color emoji sources" >&2; exit 1; }
+[[ -f src/dwrite-colorfix.c && -f src/image-mapping.c && -f src/twemoji-outline-patch.py ]] || { echo "Missing color emoji sources" >&2; exit 1; }
 [[ ! -e assets/fonts ]] || { echo "Font files must not be stored in the repository" >&2; exit 1; }
 [[ -f src/line-shadow-fix.c ]] || { echo "Missing shadow-fix source" >&2; exit 1; }
 [[ "$(head -n 1 src/line-shadow-fix.c)" == "#define _GNU_SOURCE" ]] || { echo "Shadow-fix source is not plain C" >&2; exit 1; }

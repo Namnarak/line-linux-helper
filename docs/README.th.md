@@ -147,7 +147,7 @@ helper จะดาวน์โหลดฟอนต์จาก seed.line.me �
 
 อีโมจิสีใช้ฟอนต์ Twemoji Mozilla helper ดาวน์โหลดจาก GitHub release ของ Mozilla ตรวจ SHA-256 แล้วเติมเส้นขอบให้อีโมจิด้วย fontTools และ build `dwrite.dll` ตัวเล็กจาก `src/dwrite-colorfix.c` ให้ LINE ใช้ ต้องมี python3 ที่มี fontTools และ MinGW-w64 หรือ Zig ถ้าไม่มีแต่มี `uv` helper จะดาวน์โหลด wheel ของ fontTools และ Zig จาก PyPI แล้วตรวจ SHA-256 ที่ pin ไว้ก่อนใช้ ถ้าไม่มีเลย การติดตั้งจะทำต่อโดยไม่มีอีโมจิสี ดูสถานะได้ด้วย `line-linux doctor`
 
-ถ้าเปิดรูปหรือวิดีโอไม่ได้ หรือหน้าต่างดูรูปหรือหน้าต่างสายเรียกเข้าเป็นสีขาว ให้รัน `line-linux repair --graphics` แล้วเปิด LINE ใหม่
+ถ้าเปิดรูปหรือวิดีโอไม่ได้ หรือหน้าต่างดูรูปหรือหน้าต่างสายเรียกเข้าเป็นสีขาว ให้รัน `line-linux repair --graphics` แล้วเปิด LINE ใหม่ ถ้าใช้ LINE 26.7 ขึ้นไปแล้วรูปยังไม่เปิด ให้ปิด LINE แล้วรัน `line-linux repair --fonts` ด้วย เพราะ `dwrite.dll` ตัวเดียวกับอีโมจิสีเป็นตัวแก้ปัญหานี้
 
 ## Shadow Fix บน Wayland
 

@@ -81,6 +81,12 @@ line-linux repair --graphics
 
 This sets per-application Wine DLL overrides: LINE's photo and video viewer (`LineMediaPlayer.exe`) uses the C++ runtime LINE ships instead of Wine's, and the viewer and the incoming-call pop-up (`LineCall.exe`) run without Wine's `dcomp.dll`. Restart LINE afterwards.
 
+LINE 26.7 also needs the helper's `dwrite.dll` before it accepts its own viewer (see [Photo viewer on LINE 26.7](../README.md#photo-viewer-on-line-267)). If `line-linux doctor` shows `Color emoji: NOT INSTALLED`, that DLL is missing or out of date. Close LINE and run:
+
+```bash
+line-linux repair --fonts
+```
+
 ## LINE itself needs reinstall/update
 
 ```bash

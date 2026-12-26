@@ -179,7 +179,7 @@ if PATH="$TMP/bin:$PATH" install_line_seed_fonts 2>/dev/null; then fail 'Unverif
 source "$ROOT/lib/emoji.sh"
 ROOT_DIR="$TMP/root"
 mkdir -p "$ROOT_DIR/src"
-cp "$ROOT/src/dwrite-colorfix.c" "$ROOT/src/twemoji-outline-patch.py" "$ROOT_DIR/src/"
+cp "$ROOT/src/dwrite-colorfix.c" "$ROOT/src/image-mapping.c" "$ROOT/src/twemoji-outline-patch.py" "$ROOT_DIR/src/"
 sys32="$PREFIX/drive_c/windows/system32"
 fonts="$PREFIX/drive_c/windows/Fonts"
 mkdir -p "$sys32" "$RUNNERS_HOME/$RUNNER_NAME/lib/wine/x86_64-windows" "$RUNNERS_HOME/wine-next/lib/wine/x86_64-windows"
@@ -243,6 +243,12 @@ emoji_run font,shim
 cmp -s "$TMP/shim.dll" "$sys32/dwrite.dll"
 emoji_status
 
+# So does a change to the second source.
+printf '// changed\n' >> "$ROOT_DIR/src/image-mapping.c"
+if emoji_status; then fail 'Shim with an old image-mapping.c reported as current'; fi
+emoji_run font,shim
+emoji_status
+
 # After a runner change dwrite_real.dll comes from the new runner even when
 # nothing can be built, and doctor reports emoji as missing until they are rebuilt.
 (
@@ -262,6 +268,39 @@ printf '// changed again\n' >> "$ROOT_DIR/src/dwrite-colorfix.c"
   emoji_run font,shim
 )
 if emoji_status; then fail 'Emoji reported as installed without registry entries'; fi
+
+# The cached DLL follows the content of the sources, not their dates: an archive
+# can hold new sources with old dates. The path has an & because bash can expand it.
+(
+  mkdir -p "$TMP/a & b"
+  cp -R "$ROOT_DIR/src" "$TMP/a & b/"
+  ROOT_DIR="$TMP/a & b"
+  # shellcheck disable=SC2329 # called by build_dwrite_shim
+  windows_cc() {
+    while [[ $1 != -o ]]; do shift; done
+    printf 'build\n' >> "$TMP/builds"
+    cat "${@:3}" > "$2"
+  }
+  built_from_sources() { cmp -s "$(build_dwrite_shim)" <(cat "$ROOT_DIR/src/dwrite-colorfix.c" "$ROOT_DIR/src/image-mapping.c"); }
+  printf 'old build' > "$CACHE_HOME/dwrite-colorfix.dll"
+  built_from_sources || fail 'The shim was not built from both sources'
+  built_from_sources
+  [[ $(wc -l < "$TMP/builds") == 1 ]] || fail 'An unchanged shim was built again'
+  printf '// new\n' >> "$ROOT_DIR/src/image-mapping.c"
+  touch -d '2001-01-01' "$ROOT_DIR"/src/*
+  built_from_sources || fail 'A cached shim was used for changed sources with old dates'
+  [[ $(find "$CACHE_HOME" -name 'dwrite-*.dll' | wc -l) == 1 ]] || fail 'Old shim builds were left in the cache'
+  mkdir "$TMP/relative-cache" "$TMP/full-cache"
+  (cd "$TMP" && CACHE_HOME=relative-cache built_from_sources) || fail 'The shim was not built in a relative cache'
+  (
+    # shellcheck disable=SC2329 # called by build_dwrite_shim
+    mv() { return 1; }
+    ! CACHE_HOME="$TMP/full-cache" build_dwrite_shim >/dev/null 2>&1
+  ) || fail 'A shim that never reached the cache was reported as built'
+  rm "$ROOT_DIR/src/image-mapping.c"
+  if build_dwrite_shim >/dev/null 2>&1; then fail 'The shim was built without one of its sources'; fi
+  if emoji_stamp_path >/dev/null 2>&1; then fail 'A stamp was made without one of the sources'; fi
+)
 
 # Downloads that do not match their pinned hash are not used.
 printf 'stale\n' > "$CACHE_HOME/Twemoji.Mozilla-$TWEMOJI_VERSION.ttf"

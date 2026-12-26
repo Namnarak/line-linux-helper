@@ -214,6 +214,10 @@ LINE draws emoji with the Windows font Segoe UI Emoji. Wine 11.23 and LINE's Qt 
 
 The font comes from Mozilla's GitHub release and is checked against a pinned SHA-256. Building needs python3 with fontTools and a MinGW-w64 or Zig compiler. When they are missing and `uv` is installed, the helper downloads fontTools and Zig wheels from PyPI and checks them against pinned SHA-256 hashes. Without either, install continues without color emoji. `line-linux doctor` shows whether they are installed.
 
+### Photo viewer on LINE 26.7
+
+LINE 26.7 checks that its photo viewer, call window and updater run from the expected program file before it talks to them. The check uses a Windows query that Wine 11.23 does not have ([Wine bug 61040](https://bugs.winehq.org/show_bug.cgi?id=61040)), so LINE hangs up on its own viewer and photos never open. The `dwrite.dll` above also answers that query inside `LINE.exe`, from `src/image-mapping.c`: it compares the file LINE asks about with the file now at the running program's path, and refuses it when they differ. That is weaker than on Windows, which compares the program as it was loaded: a program file replaced while it runs would pass here. If color emoji are not installed, this fix is not either.
+
 Repeated `repair` runs are incremental: unchanged Wine DLLs and an already-installed CJK profile are skipped.
 
 No font files are stored in this repository. Host fonts come from the Linux distribution, CJK fallback from the distribution or Winetricks, LINE Seed Sans TH from LINE and Twemoji Mozilla from Mozilla. Run `line-linux repair --fonts` after changing the Wine runner, after installing host fonts, or if text becomes thin, jagged, or has poor Thai fallback.
@@ -256,7 +260,7 @@ More details: [docs/troubleshooting.md](docs/troubleshooting.md)
 
 ## Development
 
-The repository intentionally rejects bundled Windows/LINE binaries in CI. CI also compiles `src/dwrite-colorfix.c` and `tests/dwrite-colorfix-test.c` with MinGW-w64. The test program checks the emoji wrapper in a real LINE prefix, and its header has the commands.
+The repository intentionally rejects bundled Windows/LINE binaries in CI. CI also compiles the `dwrite.dll` sources and their two test programs (`tests/dwrite-colorfix-test.c`, `tests/image-mapping-test.c`) with MinGW-w64. The test programs check the DLL in a real LINE prefix, and their headers have the commands.
 
 Run local checks:
 
