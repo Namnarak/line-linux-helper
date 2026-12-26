@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0 — 2026-12-26
 
 - Open photos and videos again. LINE's viewer (`LineMediaPlayer.exe`) now uses the C++ runtime LINE ships, because Wine's lacks `__std_smf_cyl_bessel_i` (Wine bug 56999), and runs without Wine's `dcomp.dll`, which left its window white. The incoming-call pop-up (`LineCall.exe`) also runs without `dcomp.dll`.
 - Open photos and videos on LINE 26.7. LINE now checks its viewer, call window and updater with a query Wine lacks (Wine bug 61040), and hung up on all of them. The helper's `dwrite.dll` answers it.
@@ -11,6 +11,8 @@
 - `repair --fonts` and `update` keep the UI scale chosen with `line-linux scale`.
 - Draw color emoji. The helper downloads Twemoji Mozilla from Mozilla's release with a pinned SHA-256, outlines its glyphs with fontTools and builds a small `dwrite.dll` wrapper from source for LINE's processes, because Wine's DirectWrite rejects the order in which LINE's Qt reads color layers. This replaces `assets/fonts/NotoEmoji-Regular.ttf`, which was base64 text rather than a font, and removes that file from existing prefixes. `repair --fonts` now signs the new DLL, and `update` installs emoji before signing.
 - Install the desktop launcher after LINE, so it uses LINE's icon.
+- Fail signature verification when a critical Wine DLL is missing or unsigned, checking against the helper's own certificate, and name the file.
+- Skip the optional `mesa-utils` package when no privilege tool is available, instead of aborting the install.
 
 ## 0.4.0 — 2026-12-09
 
