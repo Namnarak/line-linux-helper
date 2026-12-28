@@ -3,6 +3,7 @@
 prepare_graphics_env() {
   validate_runtime_config
   [[ -n ${DISPLAY:-} ]] || die "No X11/XWayland DISPLAY is available. Run LINE from a graphical desktop session."
+  ensure_xauthority
   # This stable profile uses XWayland; it does not enable native Wine Wayland.
   export XDG_SESSION_TYPE=x11
   unset WAYLAND_DISPLAY || true
