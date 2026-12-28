@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.7.2 — 2026-12-28
 
 - Fix special-character boxes in LINE names and messages: build `LineFallback.ttf` from DejaVu Sans plus Noto Javanese, Tibetan and other decorative script fonts, and map `Segoe UI Symbol`, `Segoe UI Historic`, `Javanese Text` and `Microsoft Himalaya` to it.
 - Merge newer emoji glyphs from Noto Emoji into the Twemoji font so Unicode 15+ emoji such as 🩷 🩵 🩶 🪿 🫎 render; old emoji keep their COLRv0 color layers.
