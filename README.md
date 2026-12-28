@@ -74,7 +74,7 @@ cd line-linux-helper
 
 ### Nix / NixOS
 
-The flake packages the helper with Wine Staging, the prebuilt Windows shims, portal file dialog helper, shadow helper, Twemoji and fonts, and Mesa/libglvnd for non-NixOS hosts:
+The flake packages the helper with Wine Staging, the prebuilt Windows shims, portal file dialog helper, shadow helper, Twemoji and fonts, and Mesa/libglvnd for non-NixOS hosts. Its Wine build also carries the KWin multi-monitor patch so maximizing LINE on a secondary monitor keeps it on that monitor:
 
 ```bash
 nix profile install github:Namnarak/line-linux-helper
@@ -131,12 +131,14 @@ Alpine/musl and non-x86_64 systems are not currently claimed as supported. Nix a
 The project intentionally pins the Wine runner instead of blindly tracking latest:
 
 ```text
-Runtime: Wine Staging 11.23 (Kron4ek amd64-wow64 build)
+Runtime: Wine Staging 11.23 (Kron4ek amd64-wow64 build; Nix build adds the KWin multi-monitor fix)
 Display: X11 / XWayland
 Graphics: WineD3D / OpenGL
 SHA256: fc14d129e6c8944b2f0bfe92740ca114ddfd4c6c4b513703fb7eff6b050fcfc8
 LINE source: https://desktop.line-scdn.net/win/new/LineInst.exe
 ```
+
+The Nix package applies the Wine patches in `patches/` (LGPL-2.1-or-later): `wine-11.23-ptmaxposition.patch` and `wine-11.23-kwin-drag.patch` are adapted from `edemir206/wine-kwin-multimonitor-fix` (with Wine 11.23 rebases, including allowing `_NET_WM_MOVERESIZE` to restore a maximized window), and `wine-11.23-window-placement.patch` fixes Wine 11.23's multi-monitor `SetWindowPlacement` conversion. The non-Nix installer's pinned Kron4ek runner does not include these patches yet, so secondary-monitor maximize/restore, dragging out of maximize and KWin drag edge cases can still occur there.
 
 LINE itself is **not pinned or hosted by this repository**. `LineInst.exe` is a small official bootstrapper, so LINE's own infrastructure decides which current LINE build is installed.
 

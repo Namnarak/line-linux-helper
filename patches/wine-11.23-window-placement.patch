@@ -1,0 +1,40 @@
+diff -ruN a/dlls/win32u/window.c b/dlls/win32u/window.c
+--- a/dlls/win32u/window.c	2026-12-29 01:14:17.329164615 +0700
++++ b/dlls/win32u/window.c	2026-12-29 01:14:17.362643604 +0700
+@@ -3054,7 +3054,7 @@
+     if (style & WS_CHILD || ex_style & WS_EX_TOOLWINDOW)
+         return;
+ 
+-    mon_info = monitor_info_from_rect( wp->rcNormalPosition, get_thread_dpi() );
++    mon_info = monitor_info_from_window( hwnd, MONITOR_DEFAULTTONEAREST );
+ 
+     if (!empty_point( wp->ptMinPosition ))
+     {
+@@ -3273,7 +3273,7 @@
+     DWORD style;
+ 
+     if (flags & PLACE_MIN) make_point_onscreen( &wp.ptMinPosition );
+-    if (flags & PLACE_MAX) make_point_onscreen( &wp.ptMaxPosition );
++    if ((flags & PLACE_MAX) && !empty_point( wp.ptMaxPosition )) make_point_onscreen( &wp.ptMaxPosition );
+     if (flags & PLACE_RECT) make_rect_onscreen( &wp.rcNormalPosition );
+ 
+     TRACE( "%p: setting min %d,%d max %d,%d normal %s flags %x adjusted to min %d,%d max %d,%d normal %s\n",
+@@ -3289,7 +3289,8 @@
+     if (flags & PLACE_MIN) win->min_pos = point_thread_to_win_dpi( hwnd, wp.ptMinPosition );
+     if (flags & PLACE_MAX)
+     {
+-        win->max_pos = point_thread_to_win_dpi( hwnd, wp.ptMaxPosition );
++        if (empty_point( wp.ptMaxPosition )) win->max_pos.x = win->max_pos.y = -1;
++        else win->max_pos = point_thread_to_win_dpi( hwnd, wp.ptMaxPosition );
+         update_maximized_pos( win );
+     }
+     if (flags & PLACE_RECT) win->normal_rect = rect_thread_to_win_dpi( hwnd, wp.rcNormalPosition );
+@@ -3308,7 +3309,7 @@
+     }
+     else if (style & WS_MAXIMIZE)
+     {
+-        if (flags & PLACE_MAX)
++        if ((flags & PLACE_MAX) && !empty_point( wp.ptMaxPosition ))
+             NtUserSetWindowPos( hwnd, 0, wp.ptMaxPosition.x, wp.ptMaxPosition.y, 0, 0,
+                                 SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE );
+     }

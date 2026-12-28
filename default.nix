@@ -57,6 +57,22 @@ let
 
   src = lib.cleanSource ./.;
 
+  # KWin/Wine multi-monitor fixes:
+  # - ptmaxposition: Wine computes ptMaxPosition relative to the primary monitor
+  #   (backport of edemir206/wine-kwin-multimonitor-fix patch 0001).
+  # - window-placement: Wine 11.23 converts SetWindowPlacement work-area
+  #   coordinates using the wrong monitor and turns the unset (-1,-1) maximized
+  #   position into (0,0), moving LINE to the primary monitor after maximizing.
+  # - kwin-drag: rebased patches 0002-0004 from the same project, for KWin
+  #   dropping configure/state requests and interactive move/resize edge cases.
+  winePatched = wineWow64Packages.stagingFull.overrideAttrs (old: {
+    patches = (old.patches or [ ]) ++ [
+      ./patches/wine-11.23-ptmaxposition.patch
+      ./patches/wine-11.23-window-placement.patch
+      ./patches/wine-11.23-kwin-drag.patch
+    ];
+  });
+
   # Same Windows shims the helper builds at runtime, built once in Nix.
   dwriteShim = runCommand "line-linux-helper-dwrite-shim" { nativeBuildInputs = [ mingwCc ]; } ''
     mkdir -p "$out"
@@ -155,7 +171,7 @@ let
   );
 
   runtimeDeps = [
-    wineWow64Packages.stagingFull
+    winePatched
     winetricks
     cabextract
     unzip
@@ -186,7 +202,7 @@ let
     name = "line-linux";
     text = ''
       export PATH="${lib.makeBinPath runtimeDeps}:$PATH"
-      export LINE_HELPER_RUNNER_DIR="${wineWow64Packages.stagingFull}"
+      export LINE_HELPER_RUNNER_DIR="${winePatched}"
       export LINE_HELPER_NO_PACKAGES=1
       export LINE_FONTCONFIG_FILE="${lineFontConfig}"
       export FONTCONFIG_FILE="${lineFontConfig}"

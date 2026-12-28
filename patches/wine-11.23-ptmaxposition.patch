@@ -1,0 +1,33 @@
+win32u: Offset ptMaxPosition to the window's monitor.
+
+Applications return ptMaxPosition from WM_GETMINMAXINFO relative to the primary
+monitor, and Windows offsets it to the monitor the window is on. Without this, a
+borderless window maximized on a secondary monitor ends up on the primary one.
+
+---
+--- a/dlls/win32u/window.c
++++ b/dlls/win32u/window.c
+@@ -4393,6 +4393,23 @@
+             minmax.ptMaxPosition.x = rc_max.left - xinc;
+             minmax.ptMaxPosition.y = rc_max.top - yinc;
+         }
++        else if (!(style & WS_CHILD))
++        {
++            /* ptMaxPosition is relative to the primary monitor; Windows offsets it to the monitor
++             * the window is on. Skip it if the position is already on that monitor. */
++            MONITORINFO info = monitor_info_from_window( hwnd, MONITOR_DEFAULTTONEAREST );
++            POINT center;
++
++            center.x = minmax.ptMaxPosition.x + minmax.ptMaxSize.x / 2;
++            center.y = minmax.ptMaxPosition.y + minmax.ptMaxSize.y / 2;
++            if (!(info.dwFlags & MONITORINFOF_PRIMARY) &&
++                (center.x < info.rcMonitor.left || center.x >= info.rcMonitor.right ||
++                 center.y < info.rcMonitor.top || center.y >= info.rcMonitor.bottom))
++            {
++                minmax.ptMaxPosition.x += info.rcMonitor.left;
++                minmax.ptMaxPosition.y += info.rcMonitor.top;
++            }
++        }
+     }
+ 
+     TRACE( "%d %d / %d %d / %d %d / %d %d\n",

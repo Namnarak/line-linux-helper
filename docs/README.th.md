@@ -48,7 +48,7 @@ line-linux update
 
 ### ติดตั้งผ่าน Nix / NixOS
 
-flake มี Wine Staging, Windows shims, portal file dialog helper, shadow helper, Twemoji, ฟอนต์ และ Mesa/libglvnd สำหรับเครื่องที่ไม่ใช่ NixOS ให้พร้อม:
+flake มี Wine Staging, Windows shims, portal file dialog helper, shadow helper, Twemoji, ฟอนต์ และ Mesa/libglvnd สำหรับเครื่องที่ไม่ใช่ NixOS ให้พร้อม และ Wine ที่ build จาก flake มีแพตช์ KWin multi-monitor ติดมาด้วย ทำให้ maximize LINE บนจอ secondary แล้วหน้าต่างไม่เด้งไปจอหลัก:
 
 ```bash
 nix profile install github:Namnarak/line-linux-helper
@@ -66,6 +66,8 @@ nix run github:Namnarak/line-linux-helper -- --version
 ## Runtime และ Graphics
 
 เวอร์ชันนี้ใช้ Wine Staging 11.23 แบบ amd64-wow64 และโปรไฟล์ X11/XWayland + WineD3D/OpenGL เป็นค่าเริ่มต้น ส่วน native Wine Wayland เปิดใช้แบบทดลองได้ด้วย `line-linux launch --wayland` (จะล้าง `DISPLAY`, ส่ง `WAYLAND_DISPLAY` ให้ Wine และข้าม X11 shadow helper) และยังไม่เปิด DXVK
+
+แพ็กเกจ Nix ใช้แพตช์ Wine ใน `patches/` (LGPL-2.1-or-later) เพื่อแก้การ maximize/restore บนจอ secondary และปัญหา drag กับ KWin: `wine-11.23-ptmaxposition.patch` + `wine-11.23-kwin-drag.patch` (ดัดแปลงจาก `edemir206/wine-kwin-multimonitor-fix` รวมถึงการลากหน้าต่างที่ maximize ออกมา) และ `wine-11.23-window-placement.patch` (แก้การแปลงพิกัด multi-monitor ของ `SetWindowPlacement` ใน Wine 11.23) ส่วนตัวติดตั้งแบบไม่ใช้ Nix ยังใช้ Kron4ek runner ที่ยังไม่มีแพตช์เหล่านี้
 
 หากมี nixGL wrapper (`nixglhost`, `nixGL*`) ใน PATH บนเครื่องที่ไม่ใช่ NixOS ตัว launcher จะรัน Wine ผ่าน wrapper นั้นเพื่อใช้ OpenGL ของ driver ที่เหมาะสม ถ้าต้องการปิดให้ใช้ `line-linux launch --no-nixgl` ส่วนแพ็กเกจ Nix จะใช้ Mesa/libglvnd ที่ build มาจาก Nix บนเครื่องที่ไม่ใช่ NixOS และใช้ `/run/opengl-driver` บน NixOS
 
