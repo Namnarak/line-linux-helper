@@ -439,6 +439,11 @@ STUB
   grep -Fq 'DC1C5A9C-E88A-4DDE-A5A1-60F82A20AEF7' "$TMP/native-import.reg"
   grep -Fq 'C0B4E2F3-BA21-4773-8DBA-335EC946EB8B' "$TMP/native-import.reg"
   native_status
+  # A second run refreshes registry entries without overwriting a signed DLL.
+  printf ' signed' >> "$PREFIX/drive_c/windows/system32/line_filedlg.dll"
+  install_native_integration
+  [[ "$(cat "$PREFIX/drive_c/windows/system32/line_filedlg.dll")" == 'filedlg-shim LINE_FILE_DIALOG_BIN signed' ]]
+  native_status
 )
 
 echo 'Logic tests passed.'
