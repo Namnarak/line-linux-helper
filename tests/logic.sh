@@ -46,7 +46,7 @@ fail() { echo "$*" >&2; exit 1; }
 # XAUTHORITY recovery: keep a readable value, else ask the user manager, then
 # XDG_RUNTIME_DIR/xauth_*, then ~/.Xauthority. Without DISPLAY, change nothing.
 (
-  export DISPLAY=:0 HOME="$TMP/xauth-home" XDG_RUNTIME_DIR="$TMP/xauth-run"
+  DISPLAY=:0 HOME="$TMP/xauth-home" XDG_RUNTIME_DIR="$TMP/xauth-run"
   mkdir -p "$HOME" "$XDG_RUNTIME_DIR"
   printf 'cookie\n' > "$TMP/xauth-current"
   printf 'cookie\n' > "$XDG_RUNTIME_DIR/xauth_runtime"
@@ -371,8 +371,8 @@ done
 
 # The file dialog bridge passes the portal's selection back as a Windows path.
 (
-  export HOME="$TMP/fd-home" LINE_PORTAL_FILE_DIALOG="$TMP/fd-portal" FD_SELECTED="$TMP/fd-home/Downloads/chosen file.txt"
-  mkdir -p "$HOME/Downloads" "$TMP/fd-bin"
+  fd_home="$TMP/fd-home"
+  mkdir -p "$fd_home/Downloads" "$TMP/fd-bin"
   cat > "$TMP/fd-bin/winepath" <<'STUB'
 #!/usr/bin/env bash
 if [[ $1 == -u ]]; then printf '%s\n' "$2"; else printf 'Z:%s\n' "$2"; fi
@@ -382,8 +382,10 @@ STUB
 printf '%s\n' "$FD_SELECTED"
 STUB
   chmod +x "$TMP/fd-bin/winepath" "$TMP/fd-portal"
-  PATH="$TMP/fd-bin:$PATH" "$ROOT/bin/line-file-dialog.sh" open "$TMP/fd-out" "Open" "" "" "" ""
-  [[ "$(cat "$TMP/fd-out")" == "Z:$FD_SELECTED" ]]
+  HOME="$fd_home" PATH="$TMP/fd-bin:$PATH" LINE_PORTAL_FILE_DIALOG="$TMP/fd-portal" \
+    FD_SELECTED="$fd_home/Downloads/chosen file.txt" \
+    "$ROOT/bin/line-file-dialog.sh" open "$TMP/fd-out" "Open" "" "" "" ""
+  [[ "$(cat "$TMP/fd-out")" == "Z:$fd_home/Downloads/chosen file.txt" ]]
 )
 
 # The host IME is detected when the desktop session did not export XMODIFIERS.
