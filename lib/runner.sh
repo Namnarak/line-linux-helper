@@ -89,8 +89,21 @@ backup_prefix_for_migration() {
 ensure_runner() {
   local runner_dir="$RUNNERS_HOME/$RUNNER_NAME"
   local archive="$CACHE_HOME/$RUNNER_NAME.tar.xz"
-  RUNNER_BIN="$runner_dir/bin"
 
+  if [[ -n ${LINE_HELPER_RUNNER_DIR:-} ]]; then
+    if [[ ! -x $LINE_HELPER_RUNNER_DIR/bin/wine || ! -x $LINE_HELPER_RUNNER_DIR/bin/wineserver || ! -x $LINE_HELPER_RUNNER_DIR/bin/wineboot ]]; then
+      die "LINE_HELPER_RUNNER_DIR is not a valid Wine runner: $LINE_HELPER_RUNNER_DIR"
+    fi
+    run mkdir -p "$RUNNERS_HOME"
+    run rm -rf "$runner_dir"
+    run ln -s "$LINE_HELPER_RUNNER_DIR" "$runner_dir"
+    RUNNER_BIN="$runner_dir/bin"
+    info "Using packaged Wine runner: $LINE_HELPER_RUNNER_DIR"
+    [[ ${DRY_RUN:-0} == 1 ]] || check_runner_dependencies || die "Wine runtime dependencies are incomplete"
+    return 0
+  fi
+
+  RUNNER_BIN="$runner_dir/bin"
   if [[ -x "$RUNNER_BIN/wine" && -x "$RUNNER_BIN/wineserver" && -x "$RUNNER_BIN/wineboot" ]]; then
     info "Wine Staging runner already installed: $runner_dir"
     check_runner_dependencies || die "Wine runtime dependencies are incomplete"

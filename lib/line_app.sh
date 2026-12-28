@@ -23,13 +23,20 @@ detect_host_ime() {
 
 prepare_graphics_env() {
   validate_runtime_config
+  detect_host_ime
+  configure_gl_wrapper
+  export WINE_D3D_CONFIG="renderer=$WINED3D_RENDERER"
+  if [[ $DISPLAY_BACKEND == wayland ]]; then
+    [[ -n ${WAYLAND_DISPLAY:-} ]] || die "No Wayland display is available. Run LINE from a Wayland session."
+    unset DISPLAY || true
+    export XDG_SESSION_TYPE=wayland
+    return 0
+  fi
   [[ -n ${DISPLAY:-} ]] || die "No X11/XWayland DISPLAY is available. Run LINE from a graphical desktop session."
   ensure_xauthority
-  detect_host_ime
-  # This stable profile uses XWayland; it does not enable native Wine Wayland.
+  # This stable profile uses XWayland; use --wayland for native Wine Wayland.
   export XDG_SESSION_TYPE=x11
   unset WAYLAND_DISPLAY || true
-  export WINE_D3D_CONFIG="renderer=$WINED3D_RENDERER"
 }
 
 download_line_installer() {
@@ -81,7 +88,8 @@ install_line() {
 
   log "Starting the official LINE installer"
   info "LINE itself is installed/downloaded by LINE's own bootstrapper; this project does not bundle it."
-  run env WINEPREFIX="$PREFIX" WINEARCH=win64 WINEDEBUG=-all WINE_D3D_CONFIG="$WINE_D3D_CONFIG" "$RUNNER_BIN/wine" 'C:\LineInst.exe'
+  local -a install_cmd=("${GL_WRAPPER[@]}" "$RUNNER_BIN/wine" 'C:\LineInst.exe')
+  run env WINEPREFIX="$PREFIX" WINEARCH=win64 WINEDEBUG=-all WINE_D3D_CONFIG="$WINE_D3D_CONFIG" "${GL_ENV[@]}" "${install_cmd[@]}"
 
   if [[ ${DRY_RUN:-0} == 1 ]]; then return 0; fi
 
@@ -101,7 +109,23 @@ launch_line() {
   [[ -f "$PREFIX/system.reg" ]] || die "LINE prefix is missing. Run: line-linux install"
 
   if prefix_line_is_running; then
-    info "LINE is already running in this Wine prefix"
+    info "LINE is already running in this Wine prefix; restoring its window"
+    local existing=''
+    existing=$(find_line_exe)
+    [[ -n $existing ]] || existing=$(find_line_launcher)
+    if [[ -n $existing && ( -n ${DISPLAY:-} || ( $DISPLAY_BACKEND == wayland && -n ${WAYLAND_DISPLAY:-} ) ) ]]; then
+      wine_env
+      prepare_graphics_env
+      local relative_existing win_existing=''
+      case "$existing" in
+        "$PREFIX"/drive_c/*) relative_existing=${existing#"$PREFIX"/drive_c/} ;;
+      esac
+      if [[ -n $relative_existing ]]; then
+        win_existing="C:\\${relative_existing//\//\\}"
+        timeout 10s env WINEPREFIX="$PREFIX" WINEARCH=win64 WINEDEBUG=-all WINE_D3D_CONFIG="$WINE_D3D_CONFIG" \
+          "${GL_ENV[@]}" "${GL_WRAPPER[@]}" "$RUNNER_BIN/wine" "$win_existing" >/dev/null 2>&1 || true
+      fi
+    fi
     return 0
   fi
 
@@ -126,10 +150,9 @@ launch_line() {
   command -v systemd-run >/dev/null 2>&1 || die "systemd-run is required to keep Wine child processes alive after the desktop launcher exits"
 
   local -a service_env=(
-    -u WAYLAND_DISPLAY
     "PATH=$RUNNER_BIN:${PATH:-/usr/local/bin:/usr/bin:/bin}"
-    "DISPLAY=$DISPLAY"
-    "XDG_SESSION_TYPE=x11"
+    "DISPLAY=${DISPLAY:-}"
+    "XDG_SESSION_TYPE=${XDG_SESSION_TYPE:-x11}"
     "WINEPREFIX=$PREFIX"
     "WINEARCH=win64"
     "WINE=$RUNNER_BIN/wine"
@@ -153,10 +176,26 @@ launch_line() {
   [[ -n ${XDG_CURRENT_DESKTOP:-} ]] && service_env+=("XDG_CURRENT_DESKTOP=$XDG_CURRENT_DESKTOP")
   [[ -n ${XDG_RUNTIME_DIR:-} ]] && service_env+=("XDG_RUNTIME_DIR=$XDG_RUNTIME_DIR")
   [[ -n ${DBUS_SESSION_BUS_ADDRESS:-} ]] && service_env+=("DBUS_SESSION_BUS_ADDRESS=$DBUS_SESSION_BUS_ADDRESS")
+  if [[ $DISPLAY_BACKEND == wayland ]]; then
+    service_env+=("WAYLAND_DISPLAY=${WAYLAND_DISPLAY:-}")
+  else
+    service_env=(-u WAYLAND_DISPLAY "${service_env[@]}")
+  fi
 
+  local -a launch_cmd=("${GL_WRAPPER[@]}" "$RUNNER_BIN/wine" "$win_launcher")
   log "Starting LINE in detached user service ($unit_name)"
   systemd-run --user --quiet --unit="$unit_name" --collect \
     --property=Type=exec --property=KillMode=process --property=TimeoutStopSec=5s \
-    /usr/bin/env "${service_env[@]}" "$RUNNER_BIN/wine" "$win_launcher"
+    /usr/bin/env "${service_env[@]}" "${GL_ENV[@]}" "${launch_cmd[@]}"
   log "LINE launch request submitted"
+}
+
+winecfg_line() {
+  RUNNER_BIN="$RUNNERS_HOME/$RUNNER_NAME/bin"
+  [[ -x "$RUNNER_BIN/wine" ]] || die "Wine runner is missing. Run: line-linux repair"
+  [[ -d "$PREFIX" ]] || die "LINE prefix is missing. Run: line-linux install"
+  wine_env
+  prepare_graphics_env
+  local -a winecfg_cmd=("${GL_WRAPPER[@]}" "$RUNNER_BIN/wine" winecfg)
+  exec env "${GL_ENV[@]}" "${winecfg_cmd[@]}"
 }

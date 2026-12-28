@@ -1,4 +1,59 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2034
+
+# Set by configure_gl_wrapper. Host desktops with working Mesa keep these empty.
+GL_WRAPPER=()
+GL_ENV=()
+
+# On non-NixOS desktops, use a nixGL-style wrapper when one is installed, or the
+# Nix-packaged Mesa/libglvnd fallback supplied by the flake. Native NixOS and
+# /run/opengl-driver hosts already have the right GL stack.
+configure_gl_wrapper() {
+  GL_WRAPPER=()
+  GL_ENV=()
+  if [[ ${LINE_HELPER_NO_NIXGL:-0} == 1 || -e /etc/NIXOS || -d /run/opengl-driver/lib/dri ]]; then
+    return 0
+  fi
+
+  local candidate wrapper=''
+  if [[ -n ${LINE_HELPER_GL_WRAPPER:-} ]] && command -v "$LINE_HELPER_GL_WRAPPER" >/dev/null 2>&1; then
+    wrapper=$LINE_HELPER_GL_WRAPPER
+  else
+    for candidate in nixglhost nixGL nixGLNvidia nixGLMesa nixGLIntel; do
+      if command -v "$candidate" >/dev/null 2>&1; then
+        wrapper=$candidate
+        break
+      fi
+    done
+  fi
+  if [[ -n $wrapper ]]; then
+    GL_WRAPPER=("$wrapper")
+    return 0
+  fi
+
+  [[ -n ${LINE_HELPER_NIX_MESA:-} && -d ${LINE_HELPER_NIX_MESA}/lib/dri ]] || return 0
+  local mesa=$LINE_HELPER_NIX_MESA libglvnd=${LINE_HELPER_NIX_LIBGLVND:-}
+  GL_ENV=(
+    "LIBGL_DRIVERS_PATH=$mesa/lib/dri"
+    "GBM_BACKENDS_PATH=$mesa/lib/gbm"
+    "LIBVA_DRIVERS_PATH=$mesa/lib/dri"
+  )
+  if [[ -f "$mesa/share/glvnd/egl_vendor.d/50_mesa.json" ]]; then
+    GL_ENV+=("__EGL_VENDOR_LIBRARY_FILENAMES=$mesa/share/glvnd/egl_vendor.d/50_mesa.json")
+  fi
+  if [[ -n $libglvnd && -d "$libglvnd/lib" ]]; then
+    GL_ENV+=("LD_LIBRARY_PATH=$mesa/lib:$libglvnd/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}")
+  fi
+  local vk_icds='' icd
+  for icd in "$mesa"/share/vulkan/icd.d/*.json; do
+    if [[ -f $icd ]]; then
+      vk_icds="${vk_icds:+$vk_icds:}$icd"
+    fi
+  done
+  if [[ -n $vk_icds ]]; then
+    GL_ENV+=("VK_DRIVER_FILES=$vk_icds")
+  fi
+}
 
 # Per-application DLL overrides for LINE's helper processes under Wine 11.23.
 # Each row is APP|DLL|MODE, where an empty MODE disables the DLL.

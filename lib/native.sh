@@ -15,6 +15,10 @@ native_source_sum() {
 }
 
 build_explorer_shim() {
+  if [[ -n ${LINE_HELPER_EXPLORER_SHIM:-} && -r ${LINE_HELPER_EXPLORER_SHIM} ]]; then
+    printf '%s' "$LINE_HELPER_EXPLORER_SHIM"
+    return 0
+  fi
   local sum out tmp
   sum=$(native_source_sum src/explorer-xdg.c) || return 1
   out="$CACHE_HOME/explorer-shim-$sum.exe"
@@ -32,6 +36,10 @@ build_explorer_shim() {
 }
 
 build_file_dialog_shim() {
+  if [[ -n ${LINE_HELPER_FILE_DIALOG_SHIM:-} && -r ${LINE_HELPER_FILE_DIALOG_SHIM} ]]; then
+    printf '%s' "$LINE_HELPER_FILE_DIALOG_SHIM"
+    return 0
+  fi
   local sum out tmp
   sum=$(native_source_sum src/file-dialog.c) || return 1
   out="$CACHE_HOME/line_filedlg-$sum.dll"
@@ -49,6 +57,10 @@ build_file_dialog_shim() {
 }
 
 build_portal_file_dialog() {
+  if [[ -n ${LINE_HELPER_PORTAL_FILE_DIALOG:-} && -x ${LINE_HELPER_PORTAL_FILE_DIALOG} ]]; then
+    printf '%s' "$LINE_HELPER_PORTAL_FILE_DIALOG"
+    return 0
+  fi
   local sum out tmp
   local -a dbus_flags=()
   sum=$(native_source_sum "$NATIVE_PORTAL_SOURCE") || return 1

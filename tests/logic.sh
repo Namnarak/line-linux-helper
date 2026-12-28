@@ -201,6 +201,7 @@ grep -Fxq '"FontSmoothingGamma"=dword:00000578' <<<"$profile"
 grep -Fxq '"Segoe UI"="LINE Seed Sans TH"' <<<"$profile"
 grep -Fxq '"Leelawadee UI Semilight"="LINE Seed Sans TH"' <<<"$profile"
 grep -Fxq '"Arial"="Liberation Sans"' <<<"$profile"
+grep -Fxq '"InputStyle"="root"' <<<"$profile"
 if grep -q LogPixels <<<"$profile"; then fail 'Font profile resets the UI scale'; fi
 
 # The UI font comes from --ui-font, then the prefix's saved choice, then Noto.
@@ -444,6 +445,72 @@ STUB
   install_native_integration
   [[ "$(cat "$PREFIX/drive_c/windows/system32/line_filedlg.dll")" == 'filedlg-shim LINE_FILE_DIALOG_BIN signed' ]]
   native_status
+)
+
+# Native Wine Wayland mode clears DISPLAY and keeps WAYLAND_DISPLAY.
+(
+  DISPLAY=:0 WAYLAND_DISPLAY=wayland-test XDG_SESSION_TYPE=wayland DISPLAY_BACKEND=wayland
+  prepare_graphics_env
+  [[ "$XDG_SESSION_TYPE" == wayland && -z ${DISPLAY:-} && "$WAYLAND_DISPLAY" == wayland-test ]]
+)
+
+# GL wrapper detection and the Nix Mesa/libglvnd fallback.
+if [[ ! -e /etc/NIXOS && ! -d /run/opengl-driver/lib/dri ]]; then
+  (
+    mkdir -p "$TMP/gl-bin" "$TMP/nix-mesa/lib/dri" "$TMP/nix-mesa/lib/gbm" \
+      "$TMP/nix-mesa/share/glvnd/egl_vendor.d" "$TMP/nix-mesa/share/vulkan/icd.d" \
+      "$TMP/nix-libglvnd/lib"
+    printf '{}' > "$TMP/nix-mesa/share/glvnd/egl_vendor.d/50_mesa.json"
+    printf '{}' > "$TMP/nix-mesa/share/vulkan/icd.d/test.json"
+    cat > "$TMP/gl-bin/nixglhost" <<'STUB'
+#!/usr/bin/env bash
+exec "$@"
+STUB
+    chmod +x "$TMP/gl-bin/nixglhost"
+
+    LINE_HELPER_NO_NIXGL=1 configure_gl_wrapper
+    [[ ${#GL_WRAPPER[@]} == 0 && ${#GL_ENV[@]} == 0 ]]
+
+    PATH="$TMP/gl-bin:$PATH" configure_gl_wrapper
+    [[ ${GL_WRAPPER[0]:-} == nixglhost && ${#GL_ENV[@]} == 0 ]]
+
+    saved_path=$PATH
+    PATH="/nonexistent" LINE_HELPER_NIX_MESA="$TMP/nix-mesa" LINE_HELPER_NIX_LIBGLVND="$TMP/nix-libglvnd" configure_gl_wrapper
+    PATH=$saved_path
+    [[ ${#GL_WRAPPER[@]} == 0 && ${#GL_ENV[@]} == 6 ]]
+    printf '%s\n' "${GL_ENV[@]}" > "$TMP/gl-env"
+    grep -Fq "LIBGL_DRIVERS_PATH=$TMP/nix-mesa/lib/dri" "$TMP/gl-env"
+    grep -Fq "GBM_BACKENDS_PATH=$TMP/nix-mesa/lib/gbm" "$TMP/gl-env"
+    grep -Fq "__EGL_VENDOR_LIBRARY_FILENAMES=$TMP/nix-mesa/share/glvnd/egl_vendor.d/50_mesa.json" "$TMP/gl-env"
+    grep -Fq "LD_LIBRARY_PATH=$TMP/nix-mesa/lib:$TMP/nix-libglvnd/lib" "$TMP/gl-env"
+    grep -Fq "VK_DRIVER_FILES=$TMP/nix-mesa/share/vulkan/icd.d/test.json" "$TMP/gl-env"
+  )
+fi
+
+# Prebuilt Nix artifacts override runtime compilation.
+(
+  printf 'dwrite' > "$TMP/prebuilt-dwrite.dll"
+  printf 'explorer' > "$TMP/prebuilt-explorer.exe"
+  printf 'filedlg' > "$TMP/prebuilt-filedlg.dll"
+  printf 'font' > "$TMP/prebuilt-font.ttf"
+  printf '#!/usr/bin/env bash\n' > "$TMP/prebuilt-portal"
+  chmod +x "$TMP/prebuilt-portal"
+  APP_HOME="$TMP/prebuilt-app" CACHE_HOME="$TMP/prebuilt-cache" STATE_HOME="$TMP/prebuilt-state" PREFIX="$TMP/prebuilt-prefix" ROOT="$ROOT" \
+    LINE_HELPER_DWRITE_SHIM="$TMP/prebuilt-dwrite.dll" LINE_HELPER_EXPLORER_SHIM="$TMP/prebuilt-explorer.exe" \
+    LINE_HELPER_FILE_DIALOG_SHIM="$TMP/prebuilt-filedlg.dll" LINE_HELPER_PORTAL_FILE_DIALOG="$TMP/prebuilt-portal" \
+    LINE_HELPER_EMOJI_FONT="$TMP/prebuilt-font.ttf" bash -c '
+      set -euo pipefail
+      cd "$ROOT"
+      source config/manifest.sh
+      source lib/common.sh
+      source lib/emoji.sh
+      source lib/native.sh
+      [[ "$(build_dwrite_shim)" == "$LINE_HELPER_DWRITE_SHIM" ]]
+      [[ "$(prepare_emoji_font)" == "$LINE_HELPER_EMOJI_FONT" ]]
+      [[ "$(build_explorer_shim)" == "$LINE_HELPER_EXPLORER_SHIM" ]]
+      [[ "$(build_file_dialog_shim)" == "$LINE_HELPER_FILE_DIALOG_SHIM" ]]
+      [[ "$(build_portal_file_dialog)" == "$LINE_HELPER_PORTAL_FILE_DIALOG" ]]
+    '
 )
 
 echo 'Logic tests passed.'

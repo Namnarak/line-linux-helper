@@ -72,6 +72,23 @@ cd line-linux-helper
 ./install.sh
 ```
 
+### Nix / NixOS
+
+The flake packages the helper with Wine Staging, the prebuilt Windows shims, portal file dialog helper, shadow helper, Twemoji and fonts, and Mesa/libglvnd for non-NixOS hosts:
+
+```bash
+nix profile install github:Namnarak/line-linux-helper
+line-linux install
+```
+
+Or run without installing:
+
+```bash
+nix run github:Namnarak/line-linux-helper -- --version
+```
+
+For a declarative NixOS configuration, import `line-linux-helper.nixosModules.default` from the flake. The package uses the Nix-provided Wine runner and prebuilt artifacts at runtime, so the host package manager is not modified.
+
 After installation:
 
 ```bash
@@ -98,6 +115,7 @@ Automatic dependency installation currently targets these major families:
 | Debian/Ubuntu | Debian, Ubuntu, Linux Mint, Pop!_OS | Supported installer path |
 | Fedora | Fedora, Nobara | Supported installer path |
 | openSUSE | Tumbleweed, Leap | Supported installer path |
+| Nix / NixOS | x86_64-linux via flake / NixOS module | Supported flake package |
 | Other | Any x86_64 distro with the required dependencies | `--no-packages` / manual deps |
 
 Immutable/OSTree systems are detected and the helper intentionally does **not** mutate the host package database automatically. Install dependencies using the distro-supported method and run:
@@ -106,7 +124,7 @@ Immutable/OSTree systems are detected and the helper intentionally does **not** 
 ./install.sh --no-packages
 ```
 
-NixOS, Alpine/musl and non-x86_64 systems are not currently claimed as supported.
+Alpine/musl and non-x86_64 systems are not currently claimed as supported. Nix and NixOS are supported through the flake package.
 
 ## Current compatibility profile
 
@@ -126,7 +144,8 @@ LINE itself is **not pinned or hosted by this repository**. `LineInst.exe` is a 
 
 ```text
 line-linux install [--dry-run] [--no-packages] [--no-desktop] [--no-launch] [--prefix PATH]
-line-linux launch [--prefix PATH]
+line-linux launch [--wayland] [--no-nixgl] [--prefix PATH]
+line-linux winecfg [--prefix PATH]
 line-linux update [--prefix PATH]
 line-linux repair [--fonts|--graphics|--signatures|--native] [--no-packages] [--prefix PATH]
 line-linux doctor [--prefix PATH]
@@ -170,7 +189,7 @@ The default is:
 
 Close LINE before running an operation that migrates an existing prefix. The helper refuses to migrate while a LINE process is detected. It then creates a compressed and verified backup under `~/.cache/line-linux-helper/prefix-backup-*.tar.gz`. The backup is retained after migration. If `wineboot -u` fails, the helper attempts to restore the original prefix and stops the operation. Keep the backup until LINE has been tested successfully.
 
-The stable graphics profile uses XWayland + WineD3D/OpenGL. It does not enable native Wine Wayland or DXVK.
+The default graphics profile uses XWayland + WineD3D/OpenGL. Native Wine Wayland is available as an experimental option with `line-linux launch --wayland`; it clears `DISPLAY`, passes `WAYLAND_DISPLAY` to Wine and skips the X11 shadow helper. DXVK is not enabled.
 
 ### Shadow fix on Wayland
 
@@ -223,6 +242,12 @@ LINE 26.7 checks that its photo viewer, call window and updater run from the exp
 LINE marks each download as coming from the internet by writing `photo.jpg:Zone.Identifier`. On Windows that is a hidden NTFS stream. Linux file systems have none, so Wine 11.23 creates a second, visible file. The same `dwrite.dll` refuses that name inside `LINE.exe`, from `src/zone-identifier.c`, with the error Windows gives on a drive without streams. If color emoji are not installed, this fix is not either.
 
 Files from earlier downloads stay where they are. List them with `find ~/Downloads -name '*:Zone.Identifier'`, and add `-delete` to remove them.
+
+### Nix, Mesa and nixGL
+
+On non-NixOS desktops, when a nixGL wrapper (`nixglhost`, `nixGL`, `nixGLNvidia`, `nixGLMesa` or `nixGLIntel`) is available, the launcher runs Wine through it so Intel/AMD/NVIDIA OpenGL uses the wrapper's driver stack. Pass `line-linux launch --no-nixgl` to disable wrapper detection.
+
+The Nix package supplies Nix-built Mesa and libglvnd and points Wine at them when the host is not NixOS. On NixOS, the system `/run/opengl-driver` stack is used instead.
 
 ### Native file dialogs, host file manager and IME
 
@@ -278,6 +303,12 @@ If the file picker still shows Wine's Windows dialog, or `Open folder` does not 
 
 ```bash
 line-linux repair --native
+```
+
+For Wine configuration inside the LINE prefix:
+
+```bash
+line-linux winecfg
 ```
 
 More details: [docs/troubleshooting.md](docs/troubleshooting.md)

@@ -101,7 +101,7 @@ is_x86_64() {
 }
 
 validate_runtime_config() {
-  [[ "$DISPLAY_BACKEND" == xwayland ]] || die "Unsupported display backend: $DISPLAY_BACKEND (stable profile supports xwayland only)"
+  [[ "$DISPLAY_BACKEND" == xwayland || "$DISPLAY_BACKEND" == wayland ]] || die "Unsupported display backend: $DISPLAY_BACKEND (supported: xwayland, wayland)"
   [[ "$GRAPHICS_BACKEND" == wined3d ]] || die "Unsupported graphics backend: $GRAPHICS_BACKEND (stable profile supports wined3d only)"
   [[ "$WINED3D_RENDERER" == gl ]] || die "Unsupported WineD3D renderer: $WINED3D_RENDERER (stable profile uses gl)"
 }

@@ -265,7 +265,7 @@ font_profile_reg() {
   for name in 'Tahoma' 'Arial Unicode MS'; do printf '"%s"="%s"\n' "$name" "$3"; done
   for name in 'Arial' 'Microsoft Sans Serif'; do printf '"%s"="%s"\n' "$name" "$4"; done
   printf '%s\n' '' '[HKEY_CURRENT_USER\Software\Wine\X11 Driver]' \
-    '"ClientSideAntiAliasWithCore"="Y"' '"ClientSideAntiAliasWithRender"="Y"'
+    '"InputStyle"="root"' '"ClientSideAntiAliasWithCore"="Y"' '"ClientSideAntiAliasWithRender"="Y"'
 }
 
 apply_font_profile() {

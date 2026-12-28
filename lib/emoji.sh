@@ -56,6 +56,10 @@ windows_cc() {
 
 # Prints the path of Twemoji Mozilla with outlined base glyphs.
 prepare_emoji_font() {
+  if [[ -n ${LINE_HELPER_EMOJI_FONT:-} && -r ${LINE_HELPER_EMOJI_FONT} ]]; then
+    printf '%s' "$LINE_HELPER_EMOJI_FONT"
+    return 0
+  fi
   local src="$CACHE_HOME/Twemoji.Mozilla-$TWEMOJI_VERSION.ttf"
   local out="$CACHE_HOME/Twemoji.Mozilla-$TWEMOJI_VERSION-outlined.ttf"
   fetch_verified "Twemoji Mozilla $TWEMOJI_VERSION" "$TWEMOJI_URL" "$TWEMOJI_SHA256" "$src" || return 1
@@ -77,6 +81,10 @@ dwrite_shim_sum() {
 # sources, because file dates from an archive or checkout do not show which is newer.
 # -mcx16 allows the 16-byte atomic write in ntdll-hook.c.
 build_dwrite_shim() {
+  if [[ -n ${LINE_HELPER_DWRITE_SHIM:-} && -r ${LINE_HELPER_DWRITE_SHIM} ]]; then
+    printf '%s' "$LINE_HELPER_DWRITE_SHIM"
+    return 0
+  fi
   local out sum tmp source sources=()
   sum=$(dwrite_shim_sum) || return 1
   out="$CACHE_HOME/dwrite-shim-$sum.dll"

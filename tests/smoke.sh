@@ -24,6 +24,7 @@ grep -q 'HELPER_VERSION="0.6.1"' config/manifest.sh || { echo "Missing helper ve
 [[ ! -e assets/fonts ]] || { echo "Font files must not be stored in the repository" >&2; exit 1; }
 [[ -f src/line-shadow-fix.c ]] || { echo "Missing shadow-fix source" >&2; exit 1; }
 [[ -f src/explorer-xdg.c && -f src/file-dialog.c && -f src/portal-file-dialog.c ]] || { echo "Missing native desktop helper sources" >&2; exit 1; }
+[[ -f flake.nix && -f default.nix && -f flake.lock && -f assets/fonts.conf ]] || { echo "Missing Nix flake packaging" >&2; exit 1; }
 [[ -x bin/line-xdg-open.sh && -x bin/line-file-dialog.sh ]] || { echo "Missing native desktop helper scripts" >&2; exit 1; }
 [[ "$(head -n 1 src/line-shadow-fix.c)" == "#define _GNU_SOURCE" ]] || { echo "Shadow-fix source is not plain C" >&2; exit 1; }
 grep -Fq 'ROOT/assets' install.sh || { echo "Installer does not copy runtime assets" >&2; exit 1; }
@@ -44,6 +45,10 @@ grep -Fq 'install_native_integration' bin/line-linux || { echo "Native desktop i
 grep -Fq 'detect_host_ime' lib/line_app.sh || { echo "Launch path does not detect the host IME" >&2; exit 1; }
 grep -Fq 'LINE_FILE_DIALOG_BIN' lib/line_app.sh || { echo "Launch unit does not pass the native file dialog helper" >&2; exit 1; }
 grep -Fq 'native_status' lib/doctor.sh || { echo "Doctor does not report native integration status" >&2; exit 1; }
+grep -Fq 'configure_gl_wrapper' lib/line_app.sh || { echo "Launch path does not configure nixGL/Mesa fallback" >&2; exit 1; }
+grep -Fq 'LINE_HELPER_RUNNER_DIR' lib/runner.sh || { echo "Runner override for Nix packaging is missing" >&2; exit 1; }
+grep -Fq 'InputStyle' lib/fonts.sh || { echo "Font profile does not set Wine InputStyle=root" >&2; exit 1; }
+grep -Fq 'winecfg_line' bin/line-linux || { echo "Missing winecfg command" >&2; exit 1; }
 
 grep -Fq -- '--no-launch' bin/line-linux || { echo "Missing --no-launch option" >&2; exit 1; }
 # The desktop entry uses LINE's own icon, which exists only after install_line.
@@ -54,7 +59,7 @@ done
 grep -Fq 'line-linux quit' bin/line-linux || { echo "Missing scoped LINE quit command" >&2; exit 1; }
 grep -Fq 'wineserver' bin/line-linux || { echo "Missing Wine shutdown fallback" >&2; exit 1; }
 grep -Fq 'Actions=Quit;' lib/desktop.sh || { echo "Missing desktop Quit action" >&2; exit 1; }
-grep -Fq "Exec=\$BIN_HOME/line-linux quit" lib/desktop.sh || { echo "Desktop Quit action does not use helper" >&2; exit 1; }
+grep -Fq "Exec=\$helper_bin quit" lib/desktop.sh || { echo "Desktop Quit action does not use helper" >&2; exit 1; }
 grep -Fq 'Running post-install health check' bin/line-linux || { echo "Missing post-install health check" >&2; exit 1; }
 grep -Fq 'release_operation_lock' bin/line-linux || { echo "Install launch path must release operation lock" >&2; exit 1; }
 

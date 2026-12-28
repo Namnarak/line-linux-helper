@@ -41,12 +41,33 @@ line-linux repair
 line-linux repair --fonts
 line-linux repair --graphics
 line-linux repair --signatures
+line-linux repair --native
+line-linux winecfg
 line-linux update
 ```
 
+### ติดตั้งผ่าน Nix / NixOS
+
+flake มี Wine Staging, Windows shims, portal file dialog helper, shadow helper, Twemoji, ฟอนต์ และ Mesa/libglvnd สำหรับเครื่องที่ไม่ใช่ NixOS ให้พร้อม:
+
+```bash
+nix profile install github:Namnarak/line-linux-helper
+line-linux install
+```
+
+หรือลองโดยไม่ติดตั้ง:
+
+```bash
+nix run github:Namnarak/line-linux-helper -- --version
+```
+
+บน NixOS ใช้ `line-linux-helper.nixosModules.default` จาก flake ได้ และไม่ต้องแก้ package database ของเครื่อง
+
 ## Runtime และ Graphics
 
-เวอร์ชันนี้ใช้ Wine Staging 11.23 แบบ amd64-wow64 และโปรไฟล์ X11/XWayland + WineD3D/OpenGL โดยยังไม่เปิด native Wine Wayland หรือ DXVK
+เวอร์ชันนี้ใช้ Wine Staging 11.23 แบบ amd64-wow64 และโปรไฟล์ X11/XWayland + WineD3D/OpenGL เป็นค่าเริ่มต้น ส่วน native Wine Wayland เปิดใช้แบบทดลองได้ด้วย `line-linux launch --wayland` (จะล้าง `DISPLAY`, ส่ง `WAYLAND_DISPLAY` ให้ Wine และข้าม X11 shadow helper) และยังไม่เปิด DXVK
+
+หากมี nixGL wrapper (`nixglhost`, `nixGL*`) ใน PATH บนเครื่องที่ไม่ใช่ NixOS ตัว launcher จะรัน Wine ผ่าน wrapper นั้นเพื่อใช้ OpenGL ของ driver ที่เหมาะสม ถ้าต้องการปิดให้ใช้ `line-linux launch --no-nixgl` ส่วนแพ็กเกจ Nix จะใช้ Mesa/libglvnd ที่ build มาจาก Nix บนเครื่องที่ไม่ใช่ NixOS และใช้ `/run/opengl-driver` บน NixOS
 
 ตรวจ Graphics:
 
