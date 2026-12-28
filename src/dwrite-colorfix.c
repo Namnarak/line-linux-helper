@@ -11,11 +11,13 @@
  * enumerator vtable, and the enumerator's GetCurrentRun, which takes the first
  * MoveNext itself when the enumerator has not started yet.
  *
- * The DLL also carries image-mapping.c, which LINE needs to accept its photo viewer.
+ * The DLL also carries image-mapping.c, which LINE needs to accept its photo viewer,
+ * and zone-identifier.c, which keeps ":Zone.Identifier" files out of the download folder.
  */
 #include <windows.h>
 
 void install_image_mapping(void); /* image-mapping.c */
+void install_zone_identifier(void); /* zone-identifier.c */
 
 __attribute__((used)) static const char shim_marker[] = "line-linux-helper-dwrite-colorfix";
 
@@ -160,6 +162,7 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, void *reserved)
     if (reason == DLL_PROCESS_ATTACH) {
         DisableThreadLibraryCalls(inst);
         install_image_mapping();
+        install_zone_identifier();
     }
     return TRUE;
 }
