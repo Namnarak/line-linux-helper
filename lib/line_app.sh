@@ -1,9 +1,31 @@
 #!/usr/bin/env bash
 
+# Detect a running fcitx5 or IBus daemon when the desktop session did not export
+# XMODIFIERS. LINE runs under XWayland/Wine and needs the host IME modules.
+detect_host_ime() {
+  [[ -z ${XMODIFIERS:-} ]] || return 0
+  local proc_comm comm detected=''
+  for proc_comm in "${LINE_PROC_ROOT:-/proc}"/[0-9]*/comm; do
+    [[ -r $proc_comm ]] || continue
+    read -r comm < "$proc_comm" 2>/dev/null || continue
+    case "$comm" in
+      fcitx5|.fcitx5-wrapped|fcitx|.fcitx-wrapped) detected=fcitx; break ;;
+      ibus-daemon|.ibus-daemon-wr*) detected=ibus ;;
+    esac
+  done
+  if [[ -n $detected ]]; then
+    export XMODIFIERS="@im=$detected"
+    export GTK_IM_MODULE="${GTK_IM_MODULE:-$detected}"
+    export QT_IM_MODULE="${QT_IM_MODULE:-$detected}"
+    export SDL_IM_MODULE="${SDL_IM_MODULE:-$detected}"
+  fi
+}
+
 prepare_graphics_env() {
   validate_runtime_config
   [[ -n ${DISPLAY:-} ]] || die "No X11/XWayland DISPLAY is available. Run LINE from a graphical desktop session."
   ensure_xauthority
+  detect_host_ime
   # This stable profile uses XWayland; it does not enable native Wine Wayland.
   export XDG_SESSION_TYPE=x11
   unset WAYLAND_DISPLAY || true
@@ -87,6 +109,9 @@ launch_line() {
   launcher=$(find_line_launcher)
   [[ -n "$launcher" ]] || die "LINE launcher not found. Run: line-linux install"
 
+  export LINE_HOST_WAYLAND_DISPLAY="${WAYLAND_DISPLAY:-}"
+  export LINE_HOST_XDG_SESSION_TYPE="${XDG_SESSION_TYPE:-}"
+  export LINE_HOST_LD_LIBRARY_PATH="${LD_LIBRARY_PATH:-}"
   wine_env
   prepare_graphics_env
   sync_wine_dark_mode
@@ -102,6 +127,7 @@ launch_line() {
 
   local -a service_env=(
     -u WAYLAND_DISPLAY
+    "PATH=$RUNNER_BIN:${PATH:-/usr/local/bin:/usr/bin:/bin}"
     "DISPLAY=$DISPLAY"
     "XDG_SESSION_TYPE=x11"
     "WINEPREFIX=$PREFIX"
@@ -111,9 +137,22 @@ launch_line() {
     "WINELOADER=$RUNNER_BIN/wine"
     "WINEDEBUG=-all"
     "WINE_D3D_CONFIG=$WINE_D3D_CONFIG"
+    "LINE_HOST_WAYLAND_DISPLAY=${LINE_HOST_WAYLAND_DISPLAY:-}"
+    "LINE_HOST_XDG_SESSION_TYPE=${LINE_HOST_XDG_SESSION_TYPE:-}"
+    "LINE_HOST_LD_LIBRARY_PATH=${LINE_HOST_LD_LIBRARY_PATH:-}"
+    "LINE_XDG_OPEN_BIN=$ROOT_DIR/bin/line-xdg-open.sh"
+    "LINE_FILE_DIALOG_BIN=$ROOT_DIR/bin/line-file-dialog.sh"
+    "LINE_PORTAL_FILE_DIALOG=$APP_HOME/line-portal-file-dialog"
   )
   [[ -n ${XAUTHORITY:-} ]] && service_env+=("XAUTHORITY=$XAUTHORITY")
   [[ -n ${FONTCONFIG_FILE:-} ]] && service_env+=("FONTCONFIG_FILE=$FONTCONFIG_FILE")
+  [[ -n ${XMODIFIERS:-} ]] && service_env+=("XMODIFIERS=$XMODIFIERS")
+  [[ -n ${GTK_IM_MODULE:-} ]] && service_env+=("GTK_IM_MODULE=$GTK_IM_MODULE")
+  [[ -n ${QT_IM_MODULE:-} ]] && service_env+=("QT_IM_MODULE=$QT_IM_MODULE")
+  [[ -n ${SDL_IM_MODULE:-} ]] && service_env+=("SDL_IM_MODULE=$SDL_IM_MODULE")
+  [[ -n ${XDG_CURRENT_DESKTOP:-} ]] && service_env+=("XDG_CURRENT_DESKTOP=$XDG_CURRENT_DESKTOP")
+  [[ -n ${XDG_RUNTIME_DIR:-} ]] && service_env+=("XDG_RUNTIME_DIR=$XDG_RUNTIME_DIR")
+  [[ -n ${DBUS_SESSION_BUS_ADDRESS:-} ]] && service_env+=("DBUS_SESSION_BUS_ADDRESS=$DBUS_SESSION_BUS_ADDRESS")
 
   log "Starting LINE in detached user service ($unit_name)"
   systemd-run --user --quiet --unit="$unit_name" --collect \

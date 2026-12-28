@@ -16,6 +16,8 @@ source "$ROOT/lib/graphics.sh"
 source "$ROOT/lib/fonts.sh"
 # shellcheck source=../lib/line_app.sh
 source "$ROOT/lib/line_app.sh"
+# shellcheck source=../lib/native.sh
+source "$ROOT/lib/native.sh"
 DRY_RUN=0
 
 # Stale lock should recover and be released.
@@ -366,5 +368,75 @@ fi
 for sha in "$TWEMOJI_SHA256" "$FONTTOOLS_WHEEL_SHA256" "$ZIGLANG_WHEEL_SHA256"; do
   [[ "$sha" =~ ^[0-9a-f]{64}$ ]]
 done
+
+# The file dialog bridge passes the portal's selection back as a Windows path.
+(
+  export HOME="$TMP/fd-home" LINE_PORTAL_FILE_DIALOG="$TMP/fd-portal" FD_SELECTED="$TMP/fd-home/Downloads/chosen file.txt"
+  mkdir -p "$HOME/Downloads" "$TMP/fd-bin"
+  cat > "$TMP/fd-bin/winepath" <<'STUB'
+#!/usr/bin/env bash
+if [[ $1 == -u ]]; then printf '%s\n' "$2"; else printf 'Z:%s\n' "$2"; fi
+STUB
+  cat > "$TMP/fd-portal" <<'STUB'
+#!/usr/bin/env bash
+printf '%s\n' "$FD_SELECTED"
+STUB
+  chmod +x "$TMP/fd-bin/winepath" "$TMP/fd-portal"
+  PATH="$TMP/fd-bin:$PATH" "$ROOT/bin/line-file-dialog.sh" open "$TMP/fd-out" "Open" "" "" "" ""
+  [[ "$(cat "$TMP/fd-out")" == "Z:$FD_SELECTED" ]]
+)
+
+# The host IME is detected when the desktop session did not export XMODIFIERS.
+(
+  export LINE_PROC_ROOT="$TMP/fake-proc"
+  mkdir -p "$LINE_PROC_ROOT/1234"
+  printf 'fcitx5\n' > "$LINE_PROC_ROOT/1234/comm"
+  unset XMODIFIERS GTK_IM_MODULE QT_IM_MODULE SDL_IM_MODULE
+  detect_host_ime
+  [[ "$XMODIFIERS" == '@im=fcitx' ]]
+  # shellcheck disable=SC2153 # set by detect_host_ime
+  [[ "$GTK_IM_MODULE" == fcitx && "$QT_IM_MODULE" == fcitx && "$SDL_IM_MODULE" == fcitx ]]
+  export XMODIFIERS='@im=ibus' QT_IM_MODULE=ibus
+  detect_host_ime
+  [[ "$XMODIFIERS" == '@im=ibus' && "$QT_IM_MODULE" == ibus ]]
+)
+
+# Native integration installs the shims, portal helper and registry handlers.
+(
+  export APP_HOME="$TMP/native-app" CACHE_HOME="$TMP/native-cache" PREFIX="$TMP/native-prefix"
+  export RUNNERS_HOME="$TMP/native-runners"
+  RUNNER_NAME="wine-11.23-staging-amd64-wow64"
+  ROOT_DIR="$ROOT"
+  mkdir -p "$APP_HOME" "$CACHE_HOME" "$PREFIX/drive_c/windows/system32" "$TMP/native-build" \
+    "$RUNNERS_HOME/$RUNNER_NAME/lib/wine/x86_64-windows"
+  printf 'builtin-explorer' > "$RUNNERS_HOME/$RUNNER_NAME/lib/wine/x86_64-windows/explorer.exe"
+  printf 'portal-helper' > "$TMP/native-build/portal"
+  printf 'explorer-shim LINE_XDG_OPEN_BIN' > "$TMP/native-build/explorer.exe"
+  printf 'filedlg-shim LINE_FILE_DIALOG_BIN' > "$TMP/native-build/line_filedlg.dll"
+  # shellcheck disable=SC2329 # called by install_native_integration
+  build_portal_file_dialog() { printf '%s' "$TMP/native-build/portal"; }
+  # shellcheck disable=SC2329 # called by install_native_integration
+  build_explorer_shim() { printf '%s' "$TMP/native-build/explorer.exe"; }
+  # shellcheck disable=SC2329 # called by install_native_integration
+  build_file_dialog_shim() { printf '%s' "$TMP/native-build/line_filedlg.dll"; }
+  # shellcheck disable=SC2329 # called by wine_env
+  export_line_fontconfig() { :; }
+  # shellcheck disable=SC2329 # called by install_native_integration
+  import_registry() { cat > "$TMP/native-import.reg"; }
+  install_native_integration
+  cmp -s "$TMP/native-build/portal" "$APP_HOME/line-portal-file-dialog"
+  cmp -s "$TMP/native-build/explorer.exe" "$PREFIX/drive_c/windows/system32/explorer.exe"
+  cmp -s "$TMP/native-build/explorer.exe" "$PREFIX/drive_c/windows/explorer.exe"
+  [[ "$(cat "$PREFIX/drive_c/windows/system32/explorer_real.exe")" == builtin-explorer ]]
+  cmp -s "$TMP/native-build/line_filedlg.dll" "$PREFIX/drive_c/windows/system32/line_filedlg.dll"
+  grep -Fq 'DllOverrides]' "$TMP/native-import.reg"
+  grep -Fq '"explorer.exe"="native,builtin"' "$TMP/native-import.reg"
+  grep -Fq "C:\\\\windows\\\\system32\\\\start.exe /unix" "$TMP/native-import.reg"
+  grep -Fq "$ROOT/bin/line-xdg-open.sh" "$TMP/native-import.reg"
+  [[ "$(grep -c 'InprocServer32' "$TMP/native-import.reg")" == 4 ]]
+  grep -Fq 'DC1C5A9C-E88A-4DDE-A5A1-60F82A20AEF7' "$TMP/native-import.reg"
+  grep -Fq 'C0B4E2F3-BA21-4773-8DBA-335EC946EB8B' "$TMP/native-import.reg"
+  native_status
+)
 
 echo 'Logic tests passed.'

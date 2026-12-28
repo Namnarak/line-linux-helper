@@ -23,6 +23,8 @@ source "$ROOT_DIR/lib/signing.sh"
 source "$ROOT_DIR/lib/fonts.sh"
 # shellcheck source=../lib/emoji.sh
 source "$ROOT_DIR/lib/emoji.sh"
+# shellcheck source=../lib/native.sh
+source "$ROOT_DIR/lib/native.sh"
 # shellcheck source=../lib/line_app.sh
 source "$ROOT_DIR/lib/line_app.sh"
 # shellcheck source=../lib/desktop.sh
@@ -40,7 +42,7 @@ Usage:
   line-linux launch [--prefix PATH]
   line-linux quit [--prefix PATH]
   line-linux update [--prefix PATH]
-  line-linux repair [--fonts|--graphics|--signatures] [--no-packages] [--ui-font noto|line-seed] [--prefix PATH]
+  line-linux repair [--fonts|--graphics|--signatures|--native] [--no-packages] [--ui-font noto|line-seed] [--prefix PATH]
   line-linux doctor [--prefix PATH]
   line-linux graphics [--prefix PATH]
   line-linux status [--prefix PATH]
@@ -102,6 +104,7 @@ parse_common_flags() {
       --fonts) REPAIR_MODE=fonts ;;
       --graphics) REPAIR_MODE=graphics ;;
       --signatures) REPAIR_MODE=signatures ;;
+      --native) REPAIR_MODE=native ;;
       --yes|-y) ASSUME_YES=1 ;;
       -h|--help) usage; exit 0 ;;
       *) die "Unknown option: $1" ;;
@@ -207,6 +210,7 @@ cmd_install() {
     touch "$PREFIX/.line-linux-scale-selected"
   fi
   install_emoji
+  install_native_integration
   sign_wine_dlls
   install_shadow_fix
   [[ ${NO_DESKTOP:-0} == 1 ]] || kwin_rule
@@ -272,10 +276,16 @@ cmd_repair() {
       sign_wine_dlls
       log "Compatibility signature repair complete."
       ;;
+    native)
+      install_native_integration
+      sign_wine_dlls
+      log "Native integration repair complete. Restart LINE to apply the file picker and host app handlers."
+      ;;
     all)
       apply_graphics_profile
       apply_font_profile
       install_emoji
+      install_native_integration
       sign_wine_dlls
       [[ ${NO_DESKTOP:-0} == 1 ]] || install_desktop_entry
       install_shadow_fix
@@ -296,6 +306,7 @@ cmd_update() {
   apply_graphics_profile
   apply_font_profile
   install_emoji
+  install_native_integration
   sign_wine_dlls
   install_shadow_fix
   kwin_rule
@@ -346,7 +357,7 @@ cmd_uninstall() {
   remove_integration
   rm -f "$DESKTOP_HOME/line-linux-helper.desktop" "$ICON_HOME/line-linux-helper.png"
   rm -rf "$RUNTIME_HOME" "$RUNNERS_HOME" "$TOOLS_HOME" "$SIGNING_HOME"
-  rm -f "$STATE_HOME/state.env" "$APP_HOME/state.env" "$APP_HOME/line-shadow-fix"
+  rm -f "$STATE_HOME/state.env" "$APP_HOME/state.env" "$APP_HOME/line-shadow-fix" "$APP_HOME/line-portal-file-dialog"
   rmdir "$STATE_HOME" 2>/dev/null || true
   rm -f "$BIN_HOME/line-linux"
   if command -v update-desktop-database >/dev/null 2>&1; then

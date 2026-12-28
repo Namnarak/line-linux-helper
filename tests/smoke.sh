@@ -23,6 +23,8 @@ grep -q 'HELPER_VERSION="0.5.1"' config/manifest.sh || { echo "Missing helper ve
 [[ -f src/dwrite-colorfix.c && -f src/image-mapping.c && -f src/zone-identifier.c && -f src/ntdll-hook.c && -f src/twemoji-outline-patch.py ]] || { echo "Missing color emoji sources" >&2; exit 1; }
 [[ ! -e assets/fonts ]] || { echo "Font files must not be stored in the repository" >&2; exit 1; }
 [[ -f src/line-shadow-fix.c ]] || { echo "Missing shadow-fix source" >&2; exit 1; }
+[[ -f src/explorer-xdg.c && -f src/file-dialog.c && -f src/portal-file-dialog.c ]] || { echo "Missing native desktop helper sources" >&2; exit 1; }
+[[ -x bin/line-xdg-open.sh && -x bin/line-file-dialog.sh ]] || { echo "Missing native desktop helper scripts" >&2; exit 1; }
 [[ "$(head -n 1 src/line-shadow-fix.c)" == "#define _GNU_SOURCE" ]] || { echo "Shadow-fix source is not plain C" >&2; exit 1; }
 grep -Fq 'ROOT/assets' install.sh || { echo "Installer does not copy runtime assets" >&2; exit 1; }
 grep -Fq 'ROOT/src' install.sh || { echo "Installer does not copy shadow-fix source" >&2; exit 1; }
@@ -38,6 +40,10 @@ grep -Fq 'sync_wine_dark_mode' lib/line_app.sh || { echo "Launch path does not s
 grep -Fq 'ensure_xauthority' lib/common.sh || { echo "Missing XAUTHORITY recovery helper" >&2; exit 1; }
 grep -Fq 'ensure_xauthority' lib/line_app.sh || { echo "Launch path does not recover XAUTHORITY" >&2; exit 1; }
 grep -Fq 'ensure_xauthority' lib/integration.sh || { echo "Shadow integration does not recover XAUTHORITY" >&2; exit 1; }
+grep -Fq 'install_native_integration' bin/line-linux || { echo "Native desktop integration was not wired into install/update/repair" >&2; exit 1; }
+grep -Fq 'detect_host_ime' lib/line_app.sh || { echo "Launch path does not detect the host IME" >&2; exit 1; }
+grep -Fq 'LINE_FILE_DIALOG_BIN' lib/line_app.sh || { echo "Launch unit does not pass the native file dialog helper" >&2; exit 1; }
+grep -Fq 'native_status' lib/doctor.sh || { echo "Doctor does not report native integration status" >&2; exit 1; }
 
 grep -Fq -- '--no-launch' bin/line-linux || { echo "Missing --no-launch option" >&2; exit 1; }
 # The desktop entry uses LINE's own icon, which exists only after install_line.

@@ -128,7 +128,7 @@ LINE itself is **not pinned or hosted by this repository**. `LineInst.exe` is a 
 line-linux install [--dry-run] [--no-packages] [--no-desktop] [--no-launch] [--prefix PATH]
 line-linux launch [--prefix PATH]
 line-linux update [--prefix PATH]
-line-linux repair [--fonts|--graphics|--signatures] [--no-packages] [--prefix PATH]
+line-linux repair [--fonts|--graphics|--signatures|--native] [--no-packages] [--prefix PATH]
 line-linux doctor [--prefix PATH]
 line-linux graphics [--prefix PATH]
 line-linux uninstall [--yes]
@@ -224,6 +224,16 @@ LINE marks each download as coming from the internet by writing `photo.jpg:Zone.
 
 Files from earlier downloads stay where they are. List them with `find ~/Downloads -name '*:Zone.Identifier'`, and add `-delete` to remove them.
 
+### Native file dialogs, host file manager and IME
+
+Parts of this integration were ported from [Premkub06/line-desktop-nix](https://github.com/Premkub06/line-desktop-nix); see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+- **Attach / Save As dialogs** use the host Linux picker instead of Wine's Windows dialogs. `src/file-dialog.c` builds `line_filedlg.dll`, which handles `CLSID_FileOpenDialog` and `CLSID_FileSaveDialog`; `bin/line-file-dialog.sh` calls the XDG Desktop Portal FileChooser through `src/portal-file-dialog.c`, then falls back to `kdialog` (KDE) or `zenity`.
+- **Open file / Open folder** use the host file manager and default apps. `src/explorer-xdg.c` builds `explorer.exe` as a shim that forwards Wine's `/desktop` and `/factory` calls to `explorer_real.exe`, while routing paths to `bin/line-xdg-open.sh` (`org.freedesktop.FileManager1` / `xdg-open`). URL and file association registry entries use the same opener.
+- **Thai input** detects a running `fcitx5` or `IBus` daemon when `XMODIFIERS` is not set and passes `XMODIFIERS`, `GTK_IM_MODULE`, `QT_IM_MODULE` and `SDL_IM_MODULE` to the detached LINE service.
+
+These features need host `cc` with libdbus-1 development headers and a MinGW-w64 or Zig compiler for the Windows shims (the same compiler setup as color emoji). When a build tool is missing, install continues and LINE keeps Wine's built-in dialogs or explorer. Run `line-linux repair --native` after installing the missing tools, and restart LINE afterwards. `line-linux doctor` reports `Native integration`.
+
 Repeated `repair` runs are incremental: unchanged Wine DLLs and an already-installed CJK profile are skipped.
 
 No font files are stored in this repository. Host fonts come from the Linux distribution, CJK fallback from the distribution or Winetricks, LINE Seed Sans TH from LINE and Twemoji Mozilla from Mozilla. Run `line-linux repair --fonts` after changing the Wine runner, after installing host fonts, or if text becomes thin, jagged, or has poor Thai fallback.
@@ -263,6 +273,12 @@ line-linux update
 ```
 
 If LINE starts but no window appears, or a log says `Authorization required`, the helper recovers the XWayland `XAUTHORITY` cookie automatically. See [LINE installs or starts but no window appears](docs/troubleshooting.md#line-installs-or-starts-but-no-window-appears).
+
+If the file picker still shows Wine's Windows dialog, or `Open folder` does not open the host file manager, close LINE and run:
+
+```bash
+line-linux repair --native
+```
 
 More details: [docs/troubleshooting.md](docs/troubleshooting.md)
 

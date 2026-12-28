@@ -204,6 +204,7 @@ display_backend=$DISPLAY_BACKEND
 graphics_backend=$GRAPHICS_BACKEND
 wined3d_renderer=$WINED3D_RENDERER
 graphics_profile=$GRAPHICS_PROFILE_VERSION
+native_profile=$NATIVE_PROFILE_VERSION
 signing_profile=$SIGNING_PROFILE_VERSION
 font_profile=$FONT_PROFILE_VERSION
 line_version=${version:-unknown}

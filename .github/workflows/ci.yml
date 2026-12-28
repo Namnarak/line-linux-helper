@@ -13,11 +13,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install ShellCheck
-        run: sudo apt-get update && sudo apt-get install -y shellcheck libxcb1-dev pkg-config gcc-mingw-w64-x86-64
+        run: sudo apt-get update && sudo apt-get install -y shellcheck libxcb1-dev libdbus-1-dev pkg-config gcc-mingw-w64-x86-64
       - name: Run smoke tests
         run: tests/smoke.sh
       - name: Compile XCB shadow-fix helper
         run: cc -std=c11 -O2 -Wall -Wextra -Werror src/line-shadow-fix.c $(pkg-config --cflags --libs xcb) -o /tmp/line-shadow-fix
+      - name: Compile native desktop helpers
+        run: |
+          cc -std=c11 -O2 -Wall -Wextra -Werror src/portal-file-dialog.c $(pkg-config --cflags --libs dbus-1) -o /tmp/line-portal-file-dialog
+          x86_64-w64-mingw32-gcc -municode -Wl,--subsystem,windows -s -O2 -Wall -Wextra -Werror -o /tmp/explorer.exe src/explorer-xdg.c -lshell32
+          x86_64-w64-mingw32-gcc -shared -s -O2 -Wall -Wextra -Werror -o /tmp/line_filedlg.dll src/file-dialog.c -lole32 -lshell32 -luuid
       - name: Compile dwrite shim and its tests
         run: |
           x86_64-w64-mingw32-gcc -shared -s -O2 -mcx16 -Wall -Wextra -Werror -o /tmp/dwrite.dll src/dwrite-colorfix.c src/image-mapping.c src/zone-identifier.c src/ntdll-hook.c

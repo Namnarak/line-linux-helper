@@ -49,6 +49,11 @@ doctor_line() {
     else
       printf '%-24s %s\n' 'Color emoji:' 'NOT INSTALLED (line-linux repair --fonts)'
     fi
+    if native_status; then
+      printf '%-24s %s\n' 'Native integration:' 'File picker / host apps'
+    else
+      printf '%-24s %s\n' 'Native integration:' 'NOT INSTALLED (line-linux repair --native)'
+    fi
     local renderer=''
     renderer=$(host_gl_renderer 2>/dev/null || true)
     if [[ -n "$renderer" ]]; then
