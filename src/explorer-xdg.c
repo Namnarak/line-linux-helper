@@ -9,6 +9,8 @@
 #include <shellapi.h>
 #include <wchar.h>
 
+__attribute__((used)) static const char helper_marker[] = "line-linux-helper-explorer-shim";
+
 static int starts_with_ci(const WCHAR *s, const WCHAR *prefix)
 {
     while (*prefix) {
