@@ -5,6 +5,7 @@ install_shadow_fix() {
     info "LINE shadow fix skipped: no X11 or XWayland DISPLAY."
     return 0
   fi
+  ensure_xauthority
   if ! command -v systemctl >/dev/null || ! systemctl --user show-environment >/dev/null 2>&1 || ! command -v pkg-config >/dev/null || ! pkg-config --exists xcb || ! command -v cc >/dev/null; then
     warn "LINE shadow fix skipped: user systemd, compiler or XCB headers unavailable."
     return 0

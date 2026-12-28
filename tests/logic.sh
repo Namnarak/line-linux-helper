@@ -14,6 +14,8 @@ source "$ROOT/lib/common.sh"
 source "$ROOT/lib/graphics.sh"
 # shellcheck source=../lib/fonts.sh
 source "$ROOT/lib/fonts.sh"
+# shellcheck source=../lib/line_app.sh
+source "$ROOT/lib/line_app.sh"
 DRY_RUN=0
 
 # Stale lock should recover and be released.
@@ -38,6 +40,55 @@ validate_runtime_config
 [[ "$LINE_SEED_TH_SHA256" =~ ^[0-9a-f]{64}$ ]]
 
 fail() { echo "$*" >&2; exit 1; }
+
+# XAUTHORITY recovery: keep a readable value, else ask the user manager, then
+# XDG_RUNTIME_DIR/xauth_*, then ~/.Xauthority. Without DISPLAY, change nothing.
+(
+  export DISPLAY=:0 HOME="$TMP/xauth-home" XDG_RUNTIME_DIR="$TMP/xauth-run"
+  mkdir -p "$HOME" "$XDG_RUNTIME_DIR"
+  printf 'cookie\n' > "$TMP/xauth-current"
+  printf 'cookie\n' > "$XDG_RUNTIME_DIR/xauth_runtime"
+  printf 'cookie\n' > "$HOME/.Xauthority"
+  # shellcheck disable=SC2329 # called by ensure_xauthority
+  systemctl() { printf 'DISPLAY=:0\nXAUTHORITY=%s\n' "$XAUTH_STUB_VALUE"; }
+  RUNNER_BIN="$TMP/xauth-runner/bin"
+
+  XAUTHORITY="$TMP/xauth-current"
+  export XAUTHORITY
+  ensure_xauthority
+  [[ "$XAUTHORITY" == "$TMP/xauth-current" ]]
+
+  unset XAUTHORITY
+  export XAUTH_STUB_VALUE="$TMP/xauth-current"
+  ensure_xauthority
+  [[ "$XAUTHORITY" == "$TMP/xauth-current" ]]
+
+  unset XAUTHORITY
+  export XAUTH_STUB_VALUE="$TMP/xauth-missing"
+  ensure_xauthority
+  [[ "$XAUTHORITY" == "$XDG_RUNTIME_DIR/xauth_runtime" ]]
+
+  rm "$XDG_RUNTIME_DIR/xauth_runtime"
+  unset XAUTHORITY
+  ensure_xauthority
+  [[ "$XAUTHORITY" == "$HOME/.Xauthority" ]]
+
+  # Wine commands and the detached launch unit inherit the recovered cookie.
+  printf 'cookie\n' > "$XDG_RUNTIME_DIR/xauth_runtime"
+  unset XAUTHORITY WAYLAND_DISPLAY FONTCONFIG_FILE
+  # shellcheck disable=SC2329 # called by wine_env
+  export_line_fontconfig() { :; }
+  wine_env
+  [[ "$XAUTHORITY" == "$XDG_RUNTIME_DIR/xauth_runtime" ]]
+  unset XAUTHORITY
+  prepare_graphics_env
+  [[ "$XAUTHORITY" == "$XDG_RUNTIME_DIR/xauth_runtime" ]]
+  [[ "$XDG_SESSION_TYPE" == x11 ]]
+
+  unset DISPLAY XAUTHORITY
+  ensure_xauthority
+  [[ -z ${XAUTHORITY:-} ]]
+)
 
 # A stub Wine logs each command line and the fontconfig file it ran with, and
 # keeps a UTF-8 copy of the last file given to reg import.

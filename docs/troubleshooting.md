@@ -97,6 +97,18 @@ line-linux repair --fonts
 
 This installs the helper's `dwrite.dll`, which stops new ones (see [`:Zone.Identifier` files next to downloads](../README.md#zoneidentifier-files-next-to-downloads)). It needs the same build tools as color emoji.
 
+## LINE installs or starts but no window appears
+
+Wine needs the X11 authority cookie to create an XWayland window. When `XAUTHORITY` is missing or unreadable, the helper recovers it from `systemctl --user show-environment`, `/run/user/<uid>/xauth_*` or `~/.Xauthority`, and passes it to Wine, the detached LINE service and the shadow helper.
+
+Ensure the desktop session exported `DISPLAY` and `XAUTHORITY` to the user manager:
+
+```bash
+systemctl --user show-environment | grep -E '^(DISPLAY|XAUTHORITY)='
+```
+
+Then relaunch LINE with `line-linux launch`. A log line such as `Authorization required` or `nodrv_CreateWindow` means the cookie was missing; it is not a LINE login problem.
+
 ## LINE itself needs reinstall/update
 
 ```bash

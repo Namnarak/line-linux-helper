@@ -262,6 +262,8 @@ If LINE itself needs to be re-fetched from the official CDN:
 line-linux update
 ```
 
+If LINE starts but no window appears, or a log says `Authorization required`, the helper recovers the XWayland `XAUTHORITY` cookie automatically. See [LINE installs or starts but no window appears](docs/troubleshooting.md#line-installs-or-starts-but-no-window-appears).
+
 More details: [docs/troubleshooting.md](docs/troubleshooting.md)
 
 ## Development

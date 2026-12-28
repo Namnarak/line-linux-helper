@@ -312,6 +312,7 @@ cmd_quit() {
   [[ -x "$wineboot" && -x "$wineserver" ]] || die "Wine runtime is missing; cannot stop LINE safely"
 
   acquire_operation_lock
+  ensure_xauthority
   # When LINE is closed, wineboot starts a new Wine session, which must see LINE's font set.
   export_line_fontconfig
   log "Requesting LINE to close in its dedicated Wine prefix"
@@ -357,6 +358,7 @@ cmd_uninstall() {
 COMMAND=${1:-help}
 shift || true
 if [[ "$COMMAND" == scale ]]; then
+  ensure_xauthority
   export LINE_HELPER_DATA_DIR="$APP_HOME" LINE_WINEPREFIX="$PREFIX"
   export LINE_WINE_BIN="$RUNNERS_HOME/$RUNNER_NAME/bin/wine"
   if [[ $# == 0 && -t 0 ]]; then

@@ -106,7 +106,34 @@ validate_runtime_config() {
   [[ "$WINED3D_RENDERER" == gl ]] || die "Unsupported WineD3D renderer: $WINED3D_RENDERER (stable profile uses gl)"
 }
 
+# Recover XWayland's XAUTHORITY when the launch environment dropped it. Without
+# it Wine cannot open an X11 window ("Authorization required" / nodrv_CreateWindow).
+ensure_xauthority() {
+  [[ -n ${DISPLAY:-} ]] || return 0
+  if [[ -n ${XAUTHORITY:-} && -r ${XAUTHORITY:-} ]]; then
+    return 0
+  fi
+
+  local candidate='' runtime_dir
+  runtime_dir=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
+  if command -v systemctl >/dev/null 2>&1; then
+    candidate=$(systemctl --user show-environment 2>/dev/null | sed -n 's/^XAUTHORITY=//p' | head -n 1 || true)
+  fi
+  if [[ -n $candidate && -r $candidate ]]; then
+    export XAUTHORITY="$candidate"
+    return 0
+  fi
+
+  for candidate in "$runtime_dir"/xauth_* "${HOME:-}/.Xauthority"; do
+    if [[ -r $candidate ]]; then
+      export XAUTHORITY="$candidate"
+      return 0
+    fi
+  done
+}
+
 wine_env() {
+  ensure_xauthority
   export WINEPREFIX="$PREFIX"
   export WINEARCH=win64
   export WINE="$RUNNER_BIN/wine"

@@ -35,6 +35,9 @@ grep -Fq 'StartupWMClass=line.exe' lib/desktop.sh || { echo "Desktop StartupWMCl
 grep -Fq -- '--key wmclass line.exe' lib/integration.sh || { echo "KWin rule does not match Wine LINE WM_CLASS" >&2; exit 1; }
 grep -Fq 'sync_wine_dark_mode' lib/desktop.sh || { echo "Missing KDE colour-scheme sync helper" >&2; exit 1; }
 grep -Fq 'sync_wine_dark_mode' lib/line_app.sh || { echo "Launch path does not sync the KDE colour scheme" >&2; exit 1; }
+grep -Fq 'ensure_xauthority' lib/common.sh || { echo "Missing XAUTHORITY recovery helper" >&2; exit 1; }
+grep -Fq 'ensure_xauthority' lib/line_app.sh || { echo "Launch path does not recover XAUTHORITY" >&2; exit 1; }
+grep -Fq 'ensure_xauthority' lib/integration.sh || { echo "Shadow integration does not recover XAUTHORITY" >&2; exit 1; }
 
 grep -Fq -- '--no-launch' bin/line-linux || { echo "Missing --no-launch option" >&2; exit 1; }
 # The desktop entry uses LINE's own icon, which exists only after install_line.

@@ -151,6 +151,10 @@ helper จะดาวน์โหลดฟอนต์จาก seed.line.me �
 
 ถ้ามีไฟล์ `ชื่อรูป.jpg:Zone.Identifier` โผล่มาคู่กับรูปที่ดาวน์โหลด ให้ปิด LINE แล้วรัน `line-linux repair --fonts` หลังจากนั้นจะไม่มีไฟล์ใหม่เพิ่ม ส่วนไฟล์เดิมลบทิ้งได้
 
+## เปิด LINE แล้วไม่มีหน้าต่างขึ้น
+
+Wine ต้องใช้คุกกี้ `XAUTHORITY` ของ XWayland เพื่อสร้างหน้าต่าง หากตัวเรียกไม่ได้ส่งตัวแปรนี้มา helper จะค้นหาจาก `systemctl --user show-environment`, `/run/user/<uid>/xauth_*` หรือ `~/.Xauthority` แล้วส่งต่อให้ Wine, บริการ LINE ที่แยกออกมา และ shadow service โดยอัตโนมัติ หากยังพบข้อความ `Authorization required` หรือ `nodrv_CreateWindow` ให้ตรวจว่าทั้ง `DISPLAY` และ `XAUTHORITY` ถูกส่งเข้า user manager ด้วย `systemctl --user show-environment | grep -E '^(DISPLAY|XAUTHORITY)='` แล้วเปิด LINE ใหม่ด้วย `line-linux launch`
+
 ## Shadow Fix บน Wayland
 
 ใน KDE Plasma Wayland helper จะใช้ **XWayland XCB backend** เมื่อมีตัวแปร `DISPLAY` ให้ใช้งาน โดยจัดการได้เฉพาะหน้าต่าง LINE ที่ทำงานผ่าน XWayland/X11 และสร้าง Shadow เป็นหน้าต่าง X11 แยกเท่านั้น ไม่สามารถควบคุม native Wayland surface หรือเงาที่ Compositor วาดภายในได้ เพราะ Wayland ไม่มี API มาตรฐานกลางสำหรับแก้เงาของแอปอื่น
