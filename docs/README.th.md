@@ -149,6 +149,8 @@ helper จะดาวน์โหลดฟอนต์จาก seed.line.me �
 
 ถ้าเปิดรูปหรือวิดีโอไม่ได้ หรือหน้าต่างดูรูปหรือหน้าต่างสายเรียกเข้าเป็นสีขาว ให้รัน `line-linux repair --graphics` แล้วเปิด LINE ใหม่ ถ้าใช้ LINE 26.7 ขึ้นไปแล้วรูปยังไม่เปิด ให้ปิด LINE แล้วรัน `line-linux repair --fonts` ด้วย เพราะ `dwrite.dll` ตัวเดียวกับอีโมจิสีเป็นตัวแก้ปัญหานี้
 
+ถ้ามีไฟล์ `ชื่อรูป.jpg:Zone.Identifier` โผล่มาคู่กับรูปที่ดาวน์โหลด ให้ปิด LINE แล้วรัน `line-linux repair --fonts` หลังจากนั้นจะไม่มีไฟล์ใหม่เพิ่ม ส่วนไฟล์เดิมลบทิ้งได้
+
 ## Shadow Fix บน Wayland
 
 ใน KDE Plasma Wayland helper จะใช้ **XWayland XCB backend** เมื่อมีตัวแปร `DISPLAY` ให้ใช้งาน โดยจัดการได้เฉพาะหน้าต่าง LINE ที่ทำงานผ่าน XWayland/X11 และสร้าง Shadow เป็นหน้าต่าง X11 แยกเท่านั้น ไม่สามารถควบคุม native Wayland surface หรือเงาที่ Compositor วาดภายในได้ เพราะ Wayland ไม่มี API มาตรฐานกลางสำหรับแก้เงาของแอปอื่น

@@ -218,6 +218,12 @@ The font comes from Mozilla's GitHub release and is checked against a pinned SHA
 
 LINE 26.7 checks that its photo viewer, call window and updater run from the expected program file before it talks to them. The check uses a Windows query that Wine 11.23 does not have ([Wine bug 61040](https://bugs.winehq.org/show_bug.cgi?id=61040)), so LINE hangs up on its own viewer and photos never open. The `dwrite.dll` above also answers that query inside `LINE.exe`, from `src/image-mapping.c`: it compares the file LINE asks about with the file now at the running program's path, and refuses it when they differ. That is weaker than on Windows, which compares the program as it was loaded: a program file replaced while it runs would pass here. If color emoji are not installed, this fix is not either.
 
+### `:Zone.Identifier` files next to downloads
+
+LINE marks each download as coming from the internet by writing `photo.jpg:Zone.Identifier`. On Windows that is a hidden NTFS stream. Linux file systems have none, so Wine 11.23 creates a second, visible file. The same `dwrite.dll` refuses that name inside `LINE.exe`, from `src/zone-identifier.c`, with the error Windows gives on a drive without streams. If color emoji are not installed, this fix is not either.
+
+Files from earlier downloads stay where they are. List them with `find ~/Downloads -name '*:Zone.Identifier'`, and add `-delete` to remove them.
+
 Repeated `repair` runs are incremental: unchanged Wine DLLs and an already-installed CJK profile are skipped.
 
 No font files are stored in this repository. Host fonts come from the Linux distribution, CJK fallback from the distribution or Winetricks, LINE Seed Sans TH from LINE and Twemoji Mozilla from Mozilla. Run `line-linux repair --fonts` after changing the Wine runner, after installing host fonts, or if text becomes thin, jagged, or has poor Thai fallback.

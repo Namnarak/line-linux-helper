@@ -87,6 +87,16 @@ LINE 26.7 also needs the helper's `dwrite.dll` before it accepts its own viewer 
 line-linux repair --fonts
 ```
 
+## Downloads come with `:Zone.Identifier` files
+
+Close LINE and run:
+
+```bash
+line-linux repair --fonts
+```
+
+This installs the helper's `dwrite.dll`, which stops new ones (see [`:Zone.Identifier` files next to downloads](../README.md#zoneidentifier-files-next-to-downloads)). It needs the same build tools as color emoji.
+
 ## LINE itself needs reinstall/update
 
 ```bash

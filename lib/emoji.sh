@@ -17,11 +17,13 @@
 #
 # The shim also carries src/image-mapping.c. LINE 26.7 asks Windows whether its
 # photo viewer runs from the expected file, Wine cannot answer (Wine bug 61040),
-# and without an answer LINE refuses the viewer.
+# and without an answer LINE refuses the viewer. src/zone-identifier.c refuses the
+# "photo.jpg:Zone.Identifier" files LINE writes next to downloads. Both patch ntdll
+# through src/ntdll-hook.c.
 EMOJI_FONT=Twemoji.Mozilla.ttf
 DWRITE_SHIM_MARKER='line-linux-helper-dwrite-colorfix'
 DWRITE_SHIM_APPS=(LINE.exe LineMediaPlayer.exe LineCall.exe)
-DWRITE_SHIM_SOURCES=(src/dwrite-colorfix.c src/image-mapping.c)
+DWRITE_SHIM_SOURCES=(src/dwrite-colorfix.c src/image-mapping.c src/zone-identifier.c src/ntdll-hook.c)
 
 # Runs Python with fontTools: the host python3 when it has the module, else the
 # pinned fontTools wheel through uv. -I keeps the current directory off sys.path.
@@ -73,7 +75,7 @@ dwrite_shim_sum() {
 
 # Prints the path of the dwrite.dll shim. The cached DLL is named after its
 # sources, because file dates from an archive or checkout do not show which is newer.
-# -mcx16 allows the 16-byte atomic write in image-mapping.c.
+# -mcx16 allows the 16-byte atomic write in ntdll-hook.c.
 build_dwrite_shim() {
   local out sum tmp source sources=()
   sum=$(dwrite_shim_sum) || return 1

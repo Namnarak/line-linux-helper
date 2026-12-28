@@ -179,7 +179,7 @@ if PATH="$TMP/bin:$PATH" install_line_seed_fonts 2>/dev/null; then fail 'Unverif
 source "$ROOT/lib/emoji.sh"
 ROOT_DIR="$TMP/root"
 mkdir -p "$ROOT_DIR/src"
-cp "$ROOT/src/dwrite-colorfix.c" "$ROOT/src/image-mapping.c" "$ROOT/src/twemoji-outline-patch.py" "$ROOT_DIR/src/"
+(cd "$ROOT" && cp "${DWRITE_SHIM_SOURCES[@]}" src/twemoji-outline-patch.py "$ROOT_DIR/src/")
 sys32="$PREFIX/drive_c/windows/system32"
 fonts="$PREFIX/drive_c/windows/Fonts"
 mkdir -p "$sys32" "$RUNNERS_HOME/$RUNNER_NAME/lib/wine/x86_64-windows" "$RUNNERS_HOME/wine-next/lib/wine/x86_64-windows"
@@ -281,9 +281,9 @@ if emoji_status; then fail 'Emoji reported as installed without registry entries
     printf 'build\n' >> "$TMP/builds"
     cat "${@:3}" > "$2"
   }
-  built_from_sources() { cmp -s "$(build_dwrite_shim)" <(cat "$ROOT_DIR/src/dwrite-colorfix.c" "$ROOT_DIR/src/image-mapping.c"); }
+  built_from_sources() { cmp -s "$(build_dwrite_shim)" <(cd "$ROOT_DIR" && cat "${DWRITE_SHIM_SOURCES[@]}"); }
   printf 'old build' > "$CACHE_HOME/dwrite-colorfix.dll"
-  built_from_sources || fail 'The shim was not built from both sources'
+  built_from_sources || fail 'The shim was not built from all sources'
   built_from_sources
   [[ $(wc -l < "$TMP/builds") == 1 ]] || fail 'An unchanged shim was built again'
   printf '// new\n' >> "$ROOT_DIR/src/image-mapping.c"

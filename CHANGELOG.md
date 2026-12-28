@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Stop leaving a `photo.jpg:Zone.Identifier` file next to every photo, video or file downloaded from a chat. The helper's `dwrite.dll` refuses that name inside `LINE.exe`. Files already on disk are not touched.
+
 ## 0.5.0 — 2026-12-26
 
 - Open photos and videos again. LINE's viewer (`LineMediaPlayer.exe`) now uses the C++ runtime LINE ships, because Wine's lacks `__std_smf_cyl_bessel_i` (Wine bug 56999), and runs without Wine's `dcomp.dll`, which left its window white. The incoming-call pop-up (`LineCall.exe`) also runs without `dcomp.dll`.
