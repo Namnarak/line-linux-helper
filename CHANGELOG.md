@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.7.0 — 2026-12-28
 
 - Add Nix flake packaging (`flake.nix`, `default.nix`, `flake.lock`, app, overlay and NixOS module) with prebuilt dwrite, explorer, file-dialog, portal, shadow and Twemoji artifacts, bundled LINE Seed/fontconfig and a Nix Wine Staging runner override. The wrapper uses Nix Mesa/libglvnd on non-NixOS hosts.
 - Detect nixGL wrappers (`nixglhost`, `nixGL`, `nixGLNvidia`, `nixGLMesa`, `nixGLIntel`) and add `launch --no-nixgl`; add `line-linux winecfg`.
