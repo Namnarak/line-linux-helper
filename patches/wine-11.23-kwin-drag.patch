@@ -1,0 +1,254 @@
+diff -ruN a/dlls/winex11.drv/mouse.c b/dlls/winex11.drv/mouse.c
+--- a/dlls/winex11.drv/mouse.c	2026-12-29 01:14:43.653767983 +0700
++++ b/dlls/winex11.drv/mouse.c	2026-12-29 01:14:43.673252769 +0700
+@@ -563,6 +563,9 @@
+ }
+ 
+ 
++/* win32 time of the last pointer event received from the X server */
++static DWORD last_pointer_time;
++
+ /* Map the input event coordinates so they're relative to the desktop. */
+ static POINT map_event_coords( HWND hwnd, Window window, Window event_root, POINT root, POINT src )
+ {
+@@ -1495,6 +1498,8 @@
+  */
+ void move_resize_window( HWND hwnd, int dir, POINT pos )
+ {
++    static __thread BOOL in_move_resize;
++    DWORD start;
+     Display *display = thread_display();
+     int button = 0;
+     XEvent xev;
+@@ -1502,6 +1507,11 @@
+     unsigned int xstate;
+ 
+     if (!(win = X11DRV_get_whole_window( hwnd ))) return;
++    if (in_move_resize)
++    {
++        TRACE( "hwnd %p/%lx already moving, ignoring\n", hwnd, win );
++        return;
++    }
+     pos = virtual_screen_to_root( pos.x, pos.y );
+ 
+     if (NtUserGetKeyState( VK_LBUTTON ) & 0x8000) button = 1;
+@@ -1510,6 +1520,19 @@
+ 
+     TRACE( "hwnd %p/%lx, pos %s, dir %d, button %d\n", hwnd, win, wine_dbgstr_point(&pos), dir, button );
+ 
++    if (dir <= 8) /* not one of the _NET_WM_MOVERESIZE_*_KEYBOARD directions */
++    {
++        int x, y, rootX, rootY;
++
++        /* if the button is already released the window would stick to the cursor */
++        if (!button || !XQueryPointer( display, root_window, &root, &child, &rootX, &rootY, &x, &y, &xstate ) ||
++            !(xstate & (Button1Mask << (button - 1))))
++        {
++            TRACE( "hwnd %p/%lx button %d already released, ignoring\n", hwnd, win, button );
++            return;
++        }
++    }
++
+     xev.xclient.type = ClientMessage;
+     xev.xclient.window = win;
+     xev.xclient.message_type = x11drv_atom(_NET_WM_MOVERESIZE);
+@@ -1532,6 +1555,8 @@
+     /* (some apps don't like it if we return before the size/move is done) */
+ 
+     if (!button--) return;
++    in_move_resize = TRUE;
++    start = NtGetTickCount();
+     send_message( hwnd, WM_ENTERSIZEMOVE, 0, 0 );
+ 
+     for (;;)
+@@ -1542,12 +1567,22 @@
+ 
+         if (!XQueryPointer( display, root_window, &root, &child, &rootX, &rootY, &x, &y, &xstate )) break;
+ 
++        /* XWayland may not see the release. The compositor keeps the pointer events for itself during the
++         * move, so receiving them again also means that it's done. */
++        if ((int)(last_pointer_time - start) > 250)
++        {
++            TRACE( "hwnd %p/%lx receiving pointer events again, xstate %#x\n", hwnd, win, xstate );
++            xstate &= ~(Button1Mask << button);
++        }
++
+         if (!(xstate & (Button1Mask << button))) /* fake a button release event */
+             send_mouse_input( hwnd, root_to_virtual_screen( x, y ), MOUSEEVENTF_ABSOLUTE | flags,
+                               button_up_data[button], NtGetTickCount(), NULL );
+ 
+         while (NtUserPeekMessage( &msg, 0, 0, 0, PM_REMOVE ))
+         {
++            /* like the win32 loop, don't let the app see mouse moves, it may try to start moving again */
++            if (msg.message == WM_MOUSEMOVE || msg.message == WM_NCMOUSEMOVE) continue;
+             if (!NtUserCallMsgFilter( &msg, MSGF_SIZE ))
+             {
+                 NtUserTranslateMessage( &msg, 0 );
+@@ -1560,6 +1595,7 @@
+     }
+ 
+     TRACE( "hwnd %p/%lx done\n", hwnd, win );
++    in_move_resize = FALSE;
+     send_message( hwnd, WM_EXITSIZEMOVE, 0, 0 );
+ }
+ 
+@@ -1575,6 +1611,8 @@
+     struct x11drv_win_data *data;
+ 
+     if (button >= NB_BUTTONS) return FALSE;
++    last_pointer_time = time;
++    window_check_lost_requests( hwnd );
+     flags = button_down_flags[button];
+ 
+     TRACE( "hwnd %p/%lx button %u pos %s\n", hwnd, event->window, button, wine_dbgstr_point( &pt ) );
+@@ -1622,6 +1660,9 @@
+     TRACE( "hwnd %p/%lx pos %s is_hint %d serial %lu\n", hwnd, event->window, wine_dbgstr_point( &pt ),
+            event->is_hint, event->serial );
+ 
++    last_pointer_time = time;
++    window_check_lost_requests( hwnd );
++
+     if (is_old_motion_event( event->serial ))
+     {
+         TRACE( "pos %d,%d old serial %lu, ignoring\n", event->x, event->y, event->serial );
+@@ -1647,6 +1688,9 @@
+ 
+     x11drv_thread_data()->keymapnotify_hwnd = hwnd;
+ 
++    last_pointer_time = time;
++    window_check_lost_requests( hwnd );
++
+     if (hwnd == NtUserGetAncestor( get_capture_window(), GA_ROOT )) return FALSE;
+ 
+     if (is_old_motion_event( event->serial ))
+diff -ruN a/dlls/winex11.drv/window.c b/dlls/winex11.drv/window.c
+--- a/dlls/winex11.drv/window.c	2026-12-29 01:14:43.652794228 +0700
++++ b/dlls/winex11.drv/window.c	2026-12-29 02:14:49.155543393 +0700
+@@ -1387,6 +1387,7 @@
+ 
+             data->pending_state.net_wm_state ^= (1 << i);
+             data->net_wm_state_serial = NextRequest( data->display );
++            data->net_wm_state_time = NtGetTickCount();
+             TRACE( "window %p/%lx, requesting _NET_WM_STATE %#x serial %lu\n", data->hwnd, data->whole_window,
+                    data->pending_state.net_wm_state, data->net_wm_state_serial );
+             XSendEvent( data->display, DefaultRootWindow( data->display ), False,
+@@ -1424,6 +1425,16 @@
+     }
+ }
+ 
++/* with fractional XWayland scaling, the window size changes by a pixel or two depending on its position */
++static BOOL is_size_rounding( struct x11drv_win_data *data, const RECT *old_rect, const RECT *new_rect )
++{
++    int old_cx = old_rect->right - old_rect->left, old_cy = old_rect->bottom - old_rect->top;
++    int new_cx = new_rect->right - new_rect->left, new_cy = new_rect->bottom - new_rect->top;
++
++    if (!data->managed || data->embedded || old_cx < 200 || old_cy < 200) return FALSE;
++    return new_cx >= old_cx - 2 && new_cx <= old_cx + 2 && new_cy >= old_cy - 2 && new_cy <= old_cy + 2;
++}
++
+ static void window_set_config( struct x11drv_win_data *data, RECT rect, BOOL above )
+ {
+     const RECT *old_rect = &data->pending_state.rect;
+@@ -1432,6 +1443,18 @@
+     RECT *new_rect = &rect;
+     UINT mask = 0;
+ 
++    if (is_size_rounding( data, old_rect, new_rect ))
++    {
++        /* keep the size the window manager rounded to, don't fight over it */
++        new_rect->right = new_rect->left + old_rect->right - old_rect->left;
++        new_rect->bottom = new_rect->top + old_rect->bottom - old_rect->top;
++    }
++    /* the win32 position is rounded with DPI scaling, don't echo it back to the window manager: it's one request
++     * for every step of an interactive move, and KWin drops them */
++    if (is_size_rounding( data, old_rect, new_rect ) &&
++        new_rect->left >= old_rect->left - 2 && new_rect->left <= old_rect->left + 2 &&
++        new_rect->top >= old_rect->top - 2 && new_rect->top <= old_rect->top + 2) *new_rect = *old_rect;
++
+     /* only the size is allowed to change for the desktop window or systray docked windows */
+     if (data->whole_window == root_window || data->embedded)
+     {
+@@ -1487,6 +1510,7 @@
+     data->pending_state.rect = *new_rect;
+     data->pending_state.above = above;
+     data->configure_serial = NextRequest( data->display );
++    data->configure_time = NtGetTickCount();
+     TRACE( "window %p/%lx, requesting config %s mask %#x above %u, serial %lu\n", data->hwnd, data->whole_window,
+            wine_dbgstr_rect(new_rect), mask, above, data->configure_serial );
+     XReconfigureWMWindow( data->display, data->whole_window, data->vis.screen, mask, &changes );
+@@ -1796,6 +1820,7 @@
+     else OffsetRect( &rect, old_rect.left - new_rect.left, old_rect.top - new_rect.top );
+     if (rect.right == old_rect.right && rect.bottom == old_rect.bottom) flags |= SWP_NOSIZE;
+     else if (IsRectEmpty( &rect )) flags |= SWP_NOSIZE;
++    else if (!(data->current_state.net_wm_state & fullscreen_mask) && is_size_rounding( data, &old_rect, &rect )) flags |= SWP_NOSIZE;
+ 
+     /* don't sync win32 position for offscreen windows */
+     if ((data->is_offscreen = !is_window_rect_mapped( &new_rect ))) flags |= SWP_NOMOVE;
+@@ -1983,6 +2008,37 @@
+                          current, expected, prefix, received, NULL );
+ }
+ 
++/* KWin silently drops ConfigureRequest while the window is being interactively moved or resized. Don't
++ * wait forever for a reply, or the win32 position never gets updated again: adopt the last known state. */
++void window_check_lost_requests( HWND hwnd )
++{
++    struct x11drv_win_data *data;
++    DWORD now = NtGetTickCount();
++    BOOL lost = FALSE;
++
++    if (!hwnd || !(data = get_win_data( hwnd ))) return;
++    if (data->managed && data->configure_serial && now - data->configure_time > 500)
++    {
++        WARN( "window %p/%lx lost config request %s/%lu, using %s\n", data->hwnd, data->whole_window,
++              wine_dbgstr_rect(&data->pending_state.rect), data->configure_serial, wine_dbgstr_rect(&data->current_state.rect) );
++        data->desired_state.rect = data->pending_state.rect = data->current_state.rect;
++        data->configure_serial = 0;
++        lost = TRUE;
++    }
++    if (data->managed && data->net_wm_state_serial && now - data->net_wm_state_time > 500 &&
++        data->pending_state.wm_state == NormalState)
++    {
++        WARN( "window %p/%lx lost _NET_WM_STATE request %#x/%lu, using %#x\n", data->hwnd, data->whole_window,
++              data->pending_state.net_wm_state, data->net_wm_state_serial, data->current_state.net_wm_state );
++        data->desired_state.net_wm_state = data->pending_state.net_wm_state = data->current_state.net_wm_state;
++        data->net_wm_state_serial = 0;
++        lost = TRUE;
++    }
++    release_win_data( data );
++
++    if (lost) NtUserPostMessage( hwnd, WM_WINE_WINDOW_STATE_CHANGED, 0, 0 );
++}
++
+ void window_configure_notify( struct x11drv_win_data *data, unsigned long serial, const RECT *value )
+ {
+     RECT *desired = &data->desired_state.rect, *pending = &data->pending_state.rect, *current = &data->current_state.rect;
+@@ -3691,8 +3747,7 @@
+         goto failed;
+     }
+ 
+-    if (NtUserGetWindowLongW( hwnd, GWL_STYLE ) & WS_MAXIMIZE) goto failed;
+-
++    /* KWin restores and moves a maximized window on _NET_WM_MOVERESIZE. */
+     if (!is_net_supported( x11drv_atom(_NET_WM_MOVERESIZE) ))
+     {
+         TRACE( "_NET_WM_MOVERESIZE not supported\n" );
+diff -ruN a/dlls/winex11.drv/x11drv.h b/dlls/winex11.drv/x11drv.h
+--- a/dlls/winex11.drv/x11drv.h	2026-12-29 01:14:43.656119651 +0700
++++ b/dlls/winex11.drv/x11drv.h	2026-12-29 01:14:43.671416386 +0700
+@@ -712,6 +712,8 @@
+     unsigned long wm_normal_hints_serial;/* serial of last pending WM_NORMAL_HINTS request */
+     unsigned long configure_serial;    /* serial of last pending configure request */
+     unsigned long net_wm_icon_serial;  /* serial of last pending _NET_WM_ICON request */
++    DWORD         net_wm_state_time;   /* tick count of last _NET_WM_STATE request */
++    DWORD         configure_time;      /* tick count of last configure request */
+     unsigned long state_locks;         /* X11 state requests lock while updating win32 state */
+ };
+ 
+@@ -729,6 +731,7 @@
+ extern void window_wm_hints_notify( struct x11drv_win_data *data, unsigned long serial, const XWMHints *hints );
+ extern void window_mwm_hints_notify( struct x11drv_win_data *data, unsigned long serial, const MwmHints *hints );
+ extern void window_wm_normal_hints_notify( struct x11drv_win_data *data, unsigned long serial, const XSizeHints *hints );
++extern void window_check_lost_requests( HWND hwnd );
+ extern void window_configure_notify( struct x11drv_win_data *data, unsigned long serial, const RECT *rect );
+ 
+ extern void set_net_active_window( HWND hwnd, HWND previous );

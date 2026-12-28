@@ -25,6 +25,11 @@ grep -q 'HELPER_VERSION="0.7.2"' config/manifest.sh || { echo "Missing helper ve
 [[ -f src/line-shadow-fix.c ]] || { echo "Missing shadow-fix source" >&2; exit 1; }
 [[ -f src/explorer-xdg.c && -f src/file-dialog.c && -f src/portal-file-dialog.c ]] || { echo "Missing native desktop helper sources" >&2; exit 1; }
 [[ -f flake.nix && -f default.nix && -f flake.lock && -f assets/fonts.conf ]] || { echo "Missing Nix flake packaging" >&2; exit 1; }
+for patch in patches/wine-11.23-ptmaxposition.patch patches/wine-11.23-window-placement.patch patches/wine-11.23-kwin-drag.patch; do
+  [[ -f "$patch" ]] || { echo "Missing Wine KWin patch: $patch" >&2; exit 1; }
+  grep -Fq "./$patch" default.nix || { echo "Nix package does not apply $patch" >&2; exit 1; }
+done
+grep -Eq 'LINE_HELPER_RUNNER_DIR=.*winePatched' default.nix || { echo "Nix wrapper does not use the patched Wine runner" >&2; exit 1; }
 [[ -f src/emoji-merge-patch.py && -f src/font-fallback-patch.py ]] || { echo "Missing emoji/font fallback patch scripts" >&2; exit 1; }
 [[ -x bin/line-xdg-open.sh && -x bin/line-file-dialog.sh ]] || { echo "Missing native desktop helper scripts" >&2; exit 1; }
 [[ "$(head -n 1 src/line-shadow-fix.c)" == "#define _GNU_SOURCE" ]] || { echo "Shadow-fix source is not plain C" >&2; exit 1; }

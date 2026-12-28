@@ -97,6 +97,10 @@ line-linux repair --fonts
 
 This installs the helper's `dwrite.dll`, which stops new ones (see [`:Zone.Identifier` files next to downloads](../README.md#zoneidentifier-files-next-to-downloads)). It needs the same build tools as color emoji.
 
+## Maximizing LINE on a secondary monitor moves it to the primary monitor
+
+Wine computes `ptMaxPosition` relative to the primary monitor, and Wine 11.23's `SetWindowPlacement` conversion also turns LINE's unset `(-1,-1)` maximized position into the primary monitor's origin and picks the wrong monitor for work-area coordinates. The Nix package builds Wine with the patches in `patches/` (`ptmaxposition`, `window-placement` and `kwin-drag`) to fix maximizing/restoring on secondary monitors, dragging a maximized window out of maximize, and KWin interactive move edge cases; reinstall or upgrade the Nix package, then restart LINE. The non-Nix installer's pinned Kron4ek runner does not include these patches yet.
+
 ## Special characters or new emoji show as boxes
 
 The helper builds `LineFallback.ttf` (DejaVu Sans + Noto Javanese/Tibetan/decorative scripts) and merges newer Noto Emoji glyphs into Twemoji. Reinstall the font profile after upgrading or if a symbol is still missing:

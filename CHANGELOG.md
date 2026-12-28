@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Patch the Nix Wine 11.23 build with the KWin multi-monitor fixes (`patches/wine-11.23-ptmaxposition.patch` from `edemir206/wine-kwin-multimonitor-fix`, LGPL-2.1-or-later): keep a window maximized on a secondary monitor there, convert `SetWindowPlacement` work-area coordinates against the window's monitor instead of turning the unset `(-1,-1)` maximized position into the primary monitor's origin, and rebase patches 0002–0004 for KWin's dropped configure/state requests and interactive move/resize edge cases, including dragging a maximized window out of maximize (`patches/wine-11.23-kwin-drag.patch`).
+
 ## 0.7.2 — 2026-12-28
 
 - Fix special-character boxes in LINE names and messages: build `LineFallback.ttf` from DejaVu Sans plus Noto Javanese, Tibetan and other decorative script fonts, and map `Segoe UI Symbol`, `Segoe UI Historic`, `Javanese Text` and `Microsoft Himalaya` to it.
