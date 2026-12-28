@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.6.0 — 2026-12-28
 
 - Port native Linux desktop integration from `Premkub06/line-desktop-nix` (MIT): LINE's Attach / Save As dialogs now use the host file picker through `line_filedlg.dll` and the XDG Desktop Portal FileChooser (`kdialog` / `zenity` fallback), and `explorer.exe` routes Open folder / Open file / URLs to the host file manager and default apps.
 - Detect a running `fcitx5` or `IBus` daemon when `XMODIFIERS` is unset and pass the IME module variables to the detached LINE service.
