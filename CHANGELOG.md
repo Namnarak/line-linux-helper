@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.1 — 2026-12-28
+
+- Verify the Nix-built native shims with an ASCII marker instead of searching for the UTF-16 Windows environment variable names. This fixes the native file picker, host file manager and URL handlers being skipped during a Nix install (`doctor` now reports `Native integration: File picker / host apps`).
+
 ## 0.7.0 — 2026-12-28
 
 - Add Nix flake packaging (`flake.nix`, `default.nix`, `flake.lock`, app, overlay and NixOS module) with prebuilt dwrite, explorer, file-dialog, portal, shadow and Twemoji artifacts, bundled LINE Seed/fontconfig and a Nix Wine Staging runner override. The wrapper uses Nix Mesa/libglvnd on non-NixOS hosts.
