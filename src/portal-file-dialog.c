@@ -11,6 +11,8 @@
  *   0 = request handled (selected paths on stdout, or empty if cancelled)
  *   2 = portal unavailable or D-Bus error
  */
+#define _POSIX_C_SOURCE 200809L
+
 #include <ctype.h>
 #include <dbus/dbus.h>
 #include <stdint.h>
