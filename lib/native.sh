@@ -94,8 +94,8 @@ native_stamp_path() {
 native_windows_files_present() {
   local sys32="$PREFIX/drive_c/windows/system32"
   [[ -f $sys32/line_filedlg.dll && -f $sys32/explorer.exe && -f $PREFIX/drive_c/windows/explorer.exe ]] \
-    && grep -aqF 'LINE_XDG_OPEN_BIN' "$sys32/explorer.exe" \
-    && grep -aqF 'LINE_FILE_DIALOG_BIN' "$sys32/line_filedlg.dll"
+    && grep -aqF 'line-linux-helper-explorer-shim' "$sys32/explorer.exe" \
+    && grep -aqF 'line-linux-helper-filedlg-shim' "$sys32/line_filedlg.dll"
 }
 
 native_status() {
@@ -195,6 +195,8 @@ install_native_integration() {
       install -m 0644 "$fdlg" "$sys32/line_filedlg.dll" || warn "Could not install line_filedlg.dll"
       if native_windows_files_present; then
         windows_ready=1
+      else
+        warn "Native file picker and host file manager shims did not install correctly; skipping registry setup"
       fi
     else
       warn "Native Windows shims were not built; they need a MinGW-w64 or Zig compiler, or uv to fetch Zig"

@@ -21,6 +21,8 @@
 #pragma clang diagnostic ignored "-Wdll-attribute-on-redeclaration"
 #endif
 
+__attribute__((used)) static const char helper_marker[] = "line-linux-helper-filedlg-shim";
+
 static volatile LONG g_lock_count = 0;
 
 /* --------------------------------------------------------------------------

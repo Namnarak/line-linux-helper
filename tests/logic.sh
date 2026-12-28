@@ -414,8 +414,8 @@ STUB
     "$RUNNERS_HOME/$RUNNER_NAME/lib/wine/x86_64-windows"
   printf 'builtin-explorer' > "$RUNNERS_HOME/$RUNNER_NAME/lib/wine/x86_64-windows/explorer.exe"
   printf 'portal-helper' > "$TMP/native-build/portal"
-  printf 'explorer-shim LINE_XDG_OPEN_BIN' > "$TMP/native-build/explorer.exe"
-  printf 'filedlg-shim LINE_FILE_DIALOG_BIN' > "$TMP/native-build/line_filedlg.dll"
+  printf 'explorer-shim line-linux-helper-explorer-shim' > "$TMP/native-build/explorer.exe"
+  printf 'filedlg-shim line-linux-helper-filedlg-shim' > "$TMP/native-build/line_filedlg.dll"
   # shellcheck disable=SC2329 # called by install_native_integration
   build_portal_file_dialog() { printf '%s' "$TMP/native-build/portal"; }
   # shellcheck disable=SC2329 # called by install_native_integration
@@ -443,7 +443,7 @@ STUB
   # A second run refreshes registry entries without overwriting a signed DLL.
   printf ' signed' >> "$PREFIX/drive_c/windows/system32/line_filedlg.dll"
   install_native_integration
-  [[ "$(cat "$PREFIX/drive_c/windows/system32/line_filedlg.dll")" == 'filedlg-shim LINE_FILE_DIALOG_BIN signed' ]]
+  [[ "$(cat "$PREFIX/drive_c/windows/system32/line_filedlg.dll")" == 'filedlg-shim line-linux-helper-filedlg-shim signed' ]]
   native_status
 )
 
