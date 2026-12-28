@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.1 — 2026-12-28
+
+- Keep native integration repair incremental: reuse installed native shims and only refresh registry entries, so signed `line_filedlg.dll` and the other Wine DLL signatures are not overwritten and re-signed on every repair.
+
 ## 0.6.0 — 2026-12-28
 
 - Port native Linux desktop integration from `Premkub06/line-desktop-nix` (MIT): LINE's Attach / Save As dialogs now use the host file picker through `line_filedlg.dll` and the XDG Desktop Portal FileChooser (`kdialog` / `zenity` fallback), and `explorer.exe` routes Open folder / Open file / URLs to the host file manager and default apps.
