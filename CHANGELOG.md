@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Add Nix flake packaging (`flake.nix`, `default.nix`, `flake.lock`, app, overlay and NixOS module) with prebuilt dwrite, explorer, file-dialog, portal, shadow and Twemoji artifacts, bundled LINE Seed/fontconfig and a Nix Wine Staging runner override. The wrapper uses Nix Mesa/libglvnd on non-NixOS hosts.
+- Detect nixGL wrappers (`nixglhost`, `nixGL`, `nixGLNvidia`, `nixGLMesa`, `nixGLIntel`) and add `launch --no-nixgl`; add `line-linux winecfg`.
+- Set Wine `InputStyle=root` for host IME input and restore the window of an already-running LINE instance instead of doing nothing.
+- Add experimental `line-linux launch --wayland` for native Wine Wayland (clears `DISPLAY`, passes `WAYLAND_DISPLAY`, skips the X11 shadow helper).
+- Credit line-desktop-nix's `assets/fonts.conf` in `THIRD_PARTY_NOTICES.md`.
+
 ## 0.6.1 — 2026-12-28
 
 - Keep native integration repair incremental: reuse installed native shims and only refresh registry entries, so signed `line_filedlg.dll` and the other Wine DLL signatures are not overwritten and re-signed on every repair.

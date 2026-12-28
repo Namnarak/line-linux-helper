@@ -11,6 +11,7 @@ install_desktop_entry() {
     run cp -f "$icon_source" "$icon"
   fi
 
+  local helper_bin="${LINE_HELPER_BIN:-$BIN_HOME/line-linux}"
   local desktop="$DESKTOP_HOME/line-linux-helper.desktop"
   if [[ ${DRY_RUN:-0} == 1 ]]; then
     info "Would write desktop entry: $desktop"
@@ -23,7 +24,7 @@ Type=Application
 Name=LINE
 GenericName=Instant Messenger
 Comment=LINE Desktop via line-linux-helper
-Exec=$BIN_HOME/line-linux launch
+Exec=$helper_bin launch
 Icon=${icon_source:+$icon}
 Terminal=false
 Categories=Network;InstantMessaging;Chat;
@@ -34,7 +35,7 @@ Actions=Quit;
 
 [Desktop Action Quit]
 Name=Quit LINE
-Exec=$BIN_HOME/line-linux quit
+Exec=$helper_bin quit
 DESKTOP
   if [[ -z "$icon_source" ]]; then
     sed -i 's|^Icon=$|Icon=internet-chat|' "$desktop"

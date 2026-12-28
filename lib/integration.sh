@@ -1,24 +1,40 @@
 #!/usr/bin/env bash
 
 install_shadow_fix() {
+  if [[ $DISPLAY_BACKEND == wayland ]]; then
+    info "LINE shadow fix skipped: native Wayland mode uses no X11 shadow window."
+    return 0
+  fi
   if [[ -z ${DISPLAY:-} ]]; then
     info "LINE shadow fix skipped: no X11 or XWayland DISPLAY."
     return 0
   fi
   ensure_xauthority
-  if ! command -v systemctl >/dev/null || ! systemctl --user show-environment >/dev/null 2>&1 || ! command -v pkg-config >/dev/null || ! pkg-config --exists xcb || ! command -v cc >/dev/null; then
-    warn "LINE shadow fix skipped: user systemd, compiler or XCB headers unavailable."
+  if ! command -v systemctl >/dev/null || ! systemctl --user show-environment >/dev/null 2>&1; then
+    warn "LINE shadow fix skipped: user systemd unavailable."
+    return 0
+  fi
+  if [[ -z ${LINE_HELPER_SHADOW_FIX_BIN:-} ]] && { ! command -v pkg-config >/dev/null || ! pkg-config --exists xcb || ! command -v cc >/dev/null; }; then
+    warn "LINE shadow fix skipped: compiler or XCB headers unavailable."
     return 0
   fi
   if [[ ${DRY_RUN:-0} == 1 ]]; then info "Would install LINE shadow service"; return 0; fi
   local unitdir="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user" binary="$APP_HOME/line-shadow-fix"
   local -a xcb_flags=()
-  read -r -a xcb_flags <<< "$(pkg-config --cflags --libs xcb)"
   mkdir -p "$unitdir"
-  if ! cc -std=c11 -O2 -Wall -Wextra -Werror "$ROOT_DIR/src/line-shadow-fix.c" "${xcb_flags[@]}" -o "$binary.new"; then
-    warn "Could not compile shadow fix; skipping."
-    rm -f "$binary.new"
-    return 0
+  if [[ -n ${LINE_HELPER_SHADOW_FIX_BIN:-} && -x ${LINE_HELPER_SHADOW_FIX_BIN} ]]; then
+    if ! install -m 0755 "$LINE_HELPER_SHADOW_FIX_BIN" "$binary.new"; then
+      warn "Could not install the prebuilt shadow fix; skipping."
+      rm -f "$binary.new"
+      return 0
+    fi
+  else
+    read -r -a xcb_flags <<< "$(pkg-config --cflags --libs xcb)"
+    if ! cc -std=c11 -O2 -Wall -Wextra -Werror "$ROOT_DIR/src/line-shadow-fix.c" "${xcb_flags[@]}" -o "$binary.new"; then
+      warn "Could not compile shadow fix; skipping."
+      rm -f "$binary.new"
+      return 0
+    fi
   fi
   if systemctl --user is-enabled --quiet line-shadow-fix.service 2>/dev/null || systemctl --user is-active --quiet line-shadow-fix.service 2>/dev/null; then
     if [[ -f "$unitdir/line-shadow-fix.service" ]] && grep -Fxq 'ExecStart=%h/.local/bin/line-shadow-fix' "$unitdir/line-shadow-fix.service"; then

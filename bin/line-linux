@@ -39,8 +39,9 @@ line-linux-helper — unofficial LINE-on-Linux setup helper
 
 Usage:
   line-linux install [--dry-run] [--no-packages] [--no-desktop] [--no-launch] [--ui-font noto|line-seed] [--prefix PATH]
-  line-linux launch [--prefix PATH]
+  line-linux launch [--wayland] [--no-nixgl] [--prefix PATH]
   line-linux quit [--prefix PATH]
+  line-linux winecfg [--prefix PATH]
   line-linux update [--prefix PATH]
   line-linux repair [--fonts|--graphics|--signatures|--native] [--no-packages] [--ui-font noto|line-seed] [--prefix PATH]
   line-linux doctor [--prefix PATH]
@@ -89,6 +90,8 @@ parse_common_flags() {
       --no-packages) NO_PACKAGES=1 ;;
       --no-desktop) NO_DESKTOP=1 ;;
       --no-launch) NO_LAUNCH=1 ;;
+      --no-nixgl) LINE_HELPER_NO_NIXGL=1 ;;
+      --wayland) DISPLAY_BACKEND=wayland ;;
       --prefix)
         shift
         (($#)) || die "--prefix requires a path"
@@ -379,7 +382,7 @@ if [[ "$COMMAND" == scale ]]; then
   exec bash "$BIN_DIR/fix-scale.sh" "$@"
 fi
 DRY_RUN=0
-NO_PACKAGES=0
+NO_PACKAGES=${LINE_HELPER_NO_PACKAGES:-0}
 NO_DESKTOP=0
 NO_LAUNCH=0
 ASSUME_YES=0
@@ -391,6 +394,7 @@ case "$COMMAND" in
   install) cmd_install ;;
   launch) validate_runtime_config; launch_line ;;
   quit) cmd_quit ;;
+  winecfg) validate_runtime_config; winecfg_line ;;
   update) cmd_update ;;
   repair) cmd_repair ;;
   doctor) validate_runtime_config; doctor_line ;;

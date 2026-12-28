@@ -11,6 +11,7 @@ under the MIT License:
 - `src/portal-file-dialog.c`
 - `bin/line-xdg-open.sh`
 - `bin/line-file-dialog.sh`
+- `assets/fonts.conf` (adapted with Nix font paths)
 
 The XAUTHORITY recovery logic was also adapted from the same project.
 
