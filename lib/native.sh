@@ -72,15 +72,24 @@ build_portal_file_dialog() {
   printf '%s' "$out"
 }
 
-native_stamp_path() { printf '%s/.line-linux-native-%s' "$PREFIX" "$NATIVE_PROFILE_VERSION"; }
+native_stamp_path() {
+  local sum
+  sum=$(native_source_sum src/explorer-xdg.c src/file-dialog.c src/portal-file-dialog.c) || return 1
+  sum=$(printf '%s %s %s %s' "$NATIVE_PROFILE_VERSION" "$RUNNER_NAME" "$ROOT_DIR" "$sum" | sha256sum | cut -c1-16)
+  printf '%s/.line-linux-native-%s' "$PREFIX" "$sum"
+}
 
-native_status() {
-  local sys32="$PREFIX/drive_c/windows/system32" marker
-  marker=$(native_stamp_path)
-  [[ -f $marker && -f $sys32/line_filedlg.dll && -f $sys32/explorer.exe \
-      && -f $PREFIX/drive_c/windows/explorer.exe && -x $APP_HOME/line-portal-file-dialog ]] \
+native_windows_files_present() {
+  local sys32="$PREFIX/drive_c/windows/system32"
+  [[ -f $sys32/line_filedlg.dll && -f $sys32/explorer.exe && -f $PREFIX/drive_c/windows/explorer.exe ]] \
     && grep -aqF 'LINE_XDG_OPEN_BIN' "$sys32/explorer.exe" \
     && grep -aqF 'LINE_FILE_DIALOG_BIN' "$sys32/line_filedlg.dll"
+}
+
+native_status() {
+  local marker
+  marker=$(native_stamp_path) || return 1
+  [[ -f $marker ]] && native_windows_files_present
 }
 
 # Prints the .reg lines for host file dialogs, file manager, URL handlers and
@@ -139,34 +148,58 @@ install_native_integration() {
     return 0
   fi
 
-  local portal='' explorer='' fdlg=''
-  if portal=$(build_portal_file_dialog); then
-    install -m 0755 "$portal" "$APP_HOME/line-portal-file-dialog" \
-      || warn "Could not install the portal file dialog helper"
-  else
-    warn "The file picker portal helper was not built; kdialog or zenity will be used"
+  local current=0 windows_ready=0 portal='' explorer='' fdlg=''
+  if native_status; then
+    current=1
+    windows_ready=1
+    info "Native Linux file picker and host file manager shims are already installed"
   fi
 
-  if explorer=$(build_explorer_shim) && fdlg=$(build_file_dialog_shim); then
-    if [[ -f "$RUNNERS_HOME/$RUNNER_NAME/lib/wine/x86_64-windows/explorer.exe" ]]; then
-      if ! {
-        install -m 0755 "$RUNNERS_HOME/$RUNNER_NAME/lib/wine/x86_64-windows/explorer.exe" "$sys32/explorer_real.exe" \
-          && install -m 0755 "$explorer" "$sys32/explorer.exe" \
-          && install -m 0755 "$explorer" "$win_dir/explorer.exe"
-      }; then
-        warn "Could not install the host file manager shim"
+  if [[ $current -eq 1 ]]; then
+    if [[ ! -x "$APP_HOME/line-portal-file-dialog" ]] && portal=$(build_portal_file_dialog); then
+      install -m 0755 "$portal" "$APP_HOME/line-portal-file-dialog" \
+        || warn "Could not install the portal file dialog helper"
+    fi
+  else
+    if portal=$(build_portal_file_dialog); then
+      install -m 0755 "$portal" "$APP_HOME/line-portal-file-dialog" \
+        || warn "Could not install the portal file dialog helper"
+    else
+      warn "The file picker portal helper was not built; kdialog or zenity will be used"
+    fi
+
+    if explorer=$(build_explorer_shim) && fdlg=$(build_file_dialog_shim); then
+      if [[ -f "$RUNNERS_HOME/$RUNNER_NAME/lib/wine/x86_64-windows/explorer.exe" ]]; then
+        if ! {
+          install -m 0755 "$RUNNERS_HOME/$RUNNER_NAME/lib/wine/x86_64-windows/explorer.exe" "$sys32/explorer_real.exe" \
+            && install -m 0755 "$explorer" "$sys32/explorer.exe" \
+            && install -m 0755 "$explorer" "$win_dir/explorer.exe"
+        }; then
+          warn "Could not install the host file manager shim"
+        fi
+      else
+        warn "Wine's builtin explorer.exe is missing; host file manager integration skipped"
+      fi
+      install -m 0644 "$fdlg" "$sys32/line_filedlg.dll" || warn "Could not install line_filedlg.dll"
+      if native_windows_files_present; then
+        windows_ready=1
       fi
     else
-      warn "Wine's builtin explorer.exe is missing; host file manager integration skipped"
+      warn "Native Windows shims were not built; they need a MinGW-w64 or Zig compiler, or uv to fetch Zig"
     fi
-    install -m 0644 "$fdlg" "$sys32/line_filedlg.dll" || warn "Could not install line_filedlg.dll"
+  fi
+
+  if [[ $windows_ready -eq 1 ]]; then
     if native_registry_reg | import_registry; then
-      touch "$(native_stamp_path)"
-      log "Native Linux file picker and host file manager integration installed"
+      if [[ $current -eq 0 ]]; then
+        rm -f "$PREFIX"/.line-linux-native-*
+        touch "$(native_stamp_path)"
+        log "Native Linux file picker and host file manager integration installed"
+      else
+        info "Native integration registry refreshed"
+      fi
     else
       warn "Could not register the native file picker and host file handlers"
     fi
-  else
-    warn "Native Windows shims were not built; they need a MinGW-w64 or Zig compiler, or uv to fetch Zig"
   fi
 }
