@@ -61,13 +61,28 @@ prepare_emoji_font() {
     return 0
   fi
   local src="$CACHE_HOME/Twemoji.Mozilla-$TWEMOJI_VERSION.ttf"
-  local out="$CACHE_HOME/Twemoji.Mozilla-$TWEMOJI_VERSION-outlined.ttf"
+  local outlined="$CACHE_HOME/Twemoji.Mozilla-$TWEMOJI_VERSION-outlined.ttf"
+  local noto="$CACHE_HOME/NotoEmoji-$NOTO_EMOJI_VERSION.ttf"
+  local merged="$CACHE_HOME/Twemoji.Mozilla-$TWEMOJI_VERSION-merged-$NOTO_EMOJI_VERSION.ttf"
+  local outline_script="$ROOT_DIR/src/twemoji-outline-patch.py"
+  local merge_script="$ROOT_DIR/src/emoji-merge-patch.py"
   fetch_verified "Twemoji Mozilla $TWEMOJI_VERSION" "$TWEMOJI_URL" "$TWEMOJI_SHA256" "$src" || return 1
-  if [[ ! -s "$out" || "$out" -ot "$ROOT_DIR/src/twemoji-outline-patch.py" ]]; then
-    fonttools_python "$ROOT_DIR/src/twemoji-outline-patch.py" "$src" "$out.part" >&2 || { rm -f "$out.part"; return 1; }
-    mv -f "$out.part" "$out"
+  if [[ ! -s "$outlined" || "$outlined" -ot "$outline_script" ]]; then
+    fonttools_python "$outline_script" "$src" "$outlined.part" >&2 || { rm -f "$outlined.part"; return 1; }
+    mv -f "$outlined.part" "$outlined"
   fi
-  printf '%s' "$out"
+  if [[ ! -s "$merged" || "$merged" -ot "$merge_script" ]]; then
+    if fetch_verified "Noto Emoji $NOTO_EMOJI_VERSION" "$NOTO_EMOJI_URL" "$NOTO_EMOJI_SHA256" "$noto" 2>/dev/null \
+        && fonttools_python "$merge_script" "$outlined" "$noto" "$merged.part" >&2; then
+      mv -f "$merged.part" "$merged"
+    else
+      rm -f "$merged.part"
+      warn "Noto Emoji could not be merged; newer emoji may show as boxes"
+      printf '%s' "$outlined"
+      return 0
+    fi
+  fi
+  printf '%s' "$merged"
 }
 
 # Prints a hash of the shim's sources. It fails when one is missing.
@@ -119,10 +134,11 @@ refresh_dwrite_real() {
 # Names the runner, the font and all sources, so a change to any of them
 # installs emoji again.
 emoji_stamp_path() {
-  local shim patch sum
+  local shim outline_patch merge_patch sum
   shim=$(dwrite_shim_sum) || return 1
-  patch=$(sha256sum < "$ROOT_DIR/src/twemoji-outline-patch.py") || return 1
-  sum=$(printf '%s %s %s %s' "$shim" "$patch" "$RUNNER_NAME" "$TWEMOJI_SHA256" | sha256sum)
+  outline_patch=$(sha256sum < "$ROOT_DIR/src/twemoji-outline-patch.py") || return 1
+  merge_patch=$(sha256sum < "$ROOT_DIR/src/emoji-merge-patch.py") || return 1
+  sum=$(printf '%s %s %s %s %s %s %s' "$shim" "$outline_patch" "$merge_patch" "$RUNNER_NAME" "$TWEMOJI_SHA256" "$NOTO_EMOJI_SHA256" "$NOTO_EMOJI_VERSION" | sha256sum)
   printf '%s/.line-linux-emoji-%s' "$PREFIX" "${sum:0:16}"
 }
 

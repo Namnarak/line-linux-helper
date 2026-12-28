@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Fix special-character boxes in LINE names and messages: build `LineFallback.ttf` from DejaVu Sans plus Noto Javanese, Tibetan and other decorative script fonts, and map `Segoe UI Symbol`, `Segoe UI Historic`, `Javanese Text` and `Microsoft Himalaya` to it.
+- Merge newer emoji glyphs from Noto Emoji into the Twemoji font so Unicode 15+ emoji such as 🩷 🩵 🩶 🪿 🫎 render; old emoji keep their COLRv0 color layers.
+- Add DejaVu font packages to the distro dependency lists and bump the font profile to v5.
+
 ## 0.7.1 — 2026-12-28
 
 - Verify the Nix-built native shims with an ASCII marker instead of searching for the UTF-16 Windows environment variable names. This fixes the native file picker, host file manager and URL handlers being skipped during a Nix install (`doctor` now reports `Native integration: File picker / host apps`).

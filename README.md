@@ -210,8 +210,9 @@ The helper also fixes common Wine font-rendering problems seen in LINE:
 - maps the Windows Chinese, Japanese and Korean font names to the distro's Noto Sans CJK when it is installed, and installs Winetricks' CJK fonts otherwise,
 - shows LINE only the Noto and Liberation font directories, so each photo or video viewer starts without enumerating every host font (when Noto Sans or Noto Sans Thai is missing, LINE sees every host font instead),
 - enables RGB subpixel smoothing (gamma 1400),
-- maps missing Windows UI families such as Segoe UI, Tahoma and Leelawadee UI to Noto fallbacks, and
-- draws color emoji with Twemoji Mozilla (see [Color emoji](#color-emoji)).
+- maps missing Windows UI families such as Segoe UI, Tahoma and Leelawadee UI to Noto fallbacks,
+- builds a `LINE Symbols Fallback` font from DejaVu Sans plus Noto Javanese, Tibetan and other decorative script fonts, so symbols such as `꧁ ꧂ ༺ ༻ ✧ ♡` render instead of boxes,
+- draws color emoji with Twemoji Mozilla and merges newer emoji outlines from Noto Emoji (see [Color emoji](#color-emoji)).
 
 Font repairs leave the UI scale alone. `line-linux scale` owns it. `repair --fonts` rewrites LINE's generated fontconfig file, so keep custom font settings in your own file and set `LINE_FONTCONFIG_FILE` to its path.
 
@@ -231,7 +232,7 @@ LINE draws emoji with the Windows font Segoe UI Emoji. Wine 11.23 and LINE's Qt 
 - LINE's Qt drops a glyph whose base outline is empty, and Twemoji's are. `src/twemoji-outline-patch.py` gives each emoji an outline made of its own color layers.
 - Qt reads a color glyph's first layer before stepping to it, and Wine's DirectWrite refuses that order. `src/dwrite-colorfix.c` builds into a small `dwrite.dll` that LINE's processes load. It forwards to a copy of the runner's own DirectWrite, `dwrite_real.dll`, and fixes only that call.
 
-The font comes from Mozilla's GitHub release and is checked against a pinned SHA-256. Building needs python3 with fontTools and a MinGW-w64 or Zig compiler. When they are missing and `uv` is installed, the helper downloads fontTools and Zig wheels from PyPI and checks them against pinned SHA-256 hashes. Without either, install continues without color emoji. `line-linux doctor` shows whether they are installed.
+The Twemoji font comes from Mozilla's GitHub release and newer emoji outlines come from Noto Emoji; both are checked against pinned SHA-256 hashes. Building the emoji font and the symbol fallback font needs python3 with fontTools; the color-emoji `dwrite.dll` also needs a MinGW-w64 or Zig compiler. When they are missing and `uv` is installed, the helper downloads fontTools and Zig wheels from PyPI and checks them against pinned SHA-256 hashes. Without either, install continues without color emoji. `line-linux doctor` shows whether they are installed.
 
 ### Photo viewer on LINE 26.7
 

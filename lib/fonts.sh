@@ -40,6 +40,14 @@ WINE_FONT_KEYS=(
   'HKLM\Software\Microsoft\Windows\CurrentVersion\Fonts'
 )
 
+FALLBACK_FONT='LineFallback.ttf'
+FALLBACK_FAMILY='LINE Symbols Fallback'
+FALLBACK_SCRIPT_FAMILIES=(
+  'Noto Sans Javanese' 'Noto Serif Tibetan' 'Noto Sans Myanmar' 'Noto Sans Lao'
+  'Noto Sans Khmer' 'Noto Sans Balinese' 'Noto Sans Tai Tham' 'Noto Sans Cham'
+  'Noto Sans Kayah Li' 'Noto Sans Sundanese'
+)
+
 line_fontconfig_path() { printf '%s/fontconfig-no-noto-color-emoji.conf' "$APP_HOME"; }
 
 # True when the host (not LINE's font set) has a font of family $1.
@@ -249,6 +257,75 @@ install_line_seed_fonts() {
   [[ $ok == 1 ]] || { warn "Could not install LINE Seed Sans TH into the prefix"; return 1; }
 }
 
+# Finds a host font file for a family, ignoring LINE's own restricted fontconfig.
+host_font_file() {
+  command -v fc-match >/dev/null 2>&1 || return 1
+  local family=$1 matched file
+  matched=$(env -u FONTCONFIG_FILE fc-match -f '%{family[0]}\n%{file}\n' "$family" 2>/dev/null || true)
+  file=$(printf '%s\n' "$matched" | sed -n '2p')
+  [[ -n $file && -r $file ]] || return 1
+  case "$(printf '%s\n' "$matched" | sed -n '1p')" in
+    "$family"|"$family "*|"$family,"*) ;;
+    *) return 1 ;;
+  esac
+  printf '%s' "$file"
+}
+
+# Builds a broad symbol fallback font from DejaVu Sans plus the Noto script fonts
+# DejaVu lacks. Qt asks for "Segoe UI Symbol" for glyphs missing from LINE's UI
+# font; one family containing Javanese, Tibetan and the other decorative scripts
+# avoids tofu boxes in names and messages. A prebuilt font can be supplied with
+# LINE_HELPER_FALLBACK_FONT (used by the Nix package).
+prepare_fallback_font() {
+  local override=${LINE_HELPER_FALLBACK_FONT:-}
+  if [[ -n $override && -r $override ]]; then
+    printf '%s' "$override"
+    return 0
+  fi
+  local base='' family file script sum out tmp
+  base=$(host_font_file 'DejaVu Sans' || true)
+  if [[ -z $base ]]; then
+    return 1
+  fi
+  local -a sources=()
+  for family in "${FALLBACK_SCRIPT_FAMILIES[@]}"; do
+    if file=$(host_font_file "$family"); then
+      sources+=("$file")
+    fi
+  done
+  script="$ROOT_DIR/src/font-fallback-patch.py"
+  sum=$(sha256sum "$script" "$base" "${sources[@]}" 2>/dev/null | sha256sum | cut -c1-16) || return 1
+  out="$CACHE_HOME/LineFallback-$sum.ttf"
+  if [[ ! -s $out ]]; then
+    tmp=$(mktemp -d "$CACHE_HOME/fallback-build.XXXXXX") || return 1
+    if ! fonttools_python "$script" "$base" "$tmp/LineFallback.ttf" "${sources[@]}" >&2 || ! mv -f "$tmp/LineFallback.ttf" "$out"; then
+      rm -rf "$tmp"
+      return 1
+    fi
+    rm -rf "$tmp"
+    find "$CACHE_HOME" -maxdepth 1 -name 'LineFallback-*.ttf' ! -name "${out##*/}" -delete
+  fi
+  printf '%s' "$out"
+}
+
+fallback_registry_reg() {
+  printf '%s\n' '[HKEY_LOCAL_MACHINE\Software\Microsoft\Windows NT\CurrentVersion\Fonts]' \
+    "\"$FALLBACK_FAMILY (TrueType)\"=\"$FALLBACK_FONT\""
+}
+
+install_fallback_font() {
+  local fallback=''
+  if ! fallback=$(prepare_fallback_font); then
+    warn "Symbol fallback font could not be built; special characters may show as boxes"
+    return 0
+  fi
+  if ! install -m 0644 "$fallback" "$PREFIX/drive_c/windows/Fonts/$FALLBACK_FONT"; then
+    warn "Could not install the symbol fallback font"
+    return 0
+  fi
+  fallback_registry_reg | import_registry || warn "Could not register the symbol fallback font"
+}
+
 # Prints the font profile as .reg lines: RGB smoothing equivalent to Winetricks
 # fontsmooth=rgb (kept inline so repair does not depend on the verb changing
 # between winetricks releases), replacements for missing Windows UI families,
@@ -264,6 +341,10 @@ font_profile_reg() {
   for name in 'Leelawadee UI' 'Leelawadee UI Semilight'; do printf '"%s"="%s"\n' "$name" "$2"; done
   for name in 'Tahoma' 'Arial Unicode MS'; do printf '"%s"="%s"\n' "$name" "$3"; done
   for name in 'Arial' 'Microsoft Sans Serif'; do printf '"%s"="%s"\n' "$name" "$4"; done
+  # Qt's fallback for glyphs outside the UI font: symbols, Javanese, Tibetan, etc.
+  for name in 'Segoe UI Symbol' 'Segoe UI Historic' 'Javanese Text' 'Microsoft Himalaya'; do
+    printf '"%s"="%s"\n' "$name" "$FALLBACK_FAMILY"
+  done
   printf '%s\n' '' '[HKEY_CURRENT_USER\Software\Wine\X11 Driver]' \
     '"InputStyle"="root"' '"ClientSideAntiAliasWithCore"="Y"' '"ClientSideAntiAliasWithRender"="Y"'
 }
@@ -303,6 +384,7 @@ apply_font_profile() {
     segoe_ui='LINE Seed Sans TH' leelawadee_ui='LINE Seed Sans TH'
   fi
   info "Font families: UI=$segoe_ui, Thai UI=$leelawadee_ui, metric-sans=$metric_sans"
+  install_fallback_font
   font_profile_reg "$segoe_ui" "$leelawadee_ui" "$latin_ui" "$metric_sans" | import_registry \
     || die "Could not write the font profile into the Wine registry"
 
@@ -315,6 +397,7 @@ font_profile_status() {
   RUNNER_BIN="$RUNNERS_HOME/$RUNNER_NAME/bin"
   [[ -x "$RUNNER_BIN/wine" && -f "$PREFIX/system.reg" ]] || return 1
   [[ -f "$PREFIX/.line-linux-font-profile-$FONT_PROFILE_VERSION" ]] || return 1
+  [[ -f "$PREFIX/drive_c/windows/Fonts/$FALLBACK_FONT" ]] || return 1
   wine_env
 
   local wine="$RUNNER_BIN/wine" type gamma

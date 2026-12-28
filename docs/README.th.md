@@ -177,6 +177,16 @@ helper จะดาวน์โหลดฟอนต์จาก seed.line.me �
 
 Wine ต้องใช้คุกกี้ `XAUTHORITY` ของ XWayland เพื่อสร้างหน้าต่าง หากตัวเรียกไม่ได้ส่งตัวแปรนี้มา helper จะค้นหาจาก `systemctl --user show-environment`, `/run/user/<uid>/xauth_*` หรือ `~/.Xauthority` แล้วส่งต่อให้ Wine, บริการ LINE ที่แยกออกมา และ shadow service โดยอัตโนมัติ หากยังพบข้อความ `Authorization required` หรือ `nodrv_CreateWindow` ให้ตรวจว่าทั้ง `DISPLAY` และ `XAUTHORITY` ถูกส่งเข้า user manager ด้วย `systemctl --user show-environment | grep -E '^(DISPLAY|XAUTHORITY)='` แล้วเปิด LINE ใหม่ด้วย `line-linux launch`
 
+## อักขระพิเศษหรืออีโมจิใหม่ขึ้นเป็นกล่อง
+
+helper จะสร้างฟอนต์ `LineFallback.ttf` จาก DejaVu Sans + Noto Javanese/Tibetan และสคริปต์ตกแต่งอื่น ๆ และรวมอีโมจิใหม่จาก Noto Emoji เข้ากับ Twemoji หากยังเห็นเป็นกล่องหรือเพิ่งอัปเกรด ให้รัน:
+
+```bash
+line-linux repair --fonts
+```
+
+ต้องมี `DejaVu Sans`, ฟอนต์ Noto script (เช่น Noto Javanese/Tibetan) และ `python3` ที่มี `fontTools` (helper ใช้ `uv` ดาวน์โหลด wheel ที่ pin ไว้ได้) แล้วเปิด LINE ใหม่ อีโมจิเก่ายังเป็นสี ส่วนอีโมจิใหม่ที่มาจาก Noto Emoji จะเป็นสีขาวดำจนกว่า Twemoji จะมีสีให้
+
 ## หน้าต่างเลือกไฟล์, file manager และการพิมพ์ไทย
 
 ส่วนนี้ port มาจาก [Premkub06/line-desktop-nix](https://github.com/Premkub06/line-desktop-nix) ดูรายละเอียดสิทธิ์ที่ [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md)

@@ -34,7 +34,7 @@ install_dependencies() {
 
   case "$DISTRO_FAMILY" in
     arch)
-      local -a arch_packages=(curl ca-certificates tar xz openssl winetricks cabextract unzip git cmake make gcc pkgconf fontconfig dbus)
+      local -a arch_packages=(curl ca-certificates tar xz openssl winetricks cabextract unzip git cmake make gcc pkgconf fontconfig dbus ttf-dejavu)
       # zlib-ng-compat provides the zlib ABI on CachyOS and conflicts with
       # the separate zlib package. Preserve the installed provider.
       if pacman -Q zlib >/dev/null 2>&1; then
@@ -51,25 +51,25 @@ install_dependencies() {
       ;;
     debian)
       run as_root apt-get update
-      run as_root apt-get install -y curl ca-certificates tar xz-utils openssl winetricks cabextract unzip git cmake build-essential pkg-config libssl-dev zlib1g-dev libdbus-1-dev fontconfig
+      run as_root apt-get install -y curl ca-certificates tar xz-utils openssl winetricks cabextract unzip git cmake build-essential pkg-config libssl-dev zlib1g-dev libdbus-1-dev fontconfig fonts-dejavu-core
       if ! run as_root apt-get install -y fonts-noto-core fonts-liberation2; then
         warn "Could not install fonts-noto-core automatically; Thai/UI fallback may look worse."
       fi
       ;;
     fedora)
-      run as_root dnf install -y curl ca-certificates tar xz openssl winetricks cabextract unzip git cmake gcc make pkgconf-pkg-config openssl-devel zlib-devel dbus-devel fontconfig
+      run as_root dnf install -y curl ca-certificates tar xz openssl winetricks cabextract unzip git cmake gcc make pkgconf-pkg-config openssl-devel zlib-devel dbus-devel fontconfig dejavu-sans-fonts
       if ! run as_root dnf install -y google-noto-sans-fonts google-noto-sans-thai-fonts liberation-sans-fonts; then
         warn "Could not install Noto Sans/Thai automatically; Thai/UI fallback may look worse."
       fi
       ;;
     opensuse)
-      run as_root zypper --non-interactive install curl ca-certificates tar xz openssl winetricks cabextract unzip git cmake gcc make pkg-config libopenssl-devel zlib-devel dbus-1-devel fontconfig
+      run as_root zypper --non-interactive install curl ca-certificates tar xz openssl winetricks cabextract unzip git cmake gcc make pkg-config libopenssl-devel zlib-devel dbus-1-devel fontconfig dejavu-fonts
       if ! run as_root zypper --non-interactive install google-noto-fonts liberation-fonts; then
         warn "Could not install google-noto-fonts automatically; install a Noto Sans + Thai package manually if available."
       fi
       ;;
     *)
-      warn "Unsupported package manager. Install these manually: curl tar xz openssl winetricks git cmake C compiler pkg-config fontconfig Noto/Liberation fonts OpenSSL+zlib development headers and libdbus-1 development files"
+      warn "Unsupported package manager. Install these manually: curl tar xz openssl winetricks git cmake C compiler pkg-config fontconfig Noto/Liberation/DejaVu fonts OpenSSL+zlib development headers and libdbus-1 development files"
       ;;
   esac
 
