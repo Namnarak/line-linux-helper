@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.1 — 2026-12-28
 
 - Stop leaving a `photo.jpg:Zone.Identifier` file next to every photo, video or file downloaded from a chat. The helper's `dwrite.dll` refuses that name inside `LINE.exe`. Files already on disk are not touched.
 - Recover the session's XWayland `XAUTHORITY` cookie when the launch environment dropped it, so Wine, the detached LINE service and the shadow helper can open X11 windows instead of failing with `Authorization required`.
