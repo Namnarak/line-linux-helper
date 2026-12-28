@@ -97,6 +97,16 @@ line-linux repair --fonts
 
 This installs the helper's `dwrite.dll`, which stops new ones (see [`:Zone.Identifier` files next to downloads](../README.md#zoneidentifier-files-next-to-downloads)). It needs the same build tools as color emoji.
 
+## Special characters or new emoji show as boxes
+
+The helper builds `LineFallback.ttf` (DejaVu Sans + Noto Javanese/Tibetan/decorative scripts) and merges newer Noto Emoji glyphs into Twemoji. Reinstall the font profile after upgrading or if a symbol is still missing:
+
+```bash
+line-linux repair --fonts
+```
+
+This needs `DejaVu Sans`, the Noto script fonts (for example the Javanese and Tibetan Noto packages), and `python3` with `fontTools` (the helper can use `uv` to fetch the pinned `fontTools` wheel). Restart LINE afterwards. Emoji older than Unicode 15 stay colored; newer emoji added from Noto Emoji are monochrome until Twemoji adds color layers for them.
+
 ## File dialogs are still Wine dialogs, or Open folder does nothing
 
 The helper's native file picker, host file manager and URL handlers need `libdbus-1` development headers and a MinGW-w64 or Zig compiler. Close LINE and run:

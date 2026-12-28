@@ -32,8 +32,10 @@
   tlwg,
   sarabun-font,
   noto-fonts,
+  noto-fonts-monochrome-emoji,
   ibm-plex,
   liberation_ttf,
+  dejavu_fonts,
   cabextract,
   p7zip,
   gnutar,
@@ -112,6 +114,23 @@ let
   } ''
     mkdir -p "$out"
     python3 ${./src/twemoji-outline-patch.py} ${twemojiRaw} "$out/Twemoji.Mozilla.ttf"
+    python3 ${./src/emoji-merge-patch.py} "$out/Twemoji.Mozilla.ttf" \
+      ${noto-fonts-monochrome-emoji}/share/fonts/noto/NotoEmoji.ttf "$out/Twemoji.Mozilla.merged.ttf"
+    mv "$out/Twemoji.Mozilla.merged.ttf" "$out/Twemoji.Mozilla.ttf"
+  '';
+
+  fallbackFont = runCommand "line-linux-helper-fallback-font" {
+    nativeBuildInputs = [ (python3.withPackages (ps: [ ps.fonttools ])) ];
+  } ''
+    mkdir -p "$out"
+    python3 ${./src/font-fallback-patch.py} \
+      ${dejavu_fonts}/share/fonts/truetype/DejaVuSans.ttf \
+      "$out/LineFallback.ttf" \
+      $(find ${noto-fonts}/share/fonts/noto -maxdepth 1 -type f \( \
+        -name 'NotoSansJavanese.ttf' -o -name 'NotoSerifTibetan.ttf' -o -name 'NotoSansMyanmar.ttf' \
+        -o -name 'NotoSansLao.ttf' -o -name 'NotoSansKhmer.ttf' -o -name 'NotoSansBalinese.ttf' \
+        -o -name 'NotoSansTaiTham.ttf' -o -name 'NotoSansCham.ttf' -o -name 'NotoSansKayahLi.ttf' \
+        -o -name 'NotoSansSundanese.ttf' \) | sort)
   '';
 
   lineSeedSansThZip = fetchurl {
@@ -172,6 +191,7 @@ let
       export LINE_FONTCONFIG_FILE="${lineFontConfig}"
       export FONTCONFIG_FILE="${lineFontConfig}"
       export LINE_HELPER_EMOJI_FONT="${twemojiOutlined}/Twemoji.Mozilla.ttf"
+      export LINE_HELPER_FALLBACK_FONT="${fallbackFont}/LineFallback.ttf"
       export LINE_HELPER_DWRITE_SHIM="${dwriteShim}/dwrite.dll"
       export LINE_HELPER_EXPLORER_SHIM="${explorerShim}/explorer.exe"
       export LINE_HELPER_FILE_DIALOG_SHIM="${fileDialogShim}/line_filedlg.dll"

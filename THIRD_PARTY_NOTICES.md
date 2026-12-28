@@ -15,6 +15,10 @@ under the MIT License:
 
 The XAUTHORITY recovery logic was also adapted from the same project.
 
+## Fonts and font patches
+
+The emoji merge step uses Noto Emoji (Copyright Google LLC, SIL Open Font License 1.1) from Google Fonts and the `LINE Symbols Fallback` builder uses DejaVu Sans (Bitstream Vera/Arev licenses) plus Noto script fonts (SIL Open Font License 1.1). No font files are stored in this repository; they are downloaded or taken from the host/Nix store when the helper builds its fonts.
+
 ```text
 MIT License
 

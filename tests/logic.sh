@@ -202,6 +202,9 @@ grep -Fxq '"Segoe UI"="LINE Seed Sans TH"' <<<"$profile"
 grep -Fxq '"Leelawadee UI Semilight"="LINE Seed Sans TH"' <<<"$profile"
 grep -Fxq '"Arial"="Liberation Sans"' <<<"$profile"
 grep -Fxq '"InputStyle"="root"' <<<"$profile"
+grep -Fxq '"Segoe UI Symbol"="LINE Symbols Fallback"' <<<"$profile"
+grep -Fxq '"Javanese Text"="LINE Symbols Fallback"' <<<"$profile"
+grep -Fxq '"Microsoft Himalaya"="LINE Symbols Fallback"' <<<"$profile"
 if grep -q LogPixels <<<"$profile"; then fail 'Font profile resets the UI scale'; fi
 
 # The UI font comes from --ui-font, then the prefix's saved choice, then Noto.
@@ -233,7 +236,7 @@ if PATH="$TMP/bin:$PATH" install_line_seed_fonts 2>/dev/null; then fail 'Unverif
 source "$ROOT/lib/emoji.sh"
 ROOT_DIR="$TMP/root"
 mkdir -p "$ROOT_DIR/src"
-(cd "$ROOT" && cp "${DWRITE_SHIM_SOURCES[@]}" src/twemoji-outline-patch.py "$ROOT_DIR/src/")
+(cd "$ROOT" && cp "${DWRITE_SHIM_SOURCES[@]}" src/twemoji-outline-patch.py src/emoji-merge-patch.py src/font-fallback-patch.py "$ROOT_DIR/src/")
 sys32="$PREFIX/drive_c/windows/system32"
 fonts="$PREFIX/drive_c/windows/Fonts"
 mkdir -p "$sys32" "$RUNNERS_HOME/$RUNNER_NAME/lib/wine/x86_64-windows" "$RUNNERS_HOME/wine-next/lib/wine/x86_64-windows"
@@ -493,20 +496,23 @@ fi
   printf 'explorer' > "$TMP/prebuilt-explorer.exe"
   printf 'filedlg' > "$TMP/prebuilt-filedlg.dll"
   printf 'font' > "$TMP/prebuilt-font.ttf"
+  printf 'fallback' > "$TMP/prebuilt-fallback.ttf"
   printf '#!/usr/bin/env bash\n' > "$TMP/prebuilt-portal"
   chmod +x "$TMP/prebuilt-portal"
   APP_HOME="$TMP/prebuilt-app" CACHE_HOME="$TMP/prebuilt-cache" STATE_HOME="$TMP/prebuilt-state" PREFIX="$TMP/prebuilt-prefix" ROOT="$ROOT" \
     LINE_HELPER_DWRITE_SHIM="$TMP/prebuilt-dwrite.dll" LINE_HELPER_EXPLORER_SHIM="$TMP/prebuilt-explorer.exe" \
     LINE_HELPER_FILE_DIALOG_SHIM="$TMP/prebuilt-filedlg.dll" LINE_HELPER_PORTAL_FILE_DIALOG="$TMP/prebuilt-portal" \
-    LINE_HELPER_EMOJI_FONT="$TMP/prebuilt-font.ttf" bash -c '
+    LINE_HELPER_EMOJI_FONT="$TMP/prebuilt-font.ttf" LINE_HELPER_FALLBACK_FONT="$TMP/prebuilt-fallback.ttf" bash -c '
       set -euo pipefail
       cd "$ROOT"
       source config/manifest.sh
       source lib/common.sh
       source lib/emoji.sh
+      source lib/fonts.sh
       source lib/native.sh
       [[ "$(build_dwrite_shim)" == "$LINE_HELPER_DWRITE_SHIM" ]]
       [[ "$(prepare_emoji_font)" == "$LINE_HELPER_EMOJI_FONT" ]]
+      [[ "$(prepare_fallback_font)" == "$LINE_HELPER_FALLBACK_FONT" ]]
       [[ "$(build_explorer_shim)" == "$LINE_HELPER_EXPLORER_SHIM" ]]
       [[ "$(build_file_dialog_shim)" == "$LINE_HELPER_FILE_DIALOG_SHIM" ]]
       [[ "$(build_portal_file_dialog)" == "$LINE_HELPER_PORTAL_FILE_DIALOG" ]]

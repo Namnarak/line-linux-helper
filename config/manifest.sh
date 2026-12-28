@@ -1,6 +1,6 @@
 HELPER_VERSION="0.7.1"
 SIGNING_PROFILE_VERSION="2"
-FONT_PROFILE_VERSION="4"
+FONT_PROFILE_VERSION="5"
 CJK_PROFILE_VERSION="2"
 GRAPHICS_PROFILE_VERSION="2"
 NATIVE_PROFILE_VERSION="1"
@@ -30,6 +30,10 @@ LINE_SEED_TH_TTF_DIR="LINE_Seed_Sans_TH_V1.003/Desktop/TTF"
 TWEMOJI_VERSION="0.7.0"
 TWEMOJI_URL="https://github.com/mozilla/twemoji-colr/releases/download/v${TWEMOJI_VERSION}/Twemoji.Mozilla.ttf"
 TWEMOJI_SHA256="6d90152ee0d29e82fe2a87793af5aa4b7ad13e6538360889e141e81ed299ee8e"
+# Monochrome Noto Emoji supplies newer emoji glyphs missing from Twemoji Mozilla 0.7.0.
+NOTO_EMOJI_VERSION="3.000"
+NOTO_EMOJI_URL="https://raw.githubusercontent.com/google/fonts/a73b9ab0a5df191bcfed817159a903911ea7958a/ofl/notoemoji/NotoEmoji%5Bwght%5D.ttf"
+NOTO_EMOJI_SHA256="bdc0f78a19e5e722ace494ca7e582e75d4c77c5be3cd6352e2251fea144f32ea"
 # PyPI wheels, run through uv only when the host has no fontTools or Windows C compiler.
 FONTTOOLS_WHEEL_URL="https://files.pythonhosted.org/packages/43/ef/3575cacafe63d7d78b639e815bb3637cd0a66c6365efc5aed636a92cdb12/fonttools-4.69.1-py3-none-any.whl"
 FONTTOOLS_WHEEL_SHA256="20e9dfac71694d9eeae48bb53c877bdf43b914794d69a769940728a1929cc835"
