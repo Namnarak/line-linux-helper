@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Port native Linux desktop integration from `Premkub06/line-desktop-nix` (MIT): LINE's Attach / Save As dialogs now use the host file picker through `line_filedlg.dll` and the XDG Desktop Portal FileChooser (`kdialog` / `zenity` fallback), and `explorer.exe` routes Open folder / Open file / URLs to the host file manager and default apps.
+- Detect a running `fcitx5` or `IBus` daemon when `XMODIFIERS` is unset and pass the IME module variables to the detached LINE service.
+- Add `line-linux repair --native` and report `Native integration:` in `line-linux doctor`. Building the Windows shims needs MinGW-w64 or Zig; the portal helper needs libdbus-1 development headers. If they are missing, install continues without native integration.
+
 ## 0.5.1 — 2026-12-28
 
 - Stop leaving a `photo.jpg:Zone.Identifier` file next to every photo, video or file downloaded from a chat. The helper's `dwrite.dll` refuses that name inside `LINE.exe`. Files already on disk are not touched.

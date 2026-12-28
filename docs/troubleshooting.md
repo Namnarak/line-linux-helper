@@ -97,6 +97,25 @@ line-linux repair --fonts
 
 This installs the helper's `dwrite.dll`, which stops new ones (see [`:Zone.Identifier` files next to downloads](../README.md#zoneidentifier-files-next-to-downloads)). It needs the same build tools as color emoji.
 
+## File dialogs are still Wine dialogs, or Open folder does nothing
+
+The helper's native file picker, host file manager and URL handlers need `libdbus-1` development headers and a MinGW-w64 or Zig compiler. Close LINE and run:
+
+```bash
+line-linux repair --native
+```
+
+Then check `line-linux doctor`: `Native integration:` should say `File picker / host apps`. Without the build tools, the helper falls back to Wine's built-in dialogs and keeps the rest of LINE working.
+
+## Thai text input does not work
+
+When `XMODIFIERS` is unset, the helper detects a running `fcitx5` or `IBus` daemon and passes its module variables to the LINE service. Make sure the IME daemon is running before launching LINE:
+
+```bash
+pgrep -a fcitx5 || pgrep -a ibus-daemon
+line-linux launch
+```
+
 ## LINE installs or starts but no window appears
 
 Wine needs the X11 authority cookie to create an XWayland window. When `XAUTHORITY` is missing or unreadable, the helper recovers it from `systemctl --user show-environment`, `/run/user/<uid>/xauth_*` or `~/.Xauthority`, and passes it to Wine, the detached LINE service and the shadow helper.

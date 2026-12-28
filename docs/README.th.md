@@ -60,6 +60,7 @@ line-linux graphics
 line-linux repair --fonts
 line-linux repair --graphics
 line-linux repair --signatures
+line-linux repair --native
 ```
 
 ก่อนย้าย prefix จาก runtime เดิม ให้ปิด LINE ก่อน ระบบจะไม่ย้าย prefix หากตรวจพบว่า LINE ยังทำงานอยู่ จากนั้น helper จะสร้าง backup แบบบีบอัดและตรวจสอบ archive ใน `~/.cache/line-linux-helper/` หาก `wineboot -u` ล้มเหลว helper จะพยายาม restore prefix เดิม และเก็บ backup ไว้หลัง migration สำเร็จ
@@ -154,6 +155,16 @@ helper จะดาวน์โหลดฟอนต์จาก seed.line.me �
 ## เปิด LINE แล้วไม่มีหน้าต่างขึ้น
 
 Wine ต้องใช้คุกกี้ `XAUTHORITY` ของ XWayland เพื่อสร้างหน้าต่าง หากตัวเรียกไม่ได้ส่งตัวแปรนี้มา helper จะค้นหาจาก `systemctl --user show-environment`, `/run/user/<uid>/xauth_*` หรือ `~/.Xauthority` แล้วส่งต่อให้ Wine, บริการ LINE ที่แยกออกมา และ shadow service โดยอัตโนมัติ หากยังพบข้อความ `Authorization required` หรือ `nodrv_CreateWindow` ให้ตรวจว่าทั้ง `DISPLAY` และ `XAUTHORITY` ถูกส่งเข้า user manager ด้วย `systemctl --user show-environment | grep -E '^(DISPLAY|XAUTHORITY)='` แล้วเปิด LINE ใหม่ด้วย `line-linux launch`
+
+## หน้าต่างเลือกไฟล์, file manager และการพิมพ์ไทย
+
+ส่วนนี้ port มาจาก [Premkub06/line-desktop-nix](https://github.com/Premkub06/line-desktop-nix) ดูรายละเอียดสิทธิ์ที่ [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md)
+
+- หน้าต่าง Attach / Save As ใช้ตัวเลือกไฟล์ของ Linux แทนหน้าต่างของ Wine ผ่าน `line_filedlg.dll` และ XDG Desktop Portal (`kdialog`/`zenity` เป็นตัวสำรอง)
+- การเปิดไฟล์หรือโฟลเดอร์ใช้ file manager และแอปเริ่มต้นของเครื่องผ่าน `explorer.exe` shim และ `line-xdg-open.sh`
+- ตรวจหา `fcitx5` หรือ `IBus` ที่ทำงานอยู่แล้วส่ง `XMODIFIERS`, `GTK_IM_MODULE`, `QT_IM_MODULE`, `SDL_IM_MODULE` ไปให้ LINE โดยอัตโนมัติ
+
+ต้องมี development header ของ `libdbus-1` และคอมไพเลอร์ MinGW-w64 หรือ Zig ถ้ายังไม่มี ให้รัน `line-linux repair --native` หลังติดตั้งเครื่องมือแล้วเปิด LINE ใหม่ ถ้าขาดเครื่องมือ helper จะข้ามส่วนนี้และ LINE ยังใช้งานได้ด้วยหน้าต่างของ Wine ตามเดิม
 
 ## Shadow Fix บน Wayland
 
