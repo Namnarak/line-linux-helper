@@ -1,5 +1,46 @@
 #!/usr/bin/env bash
 
+refresh_desktop_database() {
+  [[ ${DRY_RUN:-0} == 1 ]] && return 0
+  if command -v update-desktop-database >/dev/null 2>&1; then
+    update-desktop-database "$DESKTOP_HOME" >/dev/null 2>&1 || true
+  fi
+  if command -v kbuildsycoca6 >/dev/null 2>&1; then
+    kbuildsycoca6 >/dev/null 2>&1 || true
+  fi
+}
+
+# Remove only Wine shortcuts created from this helper's dedicated prefix.
+# Other Wine prefixes and independent clients (Liney / line-desktop) are kept.
+cleanup_legacy_wine_desktop_entries() {
+  local entry
+  local -a candidates=(
+    "$DESKTOP_HOME/wine/LINE.desktop"
+    "$DESKTOP_HOME/wine/Programs/LINE/"*.desktop
+  )
+  LEGACY_WINE_ENTRIES_REMOVED=0
+
+  for entry in "${candidates[@]}"; do
+    [[ -f $entry && ! -L $entry ]] || continue
+    grep -Fq -- "WINEPREFIX=$PREFIX" "$entry" 2>/dev/null || continue
+
+    if [[ ${DRY_RUN:-0} == 1 ]]; then
+      info "Would remove stale Wine LINE shortcut: $entry"
+      continue
+    fi
+
+    rm -f -- "$entry"
+    LEGACY_WINE_ENTRIES_REMOVED=$((LEGACY_WINE_ENTRIES_REMOVED + 1))
+    log "Removed stale Wine LINE shortcut: ${entry#"$DESKTOP_HOME"/}"
+  done
+
+  if [[ ${DRY_RUN:-0} != 1 && $LEGACY_WINE_ENTRIES_REMOVED -gt 0 ]]; then
+    # Remove only empty Wine menu directories; never recurse into user data.
+    rmdir "$DESKTOP_HOME/wine/Programs/LINE" \
+      "$DESKTOP_HOME/wine/Programs" "$DESKTOP_HOME/wine" 2>/dev/null || true
+  fi
+}
+
 install_desktop_entry() {
   local icon="$ICON_HOME/line-linux-helper.png"
   local icon_source=''
@@ -11,8 +52,18 @@ install_desktop_entry() {
     run cp -f "$icon_source" "$icon"
   fi
 
-  local helper_bin="${LINE_HELPER_BIN:-$BIN_HOME/line-linux}"
+  local helper_bin="${LINE_HELPER_BIN:-}"
   local desktop="$DESKTOP_HOME/line-linux-helper.desktop"
+  if [[ -z $helper_bin ]]; then
+    if [[ -x $BIN_HOME/line-linux ]]; then
+      helper_bin="$BIN_HOME/line-linux"
+    elif command -v line-linux >/dev/null 2>&1; then
+      helper_bin=$(command -v line-linux)
+    else
+      helper_bin="$BIN_HOME/line-linux"
+    fi
+  fi
+  cleanup_legacy_wine_desktop_entries
   if [[ ${DRY_RUN:-0} == 1 ]]; then
     info "Would write desktop entry: $desktop"
     return 0
@@ -31,6 +82,7 @@ Categories=Network;InstantMessaging;Chat;
 StartupNotify=true
 StartupWMClass=line.exe
 X-GNOME-UsesNotifications=true
+X-LineLinuxHelper-Managed=true
 Actions=Quit;
 
 [Desktop Action Quit]
@@ -42,13 +94,8 @@ DESKTOP
   fi
   chmod 0644 "$desktop"
 
-  if command -v update-desktop-database >/dev/null 2>&1; then
-    update-desktop-database "$DESKTOP_HOME" >/dev/null 2>&1 || true
-  fi
-  if command -v kbuildsycoca6 >/dev/null 2>&1; then
-    kbuildsycoca6 >/dev/null 2>&1 || true
-  fi
-  log "Desktop launcher installed"
+  refresh_desktop_database
+  log "Desktop launcher installed; legacy Wine shortcuts reconciled"
 }
 
 # Detect whether the current KDE colour scheme is dark, using the window

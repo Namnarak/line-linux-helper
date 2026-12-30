@@ -42,9 +42,26 @@ line-linux repair --fonts
 line-linux repair --graphics
 line-linux repair --signatures
 line-linux repair --native
+line-linux desktop-cleanup --dry-run
+line-linux desktop-cleanup
 line-linux winecfg
 line-linux update
 ```
+
+### เปิดโฟลเดอร์ด้วย File Manager ของ Linux
+
+คำสั่ง `explorer.exe` ที่ไม่มี path จะส่งไปยัง `xdg-open` ของระบบ เพื่อเปิด Dolphin ตามค่า default ของ KDE ส่วนคำสั่ง Wine virtual desktop/factory ยังคงใช้ Wine Explorer ตามเดิม
+
+### จัดการ Launcher LINE ที่ซ้ำกัน
+
+Wine อาจสร้างเมนูจาก Windows Start Menu ซ้ำใน `~/.local/share/applications/wine/` ได้ helper จะปิด `winemenubuilder.exe` ทั้งผ่าน environment และ registry เฉพาะ prefix ของตัวเอง และลบเฉพาะ Shortcut ที่ผูกกับ prefix นี้ โดยเก็บ `Liney`, `line-desktop` และ Wine prefix อื่นไว้
+
+```bash
+line-linux desktop-cleanup --dry-run
+line-linux desktop-cleanup
+```
+
+คำสั่ง cleanup จะถูกรันให้อัตโนมัติเมื่อเปิด LINE, ติดตั้ง, update หรือ full repair ด้วย
 
 ### ติดตั้งผ่าน Nix / NixOS
 

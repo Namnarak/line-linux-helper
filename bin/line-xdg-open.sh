@@ -2,12 +2,15 @@
 # Ported from Premkub06/line-desktop-nix (MIT License).
 set -euo pipefail
 
-if [ "$#" -lt 1 ]; then
-  exit 0
-fi
-
 SELECT_MODE=0
-TARGET="$1"
+if [ "$#" -lt 1 ]; then
+  # explorer.exe without a path means "open the file manager". Use the
+  # host user's home directory so xdg-open dispatches to Dolphin (or the
+  # user's configured default), never Wine's explorer_real.exe.
+  TARGET="${HOME:-}"
+else
+  TARGET="$1"
+fi
 case "$TARGET" in
   /select,|/SELECT,|/select|/SELECT)
     SELECT_MODE=1
@@ -27,7 +30,15 @@ TARGET="${TARGET%\"}"
 
 # Find host xdg-open and dbus-send first so the host DE's MIME/session integration is used
 find_host_bin() {
-  local bin="$1" candidate
+  local bin="$1" candidate override=""
+  case "$bin" in
+    xdg-open) override="${LINE_HOST_XDG_OPEN_BIN:-}" ;;
+    dbus-send) override="${LINE_HOST_DBUS_SEND_BIN:-}" ;;
+  esac
+  if [[ -n $override && -x $override ]]; then
+    printf '%s' "$override"
+    return 0
+  fi
   for candidate in "/usr/bin/$bin" "/run/current-system/sw/bin/$bin" "/usr/local/bin/$bin"; do
     if [[ -x $candidate ]]; then
       printf '%s' "$candidate"

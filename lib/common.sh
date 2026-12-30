@@ -132,8 +132,25 @@ ensure_xauthority() {
   done
 }
 
+# Keep Wine from mirroring Windows Start Menu shortcuts into the host desktop.
+# The helper owns one native launcher and must not let winemenubuilder create
+# competing LINE entries in ~/.local/share/applications/wine/.
+disable_wine_menu_builder() {
+  local item preserved=''
+  local -a overrides=()
+  if [[ -n ${WINEDLLOVERRIDES:-} ]]; then
+    IFS=';' read -r -a overrides <<<"$WINEDLLOVERRIDES"
+    for item in "${overrides[@]}"; do
+      [[ ${item%%=*} == winemenubuilder.exe ]] && continue
+      [[ -n $item ]] && preserved+="${preserved:+;}$item"
+    done
+  fi
+  export WINEDLLOVERRIDES="winemenubuilder.exe=d${preserved:+;$preserved}"
+}
+
 wine_env() {
   ensure_xauthority
+  disable_wine_menu_builder
   export WINEPREFIX="$PREFIX"
   export WINEARCH=win64
   export WINE="$RUNNER_BIN/wine"

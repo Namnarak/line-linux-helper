@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Keep the fixed-size LINE sign-in window from being tiled or maximized when it is dragged to a screen edge.
+- Prevent Wine from generating duplicate LINE menu shortcuts and reconcile legacy shortcuts created by this helper prefix.
 
 ## 0.8.0 — 2026-12-29
 

@@ -11,6 +11,19 @@ line-linux graphics
 
 `doctor` checks the LINE install, Wine runtime, signatures and fonts. `graphics` checks X11/XWayland availability, WineD3D/OpenGL, the host renderer and obvious missing Wine runtime libraries.
 
+## Duplicate LINE launchers
+
+Wine can create extra LINE entries from Windows Start Menu shortcuts under `~/.local/share/applications/wine/`. The helper disables Wine's menu builder through both environment and prefix registry overrides, then removes only legacy shortcuts that reference that exact prefix. Other Wine prefixes, Liney and `line-desktop` are left alone.
+
+Preview the cleanup first, then apply it:
+
+```bash
+line-linux desktop-cleanup --dry-run
+line-linux desktop-cleanup
+```
+
+The cleanup also runs automatically when the helper launches LINE and during install, update or full repair.
+
 ## `CRYPT32.dll` / `NO_SIGNATURE`
 
 Run:
