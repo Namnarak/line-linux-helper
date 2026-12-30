@@ -534,4 +534,33 @@ fi
     '
 )
 
+# A different Wine build refreshes and re-signs the prefix once; the same build does not.
+(
+  # shellcheck source=/dev/null
+  source "$ROOT/lib/runner.sh"
+  PREFIX="$TMP/refresh-prefix" RUNNER_BIN="$TMP/refresh-bin"
+  mkdir -p "$PREFIX" "$RUNNER_BIN"
+  printf '#!/bin/sh\n' | tee "$RUNNER_BIN/wine" "$RUNNER_BIN/wineboot" "$RUNNER_BIN/wineserver" >/dev/null
+  chmod +x "$RUNNER_BIN"/*
+  signed="$TMP/refresh-count"
+  # shellcheck disable=SC2329 # called by refresh_prefix_for_new_build
+  ensure_osslsigncode() { :; }
+  # shellcheck disable=SC2329
+  signing_is_current() { :; }
+  # shellcheck disable=SC2329
+  acquire_operation_lock() { :; }
+  # shellcheck disable=SC2329
+  install_emoji() { :; }
+  # shellcheck disable=SC2329
+  install_native_integration() { :; }
+  # shellcheck disable=SC2329
+  sign_wine_dlls() { echo >> "$signed"; }
+  refresh_prefix_for_new_build >/dev/null
+  refresh_prefix_for_new_build >/dev/null
+  [[ $(wc -l < "$signed") == 1 ]] || { echo "Unchanged Wine build was refreshed again" >&2; exit 1; }
+  echo old-build > "$PREFIX/.line-linux-wine-build"
+  refresh_prefix_for_new_build >/dev/null
+  [[ $(wc -l < "$signed") == 2 ]] || { echo "New Wine build was not re-signed" >&2; exit 1; }
+)
+
 echo 'Logic tests passed.'
