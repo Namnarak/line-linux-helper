@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.8.2 — 2569-12-31
 
 - Refresh and re-sign the LINE prefix at launch when the Wine build changes, so LINE no longer fails with `Security verification failed ... NO_SIGNATURE`.
 - Keep the fixed-size LINE sign-in window from being tiled or maximized when it is dragged to a screen edge.
