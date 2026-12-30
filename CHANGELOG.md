@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.8.1 — 2569-12-31
 
 - Stop a leftover `wineserver` from a different Wine build before launching. Switching between runners with the same version (stock and patched 11.23) no longer fails with `wine client error: version mismatch`.
 
