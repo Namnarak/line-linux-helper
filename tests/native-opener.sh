@@ -9,6 +9,7 @@ cat > "$TMP/xdg-open" <<'MOCK'
 printf '%s\n' "$@" > "$LINE_TEST_OPEN_LOG"
 MOCK
 # Keep the host's Wine out of the test: it would set up a prefix in the temporary HOME and can hang.
+# shellcheck disable=SC2016 # $2 belongs to the mock
 printf '#!/bin/sh\nprintf "%%s\\n" "$2"\n' > "$TMP/bin/winepath"
 chmod +x "$TMP/xdg-open" "$TMP/bin/winepath"
 export HOME="$TMP/home"
