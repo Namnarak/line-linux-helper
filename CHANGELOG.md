@@ -5,6 +5,10 @@
 - Keep the fixed-size LINE sign-in window from being tiled or maximized when it is dragged to a screen edge.
 - Prevent Wine from generating duplicate LINE menu shortcuts and reconcile legacy shortcuts created by this helper prefix.
 
+## 0.8.1 — 2569-12-31
+
+- Stop a leftover `wineserver` from a different Wine build before launching. Switching between runners with the same version (stock and patched 11.23) no longer fails with `wine client error: version mismatch`.
+
 ## 0.8.0 — 2026-12-29
 
 - Patch the Nix Wine 11.23 build with the KWin multi-monitor fixes (`patches/wine-11.23-ptmaxposition.patch` from `edemir206/wine-kwin-multimonitor-fix`, LGPL-2.1-or-later): keep a window maximized on a secondary monitor there, convert `SetWindowPlacement` work-area coordinates against the window's monitor instead of turning the unset `(-1,-1)` maximized position into the primary monitor's origin, and rebase patches 0002–0004 for KWin's dropped configure/state requests and interactive move/resize edge cases, including dragging a maximized window out of maximize (`patches/wine-11.23-kwin-drag.patch`).

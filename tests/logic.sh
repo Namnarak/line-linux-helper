@@ -20,6 +20,21 @@ source "$ROOT/lib/line_app.sh"
 source "$ROOT/lib/native.sh"
 DRY_RUN=0
 
+# A wineserver left over from another Wine build must be stopped before launch:
+# the same version string can speak a different server protocol.
+mkdir -p "$TMP/old" "$TMP/new"
+cp "$(command -v sleep)" "$TMP/old/wineserver"
+cp "$(command -v sleep)" "$TMP/new/wineserver"
+WINEPREFIX="$PREFIX" "$TMP/old/wineserver" 30 & stale=$!
+WINEPREFIX="$PREFIX" "$TMP/new/wineserver" 30 & current=$!
+WINEPREFIX="$TMP/other-prefix" "$TMP/old/wineserver" 30 & foreign=$!
+sleep 0.2
+RUNNER_BIN="$TMP/new" stop_stale_wineserver
+if kill -0 "$stale" 2>/dev/null; then echo "Stale wineserver survived" >&2; exit 1; fi
+kill -0 "$current" || { echo "Current wineserver was stopped" >&2; exit 1; }
+kill -0 "$foreign" || { echo "Another prefix's wineserver was stopped" >&2; exit 1; }
+kill "$current" "$foreign"
+
 # Stale lock should recover and be released.
 mkdir -p "$APP_HOME/.operation.lock"
 printf '999999\n' > "$APP_HOME/.operation.lock/pid"
