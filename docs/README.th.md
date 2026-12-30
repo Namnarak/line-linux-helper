@@ -36,7 +36,10 @@ cd line-linux-helper
 
 ```bash
 line-linux doctor
+line-linux status
 line-linux graphics
+line-linux quit
+line-linux scale 125
 line-linux repair
 line-linux repair --fonts
 line-linux repair --graphics
@@ -47,6 +50,12 @@ line-linux desktop-cleanup
 line-linux winecfg
 line-linux update
 ```
+
+`quit` ปิด LINE ใน prefix นี้ และหยุด process ให้ถ้าไม่ยอมปิดภายใน 15 วินาที ส่วน `scale 125` (หรือ `scale 1.25`) ขยาย UI ของ LINE ดูค่าปัจจุบันด้วย `scale --status` และกลับเป็น 100% ด้วย `scale --reset`
+
+### เมื่อเปลี่ยน Wine build
+
+Wine คนละ build แม้เลขเวอร์ชันเดียวกัน จะเขียนทับ DLL ที่เซ็นไว้ใน prefix ตอนนี้ `launch` จะตรวจเจอ แล้วอัปเดต prefix และเซ็น DLL ใหม่ก่อนเปิด LINE การเปิดครั้งแรกหลังเปลี่ยนจะใช้เวลาเพิ่ม 1–2 นาที
 
 ### เปิดโฟลเดอร์ด้วย File Manager ของ Linux
 
@@ -158,7 +167,7 @@ line-linux uninstall
 จะลบ runtime และ integration ของ helper แต่ **เก็บ LINE Wine prefix และข้อมูลผู้ใช้ไว้** ที่:
 
 ```text
-~/.local/share/line-linux-helper/
+~/.local/share/line-linux-helper/prefix
 ```
 
 ไม่แตะ Wine prefix อื่นของเครื่อง
@@ -215,6 +224,10 @@ line-linux repair --fonts
 - ตรวจหา `fcitx5` หรือ `IBus` ที่ทำงานอยู่แล้วส่ง `XMODIFIERS`, `GTK_IM_MODULE`, `QT_IM_MODULE`, `SDL_IM_MODULE` ไปให้ LINE โดยอัตโนมัติ
 
 ต้องมี development header ของ `libdbus-1` และคอมไพเลอร์ MinGW-w64 หรือ Zig ถ้ายังไม่มี ให้รัน `line-linux repair --native` หลังติดตั้งเครื่องมือแล้วเปิด LINE ใหม่ ถ้าขาดเครื่องมือ helper จะข้ามส่วนนี้และ LINE ยังใช้งานได้ด้วยหน้าต่างของ Wine ตามเดิม
+
+## หน้าต่าง Sign-in ไม่ถูกดึงไปแบ่งจอ
+
+shadow helper ล็อกขนาดหน้าต่าง Sign-in เล็ก ๆ ของ LINE ไว้ ลากไปชนขอบจอแล้วจะไม่ถูก tile หรือ maximize ระบบจำหน้าต่างนี้จากขนาด จึงใช้ได้เฉพาะ UI scale 100%
 
 ## Shadow Fix บน Wayland
 

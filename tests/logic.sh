@@ -23,11 +23,15 @@ DRY_RUN=0
 # A wineserver left over from another Wine build must be stopped before launch:
 # the same version string can speak a different server protocol.
 mkdir -p "$TMP/old" "$TMP/new"
-cp "$(command -v sleep)" "$TMP/old/wineserver"
-cp "$(command -v sleep)" "$TMP/new/wineserver"
-WINEPREFIX="$PREFIX" "$TMP/old/wineserver" 30 & stale=$!
-WINEPREFIX="$PREFIX" "$TMP/new/wineserver" 30 & current=$!
-WINEPREFIX="$TMP/other-prefix" "$TMP/old/wineserver" 30 & foreign=$!
+# Copies of bash, not sleep: a multicall coreutils refuses to run under another name.
+cp "$BASH" "$TMP/old/wineserver"
+cp "$BASH" "$TMP/new/wineserver"
+mkfifo "$TMP/block"
+# shellcheck disable=SC2016 # expanded by the copied bash
+block='read -r -t 30 <>"$0"'
+WINEPREFIX="$PREFIX" "$TMP/old/wineserver" -c "$block" "$TMP/block" & stale=$!
+WINEPREFIX="$PREFIX" "$TMP/new/wineserver" -c "$block" "$TMP/block" & current=$!
+WINEPREFIX="$TMP/other-prefix" "$TMP/old/wineserver" -c "$block" "$TMP/block" & foreign=$!
 sleep 0.2
 RUNNER_BIN="$TMP/new" stop_stale_wineserver
 if kill -0 "$stale" 2>/dev/null; then echo "Stale wineserver survived" >&2; exit 1; fi
