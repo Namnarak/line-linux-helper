@@ -10,6 +10,8 @@ done
 
 tests/no-bundled-binaries.sh
 tests/logic.sh
+tests/desktop.sh
+tests/native-opener.sh
 tests/quit.sh
 tests/signing.sh
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Keep the fixed-size LINE sign-in window from being tiled or maximized when it is dragged to a screen edge.
+- Prevent Wine from generating duplicate LINE menu shortcuts and reconcile legacy shortcuts created by this helper prefix.
+
 ## 0.8.1 — 2569-12-31
 
 - Stop a leftover `wineserver` from a different Wine build before launching. Switching between runners with the same version (stock and patched 11.23) no longer fails with `wine client error: version mismatch`.

@@ -68,7 +68,9 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, LPWSTR cmd, int show)
 
     int argc = 0;
     LPWSTR *argv = CommandLineToArgvW(GetCommandLineW(), &argc);
-    int forward_real = (argc < 2);
+    /* Keep Wine's virtual desktop/factory shell, but a bare Explorer launch
+       is the Windows "open file manager" action and belongs to the host DE. */
+    int forward_real = 0;
 
     if (argv) {
         for (int i = 1; i < argc; i++) {

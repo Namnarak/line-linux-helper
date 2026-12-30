@@ -150,12 +150,28 @@ line-linux launch [--wayland] [--no-nixgl] [--prefix PATH]
 line-linux winecfg [--prefix PATH]
 line-linux update [--prefix PATH]
 line-linux repair [--fonts|--graphics|--signatures|--native] [--no-packages] [--prefix PATH]
+line-linux desktop-cleanup [--dry-run] [--prefix PATH]
 line-linux doctor [--prefix PATH]
 line-linux graphics [--prefix PATH]
 line-linux uninstall [--yes]
 line-linux disclaimer
 line-linux version
 ```
+
+### Open folders with the host file manager
+
+A bare `explorer.exe` request is routed to the host file manager (`xdg-open`), so KDE opens Dolphin when it is the configured default. Wine's virtual desktop/factory requests remain handled by Wine Explorer.
+
+### Duplicate desktop launchers
+
+Wine can mirror Windows Start Menu shortcuts into `~/.local/share/applications/wine/`. The helper disables that menu builder in the dedicated Wine prefix (environment and registry overrides) and keeps one managed `line-linux-helper.desktop` launcher. To remove legacy Wine-generated LINE shortcuts without touching other Wine prefixes or independent clients, run:
+
+```bash
+line-linux desktop-cleanup --dry-run
+line-linux desktop-cleanup
+```
+
+The cleanup also runs when launching LINE and during install/update/full repair.
 
 ### Dry run
 

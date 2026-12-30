@@ -48,6 +48,7 @@ Usage:
   line-linux graphics [--prefix PATH]
   line-linux status [--prefix PATH]
   line-linux scale [FACTOR|PERCENT|--status|--reset]
+  line-linux desktop-cleanup [--dry-run] [--prefix PATH]
   line-linux uninstall [--yes]
   line-linux disclaimer
   line-linux version
@@ -345,6 +346,20 @@ cmd_quit() {
   log "LINE processes stopped for prefix: $PREFIX"
 }
 
+cmd_desktop_cleanup() {
+  ensure_dirs
+  [[ -f "$PREFIX/system.reg" ]] || die "LINE prefix not found: $PREFIX"
+  acquire_operation_lock
+  RUNNER_BIN="${LINE_HELPER_RUNNER_DIR:-$RUNNERS_HOME/$RUNNER_NAME}/bin"
+  ensure_wine_menu_builder_registry
+  install_desktop_entry
+  if [[ ${DRY_RUN:-0} == 1 ]]; then
+    info "Desktop cleanup preview complete; no files were changed"
+  else
+    log "Desktop cleanup complete; the helper launcher is the only LINE entry managed by this prefix"
+  fi
+}
+
 cmd_uninstall() {
   acquire_operation_lock
   local yes=${ASSUME_YES:-0}
@@ -357,8 +372,10 @@ cmd_uninstall() {
   if [[ -x "$RUNNERS_HOME/$RUNNER_NAME/bin/wineserver" && -f "$PREFIX/system.reg" ]]; then
     env WINEPREFIX="$PREFIX" "$RUNNERS_HOME/$RUNNER_NAME/bin/wineserver" -k >/dev/null 2>&1 || true
   fi
+  cleanup_legacy_wine_desktop_entries
   remove_integration
   rm -f "$DESKTOP_HOME/line-linux-helper.desktop" "$ICON_HOME/line-linux-helper.png"
+  refresh_desktop_database
   rm -rf "$RUNTIME_HOME" "$RUNNERS_HOME" "$TOOLS_HOME" "$SIGNING_HOME"
   rm -f "$STATE_HOME/state.env" "$APP_HOME/state.env" "$APP_HOME/line-shadow-fix" "$APP_HOME/line-portal-file-dialog"
   rmdir "$STATE_HOME" 2>/dev/null || true
@@ -393,6 +410,7 @@ parse_common_flags "$@"
 case "$COMMAND" in
   install) cmd_install ;;
   launch) validate_runtime_config; launch_line ;;
+  desktop-cleanup) cmd_desktop_cleanup ;;
   quit) cmd_quit ;;
   winecfg) validate_runtime_config; winecfg_line ;;
   update) cmd_update ;;

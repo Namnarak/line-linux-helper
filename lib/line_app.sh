@@ -130,6 +130,10 @@ launch_line() {
   [[ -x "$RUNNER_BIN/wine" ]] || die "Wine runner is missing. Run: line-linux repair"
   [[ -f "$PREFIX/system.reg" ]] || die "LINE prefix is missing. Run: line-linux install"
 
+  ensure_wine_menu_builder_registry
+  cleanup_legacy_wine_desktop_entries
+  (( LEGACY_WINE_ENTRIES_REMOVED == 0 )) || refresh_desktop_database
+
   if prefix_line_is_running; then
     info "LINE is already running in this Wine prefix; restoring its window"
     local existing=''
@@ -182,6 +186,7 @@ launch_line() {
     "WINE=$RUNNER_BIN/wine"
     "WINESERVER=$RUNNER_BIN/wineserver"
     "WINELOADER=$RUNNER_BIN/wine"
+    "WINEDLLOVERRIDES=${WINEDLLOVERRIDES:-winemenubuilder.exe=d}"
     "WINEDEBUG=-all"
     "WINE_D3D_CONFIG=$WINE_D3D_CONFIG"
     "LINE_HOST_WAYLAND_DISPLAY=${LINE_HOST_WAYLAND_DISPLAY:-}"

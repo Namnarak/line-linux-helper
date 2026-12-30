@@ -45,6 +45,34 @@ check_runner_dependencies() {
   return 0
 }
 
+# Persistently disable Wine's Start Menu mirroring in this dedicated prefix.
+# The environment override is still applied at launch as a second guard.
+ensure_wine_menu_builder_registry() {
+  local wine="$RUNNER_BIN/wine"
+  [[ -x $wine && -f "$PREFIX/system.reg" ]] || return 0
+
+  # user.reg is already the authoritative persisted state. Avoid reopening the
+  # prefix with a different Wine build when the override is already present.
+  if [[ -r "$PREFIX/user.reg" ]] && \
+    grep -Fq '"winemenubuilder.exe"=""' "$PREFIX/user.reg"; then
+    return 0
+  fi
+
+  if [[ ${DRY_RUN:-0} == 1 ]]; then
+    info "Would disable winemenubuilder.exe in the LINE Wine prefix"
+    return 0
+  fi
+
+  if env WINEPREFIX="$PREFIX" WINEARCH=win64 WINEDEBUG=-all \
+    WINEDLLOVERRIDES=winemenubuilder.exe=d \
+    "$wine" reg add 'HKCU\Software\Wine\DllOverrides' \
+      /v winemenubuilder.exe /t REG_SZ /d '' /f >/dev/null 2>&1; then
+    log "Disabled Wine Start Menu integration in the LINE prefix"
+  else
+    warn "Could not persist the winemenubuilder.exe override; the launch environment will still disable it"
+  fi
+}
+
 prefix_line_is_running() {
   local proc cmd proc_env
   for proc in /proc/[0-9]*; do
@@ -154,18 +182,21 @@ ensure_prefix() {
     if [[ ${DRY_RUN:-0} != 1 ]]; then
       touch "$marker"
       export PREFIX_RUNTIME_CHANGED=1
+      ensure_wine_menu_builder_registry
     fi
     return 0
   fi
 
   if [[ -f "$marker" ]]; then
     info "Wine prefix already matches runtime: $RUNNER_VERSION"
+    ensure_wine_menu_builder_registry
     return 0
   fi
 
   if [[ ${DRY_RUN:-0} == 1 ]]; then
     info "Would back up and migrate existing LINE prefix to Wine Staging $RUNNER_VERSION"
     run env WINEPREFIX="$PREFIX" WINEARCH=win64 WINEDEBUG=-all "$RUNNER_BIN/wineboot" -u
+    info "Would disable winemenubuilder.exe after the prefix migration"
     return 0
   fi
 
@@ -196,5 +227,6 @@ ensure_prefix() {
   find "$PREFIX" -maxdepth 1 -type f -name '.line-linux-graphics-profile-*' -delete 2>/dev/null || true
   touch "$marker"
   export PREFIX_RUNTIME_CHANGED=1
+  ensure_wine_menu_builder_registry
   log "Prefix migration complete; verified backup retained at: $backup"
 }
