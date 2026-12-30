@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.3 — 2569-12-31
+
+- Stop the prefix refresh from starting LINE through its autostart entry before the DLLs are signed, which showed `NO_SIGNATURE` and left `launch` waiting.
+
 ## 0.8.2 — 2569-12-31
 
 - Refresh and re-sign the LINE prefix at launch when the Wine build changes, so LINE no longer fails with `Security verification failed ... NO_SIGNATURE`.

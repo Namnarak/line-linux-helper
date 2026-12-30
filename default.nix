@@ -226,7 +226,7 @@ let
 in
 stdenvNoCC.mkDerivation {
   pname = "line-linux-helper";
-  version = "0.8.2";
+  version = "0.8.3";
 
   src = src;
   dontBuild = true;

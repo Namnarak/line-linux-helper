@@ -179,7 +179,8 @@ refresh_prefix_for_new_build() (
 
   acquire_operation_lock
   log "Refreshing the LINE prefix for this Wine build (takes a minute or two)"
-  env WINEPREFIX="$PREFIX" WINEARCH=win64 WINEDEBUG=-all "$RUNNER_BIN/wineboot" -u
+  # -i keeps wineboot from running autostart entries: LINE's would start it unsigned.
+  env WINEPREFIX="$PREFIX" WINEARCH=win64 WINEDEBUG=-all "$RUNNER_BIN/wineboot" -i -u
   env WINEPREFIX="$PREFIX" "$RUNNER_BIN/wineserver" -w
   install_emoji
   install_native_integration
@@ -197,7 +198,7 @@ ensure_prefix() {
   if [[ ! -f "$PREFIX/system.reg" ]]; then
     log "Creating isolated 64-bit Wine prefix: $PREFIX"
     run mkdir -p "$PREFIX"
-    run env WINEPREFIX="$PREFIX" WINEARCH=win64 WINEDEBUG=-all "$RUNNER_BIN/wineboot" -u
+    run env WINEPREFIX="$PREFIX" WINEARCH=win64 WINEDEBUG=-all "$RUNNER_BIN/wineboot" -i -u
     if [[ ${DRY_RUN:-0} != 1 ]]; then
       touch "$marker"
       export PREFIX_RUNTIME_CHANGED=1
@@ -214,7 +215,7 @@ ensure_prefix() {
 
   if [[ ${DRY_RUN:-0} == 1 ]]; then
     info "Would back up and migrate existing LINE prefix to Wine Staging $RUNNER_VERSION"
-    run env WINEPREFIX="$PREFIX" WINEARCH=win64 WINEDEBUG=-all "$RUNNER_BIN/wineboot" -u
+    run env WINEPREFIX="$PREFIX" WINEARCH=win64 WINEDEBUG=-all "$RUNNER_BIN/wineboot" -i -u
     info "Would disable winemenubuilder.exe after the prefix migration"
     return 0
   fi
@@ -230,7 +231,7 @@ ensure_prefix() {
   log "Migrating existing LINE prefix to Wine Staging $RUNNER_VERSION"
   env WINEPREFIX="$PREFIX" "$RUNNER_BIN/wineserver" -k >/dev/null 2>&1 || true
 
-  if ! env WINEPREFIX="$PREFIX" WINEARCH=win64 WINEDEBUG=-all "$RUNNER_BIN/wineboot" -u; then
+  if ! env WINEPREFIX="$PREFIX" WINEARCH=win64 WINEDEBUG=-all "$RUNNER_BIN/wineboot" -i -u; then
     warn "Wine prefix migration failed; attempting rollback from the verified backup"
     env WINEPREFIX="$PREFIX" "$RUNNER_BIN/wineserver" -k >/dev/null 2>&1 || true
     rm -rf "$PREFIX"

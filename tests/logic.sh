@@ -544,7 +544,9 @@ fi
   source "$ROOT/lib/runner.sh"
   PREFIX="$TMP/refresh-prefix" RUNNER_BIN="$TMP/refresh-bin"
   mkdir -p "$PREFIX" "$RUNNER_BIN"
-  printf '#!/bin/sh\n' | tee "$RUNNER_BIN/wine" "$RUNNER_BIN/wineboot" "$RUNNER_BIN/wineserver" >/dev/null
+  printf '#!/bin/sh\n' | tee "$RUNNER_BIN/wine" "$RUNNER_BIN/wineserver" >/dev/null
+  # shellcheck disable=SC2016 # expanded by the stub
+  printf '#!/bin/sh\necho "$*" >> "$0.args"\n' > "$RUNNER_BIN/wineboot"
   chmod +x "$RUNNER_BIN"/*
   signed="$TMP/refresh-count"
   # shellcheck disable=SC2329 # called by refresh_prefix_for_new_build
@@ -565,6 +567,7 @@ fi
   echo old-build > "$PREFIX/.line-linux-wine-build"
   refresh_prefix_for_new_build >/dev/null
   [[ $(wc -l < "$signed") == 2 ]] || { echo "New Wine build was not re-signed" >&2; exit 1; }
+  grep -qx -- '-i -u' "$RUNNER_BIN/wineboot.args" || { echo "Refresh would run autostart entries" >&2; exit 1; }
 )
 
 echo 'Logic tests passed.'
