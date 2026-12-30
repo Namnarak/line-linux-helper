@@ -103,6 +103,28 @@ install_line() {
   log "LINE installation detected: $launcher"
 }
 
+# Stop a wineserver for this prefix that belongs to a different Wine build (for
+# example after switching to a patched runner of the same version). New clients
+# cannot talk to it: "wine client error:0: version mismatch".
+# Only call this when LINE is not running.
+stop_stale_wineserver() {
+  local want proc exe pid
+  want=$(readlink -f "$RUNNER_BIN/wineserver") || return 0
+  for proc in /proc/[0-9]*; do
+    exe=$(readlink "$proc/exe" 2>/dev/null) || continue
+    exe=${exe% (deleted)}
+    [[ ${exe##*/} == wineserver && $exe != "$want" ]] || continue
+    { tr '\0' '\n' < "$proc/environ" | grep -Fxq "WINEPREFIX=$PREFIX"; } 2>/dev/null || continue
+    pid=${proc#/proc/}
+    info "Stopping a wineserver left over from another Wine build (PID $pid)"
+    kill "$pid" 2>/dev/null || continue
+    for _ in {1..50}; do
+      kill -0 "$pid" 2>/dev/null || break
+      sleep 0.1
+    done
+  done
+}
+
 launch_line() {
   RUNNER_BIN="$RUNNERS_HOME/$RUNNER_NAME/bin"
   [[ -x "$RUNNER_BIN/wine" ]] || die "Wine runner is missing. Run: line-linux repair"
@@ -132,6 +154,8 @@ launch_line() {
   local launcher
   launcher=$(find_line_launcher)
   [[ -n "$launcher" ]] || die "LINE launcher not found. Run: line-linux install"
+
+  stop_stale_wineserver
 
   export LINE_HOST_WAYLAND_DISPLAY="${WAYLAND_DISPLAY:-}"
   export LINE_HOST_XDG_SESSION_TYPE="${XDG_SESSION_TYPE:-}"
