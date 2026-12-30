@@ -168,6 +168,25 @@ ensure_runner() {
   fi
 }
 
+# The runtime marker names a Wine version, not a build. Another build of the same
+# version replaces the signed DLLs on its first start, and LINE then refuses to run.
+# Runs in a subshell so the operation lock and Wine environment do not leak into launch.
+refresh_prefix_for_new_build() (
+  local record="$PREFIX/.line-linux-wine-build" build
+  build=$(readlink -f "$RUNNER_BIN/wine")
+  ensure_osslsigncode
+  [[ $(cat "$record" 2>/dev/null) == "$build" ]] && signing_is_current 2>/dev/null && return 0
+
+  acquire_operation_lock
+  log "Refreshing the LINE prefix for this Wine build (takes a minute or two)"
+  env WINEPREFIX="$PREFIX" WINEARCH=win64 WINEDEBUG=-all "$RUNNER_BIN/wineboot" -u
+  env WINEPREFIX="$PREFIX" "$RUNNER_BIN/wineserver" -w
+  install_emoji
+  install_native_integration
+  sign_wine_dlls
+  printf '%s\n' "$build" > "$record"
+)
+
 ensure_prefix() {
   RUNNER_BIN="$RUNNERS_HOME/$RUNNER_NAME/bin"
   wine_env

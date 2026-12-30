@@ -160,6 +160,7 @@ launch_line() {
   [[ -n "$launcher" ]] || die "LINE launcher not found. Run: line-linux install"
 
   stop_stale_wineserver
+  refresh_prefix_for_new_build
 
   export LINE_HOST_WAYLAND_DISPLAY="${WAYLAND_DISPLAY:-}"
   export LINE_HOST_XDG_SESSION_TYPE="${XDG_SESSION_TYPE:-}"
