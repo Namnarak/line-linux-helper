@@ -94,6 +94,7 @@ After installation:
 ```bash
 line-linux doctor
 line-linux status
+line-linux quit
 line-linux repair
 line-linux repair --fonts
 line-linux update
@@ -145,18 +146,27 @@ LINE itself is **not pinned or hosted by this repository**. `LineInst.exe` is a 
 ## Commands
 
 ```text
-line-linux install [--dry-run] [--no-packages] [--no-desktop] [--no-launch] [--prefix PATH]
+line-linux install [--dry-run] [--no-packages] [--no-desktop] [--no-launch] [--ui-font noto|line-seed] [--prefix PATH]
 line-linux launch [--wayland] [--no-nixgl] [--prefix PATH]
+line-linux quit [--prefix PATH]
 line-linux winecfg [--prefix PATH]
 line-linux update [--prefix PATH]
-line-linux repair [--fonts|--graphics|--signatures|--native] [--no-packages] [--prefix PATH]
+line-linux repair [--fonts|--graphics|--signatures|--native] [--no-packages] [--ui-font noto|line-seed] [--prefix PATH]
 line-linux desktop-cleanup [--dry-run] [--prefix PATH]
 line-linux doctor [--prefix PATH]
 line-linux graphics [--prefix PATH]
+line-linux status [--prefix PATH]
+line-linux scale [FACTOR|PERCENT|--status|--reset]
 line-linux uninstall [--yes]
 line-linux disclaimer
 line-linux version
 ```
+
+`quit` closes LINE in this prefix, and stops its processes if it does not exit within 15 seconds. `scale 1.25` (or `scale 125`) enlarges LINE's UI, `scale --status` shows the current value and `scale --reset` returns to 100%.
+
+### When the Wine build changes
+
+Another Wine build, even with the same version number, replaces the signed DLLs in the prefix. `launch` notices this, updates the prefix and signs the DLLs again before starting LINE. The first launch after that takes a minute or two.
 
 ### Open folders with the host file manager
 
@@ -219,6 +229,8 @@ Check the backend and service log with:
 systemctl --user status line-linux-shadow.service
 journalctl --user -u line-linux-shadow.service -b
 ```
+
+The shadow helper also keeps LINE's small sign-in window from being tiled or maximized when you drag it to a screen edge. It recognises that window by its size, so this works at 100% UI scale only.
 
 ### Font rendering
 
@@ -309,6 +321,8 @@ If a Wine/runner update replaces DLLs and `NO_SIGNATURE` returns:
 ```bash
 line-linux repair
 ```
+
+`launch` normally does this by itself; see [When the Wine build changes](#when-the-wine-build-changes).
 
 If LINE itself needs to be re-fetched from the official CDN:
 
